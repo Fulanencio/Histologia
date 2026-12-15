@@ -49,10 +49,19 @@
     </div>
 
     <div id="hud-panel" class="hidden flex flex-wrap items-center gap-3">
-      <div class="bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-lg text-right">
-        <div class="text-[10px] uppercase tracking-wider text-slate-400">Equipo</div>
-        <div id="hud-team" class="font-bold text-sm text-sky-400">---</div>
+      <!-- ESCUDO Y NOMBRE DE EQUIPO -->
+      <div class="bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-lg flex items-center gap-2.5">
+        <div id="hud-avatar-wrap" class="w-8 h-8 rounded-full bg-slate-950 border border-sky-500/40 overflow-hidden flex items-center justify-center text-sm shrink-0">🛡️</div>
+        <div class="text-left">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Equipo</div>
+          <div id="hud-team" class="font-bold text-sm text-sky-400 leading-tight">---</div>
+        </div>
+        <label title="Subir escudo de equipo" class="cursor-pointer ml-1 bg-slate-700 hover:bg-slate-600 text-[11px] text-slate-200 px-2 py-1 rounded-md transition">
+          📷 Escudo
+          <input type="file" accept="image/*" onchange="uploadTeamAvatar(event)" class="hidden" />
+        </label>
       </div>
+
       <div class="bg-slate-800/90 border border-emerald-500/30 px-4 py-1.5 rounded-lg text-right">
         <div class="text-[10px] uppercase tracking-wider text-slate-400">Presupuesto</div>
         <div id="hud-budget" class="font-extrabold text-base text-emerald-400 mono">1000 BC</div>
@@ -98,133 +107,185 @@
     <!-- 2. VISTA DE EQUIPO -->
     <section id="view-game" class="hidden space-y-6">
 
-      <!-- SELECTOR DE EXPEDIENTES -->
-      <div id="case-selector-panel" class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-        <div class="flex flex-wrap justify-between items-end gap-4 mb-6">
-          <div>
-            <h2 class="text-xl font-bold text-white">Vuestros Expedientes Asignados (4 Animales + 4 Vegetales)</h2>
-            <p class="text-sm text-slate-400">Lote aleatorio extraído del banco de 20 microfotografías reales.</p>
-          </div>
-          <div class="text-xs bg-slate-800 px-3 py-2 rounded-lg border border-slate-700 text-slate-300">
-            💰 <strong>Inversión:</strong> Acierto a la 1.ª = <strong>x2</strong> de lo apostado.
-          </div>
-        </div>
-        <div id="cases-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      <!-- PESTAÑAS DE NAVEGACIÓN DEL EQUIPO -->
+      <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+        <button id="tab-btn-cases" onclick="switchPlayerTab('cases')"
+          class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-600 text-white shadow transition">
+          🔬 Mis Expedientes
+        </button>
+        <button id="tab-btn-live" onclick="switchPlayerTab('live')"
+          class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 transition flex items-center gap-2">
+          🏆 Clasificación y Actividad en Vivo
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        </button>
       </div>
 
-      <!-- SALA DE ANÁLISIS DEL CASO ACTIVO -->
-      <div id="case-workspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-        <!-- COLUMNA IZQUIERDA: INFORME Y MICROSCOPIO -->
-        <div class="lg:col-span-6 space-y-4">
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-            <div class="flex justify-between items-center mb-3">
-              <span id="ws-badge" class="px-2.5 py-1 rounded-md text-xs font-bold uppercase"></span>
-              <button onclick="backToMenu()" class="text-xs text-slate-400 hover:text-white underline">← Volver a expedientes</button>
+      <!-- SUBVISTA A: EXPEDIENTES Y SALA DE ANÁLISIS -->
+      <div id="player-tab-cases" class="space-y-6">
+        <!-- SELECTOR DE EXPEDIENTES -->
+        <div id="case-selector-panel" class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+          <div class="flex flex-wrap justify-between items-end gap-4 mb-6">
+            <div>
+              <h2 class="text-xl font-bold text-white">Vuestros Expedientes Asignados (4 Animales + 4 Vegetales)</h2>
+              <p class="text-sm text-slate-400">Si falláis un expediente, se desbloqueará de nuevo tras completar <strong>2 expedientes diferentes</strong>.</p>
             </div>
-            <h3 id="ws-title" class="text-lg font-bold text-white mb-2"></h3>
-            <p id="ws-context" class="text-sm text-slate-300 leading-relaxed bg-slate-950/70 p-3.5 rounded-xl border border-slate-800"></p>
+            <div class="text-xs bg-slate-800 px-3 py-2 rounded-lg border border-slate-700 text-slate-300">
+              💰 <strong>Inversión:</strong> Acierto = <strong>x2</strong> de lo apostado.
+            </div>
           </div>
-
-          <!-- VISOR DE MICROSCOPIO -->
-          <div id="microscope-box" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col items-center">
-            <div class="w-full flex justify-between items-center mb-3 text-xs">
-              <span class="font-semibold text-slate-400 uppercase tracking-wider">Visor Óptico</span>
-              <span id="microscope-specs" class="mono text-sky-400">Bloqueado · 0x</span>
-            </div>
-
-            <div class="w-72 h-72 md:w-80 md:h-80 bg-slate-950 border-4 border-slate-800 microscope-lens microscope-crosshair flex items-center justify-center my-2">
-              <div id="microscope-locked-overlay" class="text-center p-6 z-10">
-                <div class="text-3xl mb-2">🔒</div>
-                <p class="text-xs text-slate-400">Confirmad la inversión inicial para enfocar la microfotografía.</p>
-              </div>
-              <div id="microscope-canvas" class="hidden w-full h-full flex items-center justify-center"></div>
-            </div>
-
-            <!-- CONTROLES DE PRUEBAS DE LABORATORIO -->
-            <div id="lab-tools" class="hidden w-full grid grid-cols-3 gap-2 mt-4">
-              <button id="btn-zoom" onclick="buyTool('zoom')" class="bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-700 p-2.5 rounded-xl text-center transition">
-                <div class="text-xs font-bold text-sky-400">🔍 Panorámica</div>
-                <div class="text-[11px] mono text-slate-300 mt-0.5">-80 BC</div>
-              </button>
-              <button id="btn-stain" onclick="buyTool('stain')" class="bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-700 p-2.5 rounded-xl text-center transition">
-                <div class="text-xs font-bold text-fuchsia-400">🧪 Tinción Esp.</div>
-                <div class="text-[11px] mono text-slate-300 mt-0.5">-120 BC</div>
-              </button>
-              <button id="btn-insurance" onclick="buyTool('insurance')" class="bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-700 p-2.5 rounded-xl text-center transition">
-                <div class="text-xs font-bold text-amber-400">🛡️ Seguro Fallo</div>
-                <div class="text-[11px] mono text-slate-300 mt-0.5">-100 BC</div>
-              </button>
-            </div>
-            <p id="stain-note" class="hidden mt-3 text-xs text-fuchsia-300 bg-fuchsia-950/40 border border-fuchsia-800/50 px-3 py-2 rounded-lg w-full"></p>
-          </div>
+          <div id="cases-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
         </div>
 
-        <!-- COLUMNA DERECHA: INVERSIÓN Y DIAGNÓSTICO TRIPLE -->
-        <div class="lg:col-span-6 space-y-4">
+        <!-- SALA DE ANÁLISIS DEL CASO ACTIVO -->
+        <div id="case-workspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-          <!-- PASO 1: PANEL DE APUESTA -->
-          <div id="step-invest" class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-6">
-            <h4 class="font-bold text-white text-base mb-1">Paso 1: Inversión de Capital</h4>
-            <p class="text-xs text-slate-400 mb-4">Decidid cuánto arriesgáis antes de observar la preparación al microscopio.</p>
-
-            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 mb-4">
-              <div class="flex justify-between text-sm mb-2">
-                <span class="text-slate-400">Capital apostado:</span>
-                <span id="invest-amount-label" class="mono font-extrabold text-emerald-400 text-lg">200 BC</span>
+          <!-- COLUMNA IZQUIERDA: INFORME Y MICROSCOPIO -->
+          <div class="lg:col-span-6 space-y-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+              <div class="flex justify-between items-center mb-3">
+                <span id="ws-badge" class="px-2.5 py-1 rounded-md text-xs font-bold uppercase"></span>
+                <button onclick="backToMenu()" class="text-xs text-slate-400 hover:text-white underline">← Volver a expedientes</button>
               </div>
-              <input id="invest-slider" type="range" min="100" max="500" step="50" value="200"
-                oninput="updateSliderLabels()"
-                class="w-full accent-emerald-500 cursor-pointer" />
-              <div class="flex justify-between text-[11px] text-slate-500 mt-1 mono">
-                <span>Mín: 100 BC</span>
-                <span>Retorno potencial: <strong id="invest-win-label" class="text-emerald-400">400 BC</strong></span>
-                <span>Máx: 500 BC</span>
-              </div>
+              <h3 id="ws-title" class="text-lg font-bold text-white mb-2"></h3>
+              <p id="ws-context" class="text-sm text-slate-300 leading-relaxed bg-slate-950/70 p-3.5 rounded-xl border border-slate-800"></p>
             </div>
 
-            <button onclick="confirmInvestment()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl transition">
-              Confirmar Inversión y Observar Muestra →
-            </button>
+            <!-- VISOR DE MICROSCOPIO -->
+            <div id="microscope-box" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col items-center">
+              <div class="w-full flex justify-between items-center mb-3 text-xs">
+                <span class="font-semibold text-slate-400 uppercase tracking-wider">Visor Óptico</span>
+                <span id="microscope-specs" class="mono text-sky-400">Bloqueado · 0x</span>
+              </div>
+
+              <div class="w-72 h-72 md:w-80 md:h-80 bg-slate-950 border-4 border-slate-800 microscope-lens microscope-crosshair flex items-center justify-center my-2">
+                <div id="microscope-locked-overlay" class="text-center p-6 z-10">
+                  <div class="text-3xl mb-2">🔒</div>
+                  <p class="text-xs text-slate-400">Confirmad la inversión inicial para enfocar la microfotografía.</p>
+                </div>
+                <div id="microscope-canvas" class="hidden w-full h-full flex items-center justify-center"></div>
+              </div>
+
+              <!-- CONTROLES DE PRUEBAS DE LABORATORIO -->
+              <div id="lab-tools" class="hidden w-full grid grid-cols-3 gap-2 mt-4">
+                <button id="btn-zoom" onclick="buyTool('zoom')" class="bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-700 p-2.5 rounded-xl text-center transition">
+                  <div class="text-xs font-bold text-sky-400">🔍 Panorámica</div>
+                  <div class="text-[11px] mono text-slate-300 mt-0.5">-80 BC</div>
+                </button>
+                <button id="btn-stain" onclick="buyTool('stain')" class="bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-700 p-2.5 rounded-xl text-center transition">
+                  <div class="text-xs font-bold text-fuchsia-400">🧪 Tinción Esp.</div>
+                  <div class="text-[11px] mono text-slate-300 mt-0.5">-120 BC</div>
+                </button>
+                <button id="btn-insurance" onclick="buyTool('insurance')" class="bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-700 p-2.5 rounded-xl text-center transition">
+                  <div class="text-xs font-bold text-amber-400">🛡️ Seguro Fallo</div>
+                  <div class="text-[11px] mono text-slate-300 mt-0.5">-100 BC</div>
+                </button>
+              </div>
+              <p id="stain-note" class="hidden mt-3 text-xs text-fuchsia-300 bg-fuchsia-950/40 border border-fuchsia-800/50 px-3 py-2 rounded-lg w-full"></p>
+            </div>
           </div>
 
-          <!-- PASO 2: TRIPLE VALIDACIÓN -->
-          <div id="step-diagnosis" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+          <!-- COLUMNA DERECHA: INVERSIÓN Y DIAGNÓSTICO TRIPLE -->
+          <div class="lg:col-span-6 space-y-4">
+
+            <!-- PASO 1: PANEL DE APUESTA -->
+            <div id="step-invest" class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-6">
+              <h4 class="font-bold text-white text-base mb-1">Paso 1: Inversión de Capital</h4>
+              <p class="text-xs text-slate-400 mb-4">Decidid cuánto arriesgáis antes de observar la preparación al microscopio.</p>
+
+              <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 mb-4">
+                <div class="flex justify-between text-sm mb-2">
+                  <span class="text-slate-400">Capital apostado:</span>
+                  <span id="invest-amount-label" class="mono font-extrabold text-emerald-400 text-lg">200 BC</span>
+                </div>
+                <input id="invest-slider" type="range" min="100" max="500" step="50" value="200"
+                  oninput="updateSliderLabels()"
+                  class="w-full accent-emerald-500 cursor-pointer" />
+                <div class="flex justify-between text-[11px] text-slate-500 mt-1 mono">
+                  <span>Mín: 100 BC</span>
+                  <span>Retorno potencial: <strong id="invest-win-label" class="text-emerald-400">400 BC</strong></span>
+                  <span>Máx: 500 BC</span>
+                </div>
+              </div>
+
+              <button onclick="confirmInvestment()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl transition">
+                Confirmar Inversión y Observar Muestra →
+              </button>
+            </div>
+
+            <!-- PASO 2: TRIPLE VALIDACIÓN -->
+            <div id="step-diagnosis" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+              <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                <div>
+                  <h4 class="font-bold text-white text-base">Paso 2: Triple Validación Histológica</h4>
+                  <p class="text-xs text-slate-400">Deben coincidir las 3 dimensiones para validar el diagnóstico.</p>
+                </div>
+                <div class="text-right">
+                  <span class="text-[10px] uppercase text-slate-400 block">Premio Neto</span>
+                  <span id="active-bet-badge" class="mono font-bold text-emerald-400 text-sm">400 BC</span>
+                </div>
+              </div>
+
               <div>
-                <h4 class="font-bold text-white text-base">Paso 2: Triple Validación Histológica</h4>
-                <p class="text-xs text-slate-400">Deben coincidir las 3 dimensiones para validar el diagnóstico.</p>
+                <label class="block text-xs font-semibold text-sky-400 uppercase mb-1.5">1. Tejido Identificado</label>
+                <select id="ans-tissue" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:border-sky-500 focus:outline-none"></select>
               </div>
-              <div class="text-right">
-                <span class="text-[10px] uppercase text-slate-400 block">Premio Neto</span>
-                <span id="active-bet-badge" class="mono font-bold text-emerald-400 text-sm">400 BC</span>
+
+              <div>
+                <label class="block text-xs font-semibold text-amber-400 uppercase mb-1.5">2. Característica Estructural Clave</label>
+                <select id="ans-structure" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none"></select>
               </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-emerald-400 uppercase mb-1.5">3. Función Fisiológica Principal</label>
+                <select id="ans-function" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"></select>
+              </div>
+
+              <div id="diagnosis-feedback" class="hidden p-3.5 rounded-xl text-xs leading-relaxed"></div>
+
+              <button id="btn-submit-diagnosis" onclick="submitDiagnosis()" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 rounded-xl shadow-lg transition">
+                Emitir Dictamen Oficial
+              </button>
             </div>
 
-            <div>
-              <label class="block text-xs font-semibold text-sky-400 uppercase mb-1.5">1. Tejido Identificado</label>
-              <select id="ans-tissue" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:border-sky-500 focus:outline-none"></select>
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-amber-400 uppercase mb-1.5">2. Característica Estructural Clave</label>
-              <select id="ans-structure" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none"></select>
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-emerald-400 uppercase mb-1.5">3. Función Fisiológica Principal</label>
-              <select id="ans-function" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"></select>
-            </div>
-
-            <div id="diagnosis-feedback" class="hidden p-3.5 rounded-xl text-xs leading-relaxed"></div>
-
-            <button id="btn-submit-diagnosis" onclick="submitDiagnosis()" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 rounded-xl shadow-lg transition">
-              Emitir Dictamen Oficial
-            </button>
           </div>
-
         </div>
       </div>
+
+      <!-- SUBVISTA B: CLASIFICACIÓN Y ACTIVIDAD EN VIVO PARA EQUIPOS -->
+      <div id="player-tab-live" class="hidden space-y-6">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+          <div class="p-5 border-b border-slate-800 flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <h2 class="text-lg font-bold text-white">Clasificación y Actividad de los Equipos</h2>
+              <p class="text-xs text-slate-400">Actualización en tiempo real: saldo, expedientes superados y muestra en análisis.</p>
+            </div>
+            <span class="text-[11px] mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 rounded-lg">● EN DIRECTO</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-950 text-slate-400 text-xs uppercase border-b border-slate-800">
+                  <th class="p-4">Pos</th>
+                  <th class="p-4">Equipo</th>
+                  <th class="p-4">Progreso</th>
+                  <th class="p-4">Actividad / Prueba Actual</th>
+                  <th class="p-4 text-right">Dinero</th>
+                </tr>
+              </thead>
+              <tbody id="player-live-leaderboard" class="divide-y divide-slate-800 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+          <h3 class="text-sm font-bold text-rose-300 uppercase tracking-wider mb-3">☣️ Registro Público de Sabotajes Realizados</h3>
+          <ul id="player-sabotage-log" class="space-y-1.5 text-xs text-slate-300 mono max-h-56 overflow-y-auto">
+            <li class="text-slate-500">Sin sabotajes registrados aún en esta sesión.</li>
+          </ul>
+        </div>
+      </div>
+
     </section>
 
     <!-- 3. PANEL DEL PROFESOR -->
@@ -232,7 +293,7 @@
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-wrap justify-between items-center gap-4">
         <div>
           <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Panel Docente · Proyector de Aula</span>
-          <h2 class="text-2xl font-bold text-white">Clasificación en Vivo y Registro de Sabotajes</h2>
+          <h2 class="text-2xl font-bold text-white">Clasificación en Vivo y Gestión de Equipos</h2>
         </div>
         <div class="flex flex-wrap gap-2">
           <button onclick="exportCSV()" class="bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/40 px-3 py-2 rounded-xl text-xs font-bold transition">⬇ Exportar CSV</button>
@@ -245,7 +306,24 @@
         </div>
       </div>
 
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+      <!-- GESTIÓN DE EQUIPOS PERSONALIZADOS -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+        <div>
+          <h3 class="text-base font-bold text-white">➕ Crear Equipo con Clave Personalizada</h3>
+          <p class="text-xs text-slate-400">Añade cualquier grupo nuevo con la contraseña que elijas; recibirá al instante 1000 BC y su baraja aleatoria de 8 muestras.</p>
+        </div>
+        <form onsubmit="createCustomTeam(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <input id="new-team-name" type="text" placeholder="Nombre del equipo (ej: Grupo Bio-Alpha)" required
+            class="md:col-span-5 bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-white" />
+          <input id="new-team-key" type="text" placeholder="Clave de acceso (ej: ALPHA-26)" required
+            class="md:col-span-4 bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm mono uppercase text-white" />
+          <button type="submit" class="md:col-span-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-4 rounded-xl text-sm transition">
+            + Añadir Equipo
+          </button>
+        </form>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-x-auto">
         <table class="w-full text-left border-collapse">
           <thead>
             <tr class="bg-slate-950 text-slate-400 text-xs uppercase border-b border-slate-800">
@@ -253,8 +331,9 @@
               <th class="p-4">Equipo</th>
               <th class="p-4">Clave</th>
               <th class="p-4">Progreso</th>
-              <th class="p-4">Estado / Penalización</th>
+              <th class="p-4">Actividad / Estado</th>
               <th class="p-4 text-right">Presupuesto</th>
+              <th class="p-4 text-center">Acción</th>
             </tr>
           </thead>
           <tbody id="teacher-leaderboard" class="divide-y divide-slate-800 text-sm"></tbody>
@@ -323,7 +402,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, set, update, increment, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, set, update, remove, increment, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     // =========================================================================
     // 1. CONFIGURACIÓN DE FIREBASE REALTIME DATABASE (histo1bach)
@@ -342,14 +421,14 @@
     const db = getDatabase(app);
 
     // =========================================================================
-    // 2. EQUIPOS Y CLAVES DE ACCESO
+    // 2. EQUIPOS Y CLAVES DE ACCESO (Clave profesor por defecto: PROFE-2026)
     // =========================================================================
-    const MASTER_HASH = "cd5545c8f3f30580cb7626acc06bc3709a81fc2c382f82a713a2b47ecb5a182d"; // SHA-256 de "histo1bach|CLAVE" (la clave no está en el código)
+    const MASTER_HASH = "cd5545c8f3f30580cb7626acc06bc3709a81fc2c382f82a713a2b47ecb5a182d";
     const TEACHER = "__TEACHER__";
     const INITIAL_BUDGET = 1000;
     const CASES_PER_TEAM = 8;
 
-    const TEAM_TEMPLATES = {
+    const DEFAULT_TEAMS = {
       "CAJAL-01":    "Equipo Ramón y Cajal",
       "MARGULIS-02": "Equipo Lynn Margulis",
       "DARWIN-03":   "Equipo Charles Darwin",
@@ -612,35 +691,50 @@
     // =========================================================================
     const esc = (x) => String(x).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
     const shuffle = (arr) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
     function notify(msg) {
       const d = document.createElement("div");
       d.className = "fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] bg-slate-800 border border-slate-600 text-slate-100 text-sm px-4 py-2.5 rounded-xl shadow-2xl";
       d.setAttribute("role", "status"); d.textContent = msg;
       document.body.appendChild(d); setTimeout(() => d.remove(), 4000);
     }
+
     async function sha256Hex(txt) {
       if (!window.crypto || !crypto.subtle) return "";
       const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt));
       return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
     }
-    function generateInitialTeams() {
-      const generated = {};
+
+    function buildTeamObject(name) {
       const animalIds = CASES.filter(c => c.type === "ANIMAL").map(c => c.id);
       const plantIds = CASES.filter(c => c.type === "VEGETAL").map(c => c.id);
+      const deck = shuffle([
+        ...shuffle(animalIds).slice(0, CASES_PER_TEAM / 2),
+        ...shuffle(plantIds).slice(0, CASES_PER_TEAM / 2)
+      ]);
+      return {
+        name,
+        avatar: "",
+        budget: INITIAL_BUDGET,
+        deck,
+        solved: [],
+        failedCooldowns: {}, // { caseId: nº de expedientes diferentes restantes para desbloquear }
+        debuffsReceived: { blurUntil: 0, scrambleUntil: 0, freezeUntil: 0 },
+        selfPenalties: { noStainNext: false, rewardCutNext: false, noInsuranceCount: 0 }
+      };
+    }
 
-      Object.entries(TEAM_TEMPLATES).forEach(([key, name]) => {
-        const shuffledA = shuffle(animalIds).slice(0, CASES_PER_TEAM / 2);
-        const shuffledV = shuffle(plantIds).slice(0, CASES_PER_TEAM / 2);
-        const deck = shuffle([...shuffledA, ...shuffledV]);
+    function generateInitialTeams(existingTeams = null) {
+      const generated = {};
+      const source = existingTeams && Object.keys(existingTeams).length
+        ? Object.fromEntries(Object.entries(existingTeams).map(([k, t]) => [k, t.name]))
+        : DEFAULT_TEAMS;
 
-        generated[key] = {
-          name,
-          budget: INITIAL_BUDGET,
-          deck,
-          solved: [], failed: [],
-          debuffsReceived: { blurUntil: 0, scrambleUntil: 0, freezeUntil: 0 },
-          selfPenalties: { noStainNext: false, rewardCutNext: false, noInsuranceCount: 0 }
-        };
+      Object.entries(source).forEach(([key, name]) => {
+        generated[key] = buildTeamObject(name);
+        if (existingTeams && existingTeams[key]?.avatar) {
+          generated[key].avatar = existingTeams[key].avatar;
+        }
       });
       return generated;
     }
@@ -649,6 +743,7 @@
     let sabotageLogs = [];
     let currentKey = null;
     let activeCase = null;
+    let currentPlayerTab = "cases";
     let caseState = { invested: 0, zoom: false, stain: false, insurance: false };
     let scrambleInterval = null;
 
@@ -667,16 +762,26 @@
       if (data && data.teams) {
         Object.values(data.teams).forEach(t => {
           t.solved = t.solved || [];
-          t.failed = t.failed || [];
+          t.avatar = t.avatar || "";
+          // Compatibilidad con estructura previa (array failed) o nueva (failedCooldowns)
+          if (!t.failedCooldowns || typeof t.failedCooldowns !== "object") {
+            t.failedCooldowns = {};
+            if (Array.isArray(t.failed)) {
+              t.failed.forEach(fid => { t.failedCooldowns[fid] = 2; });
+            }
+          }
           t.debuffsReceived = Object.assign({ blurUntil: 0, scrambleUntil: 0, freezeUntil: 0 }, t.debuffsReceived);
           t.selfPenalties = Object.assign({ noStainNext: false, rewardCutNext: false, noInsuranceCount: 0 }, t.selfPenalties);
         });
         teams = data.teams;
         sabotageLogs = data.sabotageLogs || [];
-        if (currentKey === TEACHER) renderTeacherPanel();
-        else if (currentKey && teams[currentKey]) {
+
+        if (currentKey === TEACHER) {
+          renderTeacherPanel();
+        } else if (currentKey && teams[currentKey]) {
           updateHUD();
           checkActiveEffects();
+          renderPlayerLiveTab();
           if (!activeCase) renderCaseGrid();
         }
       } else {
@@ -684,20 +789,23 @@
       }
     });
 
-    // Escrituras por campo y por equipo: evita que un cliente pise los cambios de otro
     function saveTeam(key, obj) {
       update(ref(db, "histologia_session/teams/" + key), obj).catch(() => notify("No se pudo guardar. Revisad la conexión."));
       if (currentKey && teams[currentKey]) updateHUD();
     }
+
     function saveLogs() {
       set(ref(db, "histologia_session/sabotageLogs"), sabotageLogs).catch(() => {});
     }
 
-    // Comprobación continua de temporizadores de sabotaje
+    // Comprobación continua de temporizadores
     setInterval(() => {
       if (!currentKey) return;
       if (currentKey === TEACHER) renderTeacherPanel();
-      else checkActiveEffects();
+      else {
+        checkActiveEffects();
+        if (currentPlayerTab === "live") renderPlayerLiveTab();
+      }
     }, 1000);
 
     function checkActiveEffects() {
@@ -707,7 +815,6 @@
       const banners = document.getElementById("status-banners");
       banners.innerHTML = "";
 
-      // 1. Neblina en Ocular
       const imgEl = document.querySelector("#microscope-canvas img");
       const mBox = document.getElementById("microscope-box");
       if (team.debuffsReceived.blurUntil > now) {
@@ -720,13 +827,12 @@
         if (mBox) mBox.classList.remove("under-attack");
       }
 
-      // 2. Mutación de opciones
       if (team.debuffsReceived.scrambleUntil > now) {
         const secs = Math.ceil((team.debuffsReceived.scrambleUntil - now) / 1000);
         banners.innerHTML += `<div class="bg-rose-950/90 border border-rose-500 text-rose-200 px-4 py-2 rounded-xl text-xs font-bold flex justify-between"><span>🧬 ¡SABOTAJE RECIBIDO! Mutación alterando el orden de vuestros desplegables.</span><span class="mono">${secs}s</span></div>`;
         if (!scrambleInterval && activeCase) {
           scrambleInterval = setInterval(() => {
-            if (!currentKey || teams[currentKey].debuffsReceived.scrambleUntil <= Date.now()) {
+            if (!currentKey || !teams[currentKey] || teams[currentKey].debuffsReceived.scrambleUntil <= Date.now()) {
               clearInterval(scrambleInterval);
               scrambleInterval = null;
               return;
@@ -743,14 +849,12 @@
         }
       }
 
-      // 3. Auditoría Fiscal
       const isFrozen = team.debuffsReceived.freezeUntil > now;
       if (isFrozen) {
         const secs = Math.ceil((team.debuffsReceived.freezeUntil - now) / 1000);
         banners.innerHTML += `<div class="bg-rose-950/90 border border-rose-500 text-rose-200 px-4 py-2 rounded-xl text-xs font-bold flex justify-between"><span>📉 ¡AUDITORÍA RIVAL! Compra de pruebas e inversiones congeladas temporalmente.</span><span class="mono">${secs}s</span></div>`;
       }
 
-      // Penalizaciones propias activas
       const pen = team.selfPenalties;
       if (pen.noStainNext || pen.rewardCutNext || pen.noInsuranceCount > 0) {
         let pList = [];
@@ -768,7 +872,7 @@
     }
 
     // =========================================================================
-    // LOGIN Y VISTAS
+    // LOGIN, ESCUDO DE EQUIPO Y PESTAÑAS
     // =========================================================================
     window.handleLogin = async (e) => {
       e.preventDefault();
@@ -786,10 +890,12 @@
         errorEl.classList.add("hidden");
         currentKey = rawKey;
         showView("game");
+        switchPlayerTab("cases");
         updateHUD();
         renderCaseGrid();
+        renderPlayerLiveTab();
         checkActiveEffects();
-        if (teams[rawKey].pending) openCase(teams[rawKey].pending.id); // retoma el expediente en curso
+        if (teams[rawKey].pending) openCase(teams[rawKey].pending.id);
       } else {
         errorEl.classList.remove("hidden");
       }
@@ -810,12 +916,69 @@
       document.getElementById("hud-panel").classList.toggle("hidden", viewName !== "game");
     }
 
+    window.switchPlayerTab = (tab) => {
+      currentPlayerTab = tab;
+      document.getElementById("player-tab-cases").classList.toggle("hidden", tab !== "cases");
+      document.getElementById("player-tab-live").classList.toggle("hidden", tab !== "live");
+
+      const btnCases = document.getElementById("tab-btn-cases");
+      const btnLive = document.getElementById("tab-btn-live");
+      if (tab === "cases") {
+        btnCases.className = "px-4 py-2 rounded-xl text-xs font-bold bg-sky-600 text-white shadow transition";
+        btnLive.className = "px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 transition flex items-center gap-2";
+      } else {
+        btnLive.className = "px-4 py-2 rounded-xl text-xs font-bold bg-sky-600 text-white shadow transition flex items-center gap-2";
+        btnCases.className = "px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 transition";
+        renderPlayerLiveTab();
+      }
+    };
+
+    function renderAvatarHTML(avatarUrl, sizeClass = "w-8 h-8") {
+      if (avatarUrl && avatarUrl.startsWith("data:image/")) {
+        return `<img src="${avatarUrl}" alt="Escudo" class="${sizeClass} rounded-full object-cover border border-sky-500/40 shrink-0" />`;
+      }
+      return `<div class="${sizeClass} rounded-full bg-slate-950 border border-slate-700 flex items-center justify-center text-sm shrink-0">🛡️</div>`;
+    }
+
     function updateHUD() {
       const team = teams[currentKey];
       document.getElementById("hud-team").textContent = team.name;
       document.getElementById("hud-budget").textContent = `${team.budget} BC`;
       document.getElementById("hud-progress").textContent = `${team.solved.length} / ${team.deck.length}`;
+      const wrap = document.getElementById("hud-avatar-wrap");
+      if (team.avatar && team.avatar.startsWith("data:image/")) {
+        wrap.innerHTML = `<img src="${team.avatar}" alt="Escudo" class="w-full h-full object-cover" />`;
+      } else {
+        wrap.textContent = "🛡️";
+      }
     }
+
+    // Subida y compresión automática de escudo de equipo (128x128 JPEG)
+    window.uploadTeamAvatar = (e) => {
+      const file = e.target.files?.[0];
+      if (!file || !currentKey || currentKey === TEACHER) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = 128;
+          canvas.height = 128;
+          const ctx = canvas.getContext("2d");
+          const side = Math.min(img.width, img.height);
+          const sx = (img.width - side) / 2;
+          const sy = (img.height - side) / 2;
+          ctx.drawImage(img, sx, sy, side, side, 0, 0, 128, 128);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+          teams[currentKey].avatar = dataUrl;
+          saveTeam(currentKey, { avatar: dataUrl });
+          renderPlayerLiveTab();
+          notify("¡Escudo de equipo actualizado!");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
 
     function renderCaseGrid() {
       const grid = document.getElementById("cases-grid");
@@ -824,30 +987,46 @@
 
       team.deck.forEach(caseId => {
         const c = CASES.find(item => item.id === caseId);
-        const isSolved = team.solved.includes(c.id); const isFailed = team.failed.includes(c.id); const isDone = isSolved || isFailed;
+        const isSolved = team.solved.includes(c.id);
+        const cooldown = Number(team.failedCooldowns?.[c.id] || 0);
+        const isLockedByFail = !isSolved && cooldown > 0;
+        const isBlocked = isSolved || isLockedByFail;
+
         const badgeColor = c.type === "ANIMAL"
           ? "bg-rose-500/15 text-rose-400 border-rose-500/30"
           : "bg-emerald-500/15 text-emerald-400 border-emerald-500/30";
 
+        let statusTag = `<span class="text-[11px] text-slate-500 mono">${c.id}</span>`;
+        let btnText = "Abrir Expediente →";
+        if (isSolved) {
+          statusTag = `<span class="text-xs font-bold text-emerald-400">✓ RESUELTO</span>`;
+          btnText = "Archivado";
+        } else if (isLockedByFail) {
+          statusTag = `<span class="text-[11px] font-bold text-rose-400">🔒 Faltan ${cooldown} exp.</span>`;
+          btnText = `Desbloqueo en ${cooldown} exp.`;
+        }
+
         const card = document.createElement("div");
         card.className = `p-4 rounded-xl border transition flex flex-col justify-between ${
-          isDone ? "bg-slate-900/40 border-emerald-500/30 opacity-70" : "bg-slate-950 border-slate-800 hover:border-sky-500/50"
+          isSolved ? "bg-slate-900/40 border-emerald-500/30 opacity-70"
+          : isLockedByFail ? "bg-rose-950/15 border-rose-500/30 opacity-80"
+          : "bg-slate-950 border-slate-800 hover:border-sky-500/50"
         }`;
 
         card.innerHTML = `
           <div>
             <div class="flex justify-between items-center mb-2.5">
               <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${badgeColor}">${c.type}</span>
-              ${isSolved ? '<span class="text-xs font-bold text-emerald-400">✓ RESUELTO</span>' : isFailed ? '<span class="text-xs font-bold text-rose-400">✗ FALLADO</span>' : '<span class="text-[11px] text-slate-500 mono">' + c.id + '</span>'}
+              ${statusTag}
             </div>
             <h3 class="font-bold text-white text-sm mb-2">${c.title}</h3>
             <p class="text-xs text-slate-400 line-clamp-3 mb-4">${c.context}</p>
           </div>
-          <button ${isDone ? "disabled" : ""} onclick="openCase('${c.id}')"
+          <button ${isBlocked ? "disabled" : ""} onclick="openCase('${c.id}')"
             class="w-full py-2 rounded-lg text-xs font-bold transition ${
-              isDone ? "bg-slate-800 text-slate-500 cursor-not-allowed" : "bg-sky-600 hover:bg-sky-500 text-white"
+              isBlocked ? "bg-slate-800 text-slate-500 cursor-not-allowed" : "bg-sky-600 hover:bg-sky-500 text-white"
             }">
-            ${isDone ? "Archivado" : "Abrir Expediente →"}
+            ${btnText}
           </button>
         `;
         grid.appendChild(card);
@@ -855,11 +1034,28 @@
     }
 
     // =========================================================================
-    // FLUJO DE CASO Y MICROFOTOGRAFÍA REAL
+    // FLUJO DE CASO Y DESBLOQUEO TRAS 2 EXPEDIENTES DISTINTOS
     // =========================================================================
+    function advanceFailedCooldowns(team, completedCaseId) {
+      const next = {};
+      Object.entries(team.failedCooldowns || {}).forEach(([fid, rem]) => {
+        if (fid !== completedCaseId && rem > 1) {
+          next[fid] = rem - 1;
+        }
+        // Si rem <= 1, llega a 0 y se elimina del bloqueo (queda desbloqueado)
+      });
+      team.failedCooldowns = next;
+      return next;
+    }
+
     window.openCase = (caseId) => {
       const pend = teams[currentKey].pending;
       if (pend && pend.id !== caseId) { notify("Tenéis un expediente en curso. Terminadlo antes de abrir otro."); return; }
+      if ((teams[currentKey].failedCooldowns?.[caseId] || 0) > 0) {
+        notify("Este expediente sigue bloqueado. Completad otros casos primero.");
+        return;
+      }
+
       activeCase = CASES.find(c => c.id === caseId);
       caseState = { invested: 0, zoom: false, stain: false, insurance: false };
 
@@ -986,8 +1182,9 @@
         const reward = Math.round(caseState.invested * mult);
         team.budget += reward;
         if (!team.solved.includes(activeCase.id)) team.solved.push(activeCase.id);
+        const updatedCooldowns = advanceFailedCooldowns(team, activeCase.id);
         delete team.pending;
-        Object.assign(upd, { budget: increment(reward), solved: team.solved, pending: null });
+        Object.assign(upd, { budget: increment(reward), solved: team.solved, failedCooldowns: updatedCooldowns, pending: null });
         fb.className = "p-4 rounded-xl text-xs leading-relaxed bg-emerald-950/70 border border-emerald-500/40 text-emerald-200";
         fb.innerHTML = `<strong>✅ ¡DIAGNÓSTICO CORRECTO!</strong> Habéis ingresado <strong>+${reward} BC</strong>.${answer}`;
         document.getElementById("btn-submit-diagnosis").disabled = true;
@@ -999,11 +1196,13 @@
         fb.innerHTML = `<strong>🛡️ SEGURO USADO:</strong> Habéis acertado <strong>${hits}/3</strong> apartados. Mantenéis vuestra inversión para corregirlo.`;
       } else {
         pen.noStainNext = false;
-        if (!team.failed.includes(activeCase.id)) team.failed.push(activeCase.id);
+        const updatedCooldowns = advanceFailedCooldowns(team, activeCase.id);
+        updatedCooldowns[activeCase.id] = 2; // Bloqueado hasta realizar 2 expedientes diferentes
+        team.failedCooldowns = updatedCooldowns;
         delete team.pending;
-        Object.assign(upd, { failed: team.failed, pending: null });
+        Object.assign(upd, { failedCooldowns: updatedCooldowns, pending: null });
         fb.className = "p-4 rounded-xl text-xs leading-relaxed bg-rose-950/70 border border-rose-500/40 text-rose-200";
-        fb.innerHTML = `<strong>❌ DICTAMEN INCORRECTO:</strong> perdéis los ${caseState.invested} BC apostados y el expediente queda cerrado.${answer}`;
+        fb.innerHTML = `<strong>❌ DICTAMEN INCORRECTO:</strong> perdéis los ${caseState.invested} BC apostados. Este expediente queda bloqueado hasta que completéis <strong>2 expedientes diferentes</strong>.${answer}`;
         document.getElementById("btn-submit-diagnosis").disabled = true;
         revealAll();
       }
@@ -1019,6 +1218,66 @@
       document.getElementById("case-selector-panel").classList.remove("hidden");
       renderCaseGrid();
     };
+
+    // =========================================================================
+    // PESTAÑA EN VIVO PARA LOS EQUIPOS (CLASIFICACIÓN, ACTIVIDAD Y SABOTAJES)
+    // =========================================================================
+    function describeTeamActivity(data, now) {
+      const tags = [];
+      if (data.pending && data.pending.id) {
+        const c = CASES.find(item => item.id === data.pending.id);
+        tags.push(`<span class="text-sky-300 font-semibold">🔬 Analizando ${esc(data.pending.id)}${c ? ": " + esc(c.title.replace(/^Expediente #\d+:\s*/, "")) : ""}</span>`);
+      } else {
+        tags.push(`<span class="text-slate-400">En sala de expedientes</span>`);
+      }
+      if (data.debuffsReceived.blurUntil > now) tags.push(`<span class="text-rose-400">🌫️ Neblina</span>`);
+      if (data.debuffsReceived.scrambleUntil > now) tags.push(`<span class="text-rose-400">🧬 Mutado</span>`);
+      if (data.debuffsReceived.freezeUntil > now) tags.push(`<span class="text-rose-400">📉 Auditado</span>`);
+      if (data.selfPenalties.noStainNext || data.selfPenalties.rewardCutNext || data.selfPenalties.noInsuranceCount > 0) {
+        tags.push(`<span class="text-amber-400">⚖️ Contrapartida activa</span>`);
+      }
+      return tags.join(" · ");
+    }
+
+    function renderPlayerLiveTab() {
+      const tbody = document.getElementById("player-live-leaderboard");
+      if (!tbody) return;
+      const sorted = Object.entries(teams).sort((a, b) => b[1].budget - a[1].budget);
+      const now = Date.now();
+
+      tbody.innerHTML = sorted.map(([key, data], index) => {
+        const isMe = key === currentKey;
+        const lockedCount = Object.keys(data.failedCooldowns || {}).length;
+        return `
+          <tr class="${isMe ? "bg-sky-950/30" : "hover:bg-slate-800/40"}">
+            <td class="p-4 font-extrabold mono ${index === 0 ? "text-amber-400" : "text-slate-400"}">#${index + 1}</td>
+            <td class="p-4">
+              <div class="flex items-center gap-3">
+                ${renderAvatarHTML(data.avatar, "w-9 h-9")}
+                <div>
+                  <div class="font-bold text-white flex items-center gap-1.5">
+                    ${esc(data.name)}
+                    ${isMe ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40">TÚ</span>' : ""}
+                  </div>
+                </div>
+              </div>
+            </td>
+            <td class="p-4 mono text-slate-300">
+              <span class="text-emerald-400 font-bold">${data.solved.length}</span> / ${data.deck.length}
+              ${lockedCount ? `<span class="text-rose-400 text-xs ml-1">(🔒${lockedCount})</span>` : ""}
+            </td>
+            <td class="p-4 text-xs">${describeTeamActivity(data, now)}</td>
+            <td class="p-4 text-right mono font-extrabold text-emerald-400">${esc(data.budget)} BC</td>
+          </tr>`;
+      }).join("");
+
+      const logEl = document.getElementById("player-sabotage-log");
+      if (sabotageLogs.length) {
+        logEl.innerHTML = sabotageLogs.map(l => `<li class="bg-slate-950/70 border border-slate-800/80 px-3 py-2 rounded-lg">${esc(l)}</li>`).join("");
+      } else {
+        logEl.innerHTML = `<li class="text-slate-500">Sin sabotajes registrados aún en esta sesión.</li>`;
+      }
+    }
 
     // =========================================================================
     // SABOTAJE DE DOBLE FILO
@@ -1064,33 +1323,69 @@
     };
 
     // =========================================================================
-    // PANEL DEL PROFESOR
+    // PANEL DEL PROFESOR (CREACIÓN / BORRADO DE EQUIPOS Y CLASIFICACIÓN)
     // =========================================================================
+    window.createCustomTeam = (e) => {
+      e.preventDefault();
+      if (currentKey !== TEACHER) return;
+      const name = document.getElementById("new-team-name").value.trim();
+      const rawKey = document.getElementById("new-team-key").value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+      if (!name || !rawKey) { notify("Introduce un nombre y una clave válida (letras, números o guiones)."); return; }
+      if (rawKey === TEACHER || teams[rawKey]) { notify("Esa clave ya está en uso por otro equipo."); return; }
+
+      const newObj = buildTeamObject(name);
+      teams[rawKey] = newObj;
+      set(ref(db, "histologia_session/teams/" + rawKey), newObj)
+        .then(() => {
+          document.getElementById("new-team-name").value = "";
+          document.getElementById("new-team-key").value = "";
+          renderTeacherPanel();
+          notify(`Equipo "${name}" creado con clave ${rawKey}.`);
+        })
+        .catch(() => notify("Error al guardar el equipo en Firebase."));
+    };
+
+    window.deleteTeam = (key) => {
+      if (currentKey !== TEACHER || !teams[key]) return;
+      if (Object.keys(teams).length <= 1) { notify("Debe quedar al menos un equipo activo."); return; }
+      if (confirm(`¿Eliminar el equipo "${teams[key].name}" (${key})?`)) {
+        delete teams[key];
+        remove(ref(db, "histologia_session/teams/" + key));
+        renderTeacherPanel();
+      }
+    };
+
     function renderTeacherPanel() {
       const tbody = document.getElementById("teacher-leaderboard");
       const sorted = Object.entries(teams).sort((a, b) => b[1].budget - a[1].budget);
       const now = Date.now();
 
       tbody.innerHTML = sorted.map(([key, data], index) => {
-        const status = [];
-        if (data.debuffsReceived.blurUntil > now) status.push("🌫️ Bajo Neblina");
-        if (data.debuffsReceived.scrambleUntil > now) status.push("🧬 Mutado");
-        if (data.debuffsReceived.freezeUntil > now) status.push("📉 Auditado");
-        if (data.selfPenalties.noStainNext || data.selfPenalties.rewardCutNext || data.selfPenalties.noInsuranceCount > 0) status.push("⚖️ Penalizado por atacar");
-        if (data.pending) status.push("🔬 Caso en curso");
+        const lockedCount = Object.keys(data.failedCooldowns || {}).length;
         return `
           <tr class="hover:bg-slate-800/40">
             <td class="p-4 font-extrabold mono ${index === 0 ? "text-amber-400" : "text-slate-400"}">#${index + 1}</td>
-            <td class="p-4 font-bold text-white">${esc(data.name)}</td>
+            <td class="p-4">
+              <div class="flex items-center gap-2.5">
+                ${renderAvatarHTML(data.avatar, "w-8 h-8")}
+                <span class="font-bold text-white">${esc(data.name)}</span>
+              </div>
+            </td>
             <td class="p-4 mono text-xs text-sky-400">${esc(key)}</td>
-            <td class="p-4 mono text-slate-300">${data.solved.length} / ${data.deck.length} <span class="text-rose-400">· ✗${data.failed.length}</span></td>
-            <td class="p-4 text-xs text-rose-300">${status.length ? esc(status.join(" · ")) : "<span class='text-slate-500'>Normal</span>"}</td>
+            <td class="p-4 mono text-slate-300">${data.solved.length} / ${data.deck.length} ${lockedCount ? `<span class="text-rose-400">· 🔒${lockedCount}</span>` : ""}</td>
+            <td class="p-4 text-xs">${describeTeamActivity(data, now)}</td>
             <td class="p-4 text-right mono font-extrabold text-emerald-400">${esc(data.budget)} BC</td>
+            <td class="p-4 text-center">
+              <button onclick="deleteTeam('${esc(key)}')" title="Eliminar equipo" class="text-xs text-rose-400 hover:text-rose-300 px-2 py-1 rounded bg-rose-950/40 border border-rose-500/30">✕</button>
+            </td>
           </tr>`;
       }).join("");
 
+      const logEl = document.getElementById("sabotage-log");
       if (sabotageLogs.length) {
-        document.getElementById("sabotage-log").innerHTML = sabotageLogs.map(l => `<li>${esc(l)}</li>`).join("");
+        logEl.innerHTML = sabotageLogs.map(l => `<li>${esc(l)}</li>`).join("");
+      } else {
+        logEl.innerHTML = `<li>Sin sabotajes registrados aún.</li>`;
       }
     }
 
@@ -1102,8 +1397,8 @@
 
     window.resetAllTeams = () => {
       if (currentKey !== TEACHER) return;
-      if (confirm("¿Reiniciar presupuestos a 1000 BC y repartir nuevas barajas aleatorias de casos?")) {
-        teams = generateInitialTeams();
+      if (confirm("¿Reiniciar presupuestos a 1000 BC y repartir nuevas barajas aleatorias a todos los equipos actuales?")) {
+        teams = generateInitialTeams(teams);
         sabotageLogs = [];
         set(gameRef, { teams, sabotageLogs });
         renderTeacherPanel();
@@ -1111,8 +1406,8 @@
     };
 
     window.exportCSV = () => {
-      const rows = [["Equipo", "Clave", "Resueltos", "Fallados", "Total", "Presupuesto"],
-        ...Object.entries(teams).map(([k, t]) => [t.name, k, t.solved.length, t.failed.length, t.deck.length, t.budget])];
+      const rows = [["Equipo", "Clave", "Resueltos", "Bloqueados", "Total", "Presupuesto"],
+        ...Object.entries(teams).map(([k, t]) => [t.name, k, t.solved.length, Object.keys(t.failedCooldowns || {}).length, t.deck.length, t.budget])];
       const csv = rows.map(r => r.join(";")).join("\n");
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
