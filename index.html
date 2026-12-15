@@ -168,6 +168,70 @@
       animation: floatSlow 2.4s ease-in-out infinite;
     }
 
+    
+    /* =========================================================================
+       PERSONAJES PIXEL ART ANIMADOS EN EL PLANO DEL COMPLEJO
+       ========================================================================= */
+    @keyframes rpgWalkBob {
+      0%, 100% { transform: translateY(0px) scaleX(1); }
+      25% { transform: translateY(-4px) rotate(-4deg); }
+      50% { transform: translateY(0px) scaleX(1); }
+      75% { transform: translateY(-4px) rotate(4deg); }
+    }
+    @keyframes rpgLegLeft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2px); }
+    }
+    @keyframes rpgLegRight {
+      0%, 100% { transform: translateY(-2px); }
+      50% { transform: translateY(0px); }
+    }
+    @keyframes rpgThinkHead {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      30% { transform: translateY(-2px) rotate(-6deg); }
+      70% { transform: translateY(-1px) rotate(6deg); }
+    }
+    @keyframes rpgSteamRise1 {
+      0%   { opacity: 0; transform: translate(0px, 2px) scale(0.5); }
+      30%  { opacity: 0.95; }
+      100% { opacity: 0; transform: translate(-6px, -16px) scale(1.35); }
+    }
+    @keyframes rpgSteamRise2 {
+      0%   { opacity: 0; transform: translate(0px, 2px) scale(0.5); }
+      35%  { opacity: 0.95; }
+      100% { opacity: 0; transform: translate(6px, -18px) scale(1.4); }
+    }
+    @keyframes rpgSteamRise3 {
+      0%   { opacity: 0; transform: translate(0px, 0px) scale(0.4); }
+      40%  { opacity: 0.9; }
+      100% { opacity: 0; transform: translate(0px, -20px) scale(1.25); }
+    }
+    .rpg-char-walk {
+      animation: rpgWalkBob 0.34s steps(2, end) infinite;
+      transform-origin: bottom center;
+    }
+    .rpg-char-walk .leg-l { animation: rpgLegLeft 0.34s steps(2, end) infinite; }
+    .rpg-char-walk .leg-r { animation: rpgLegRight 0.34s steps(2, end) infinite; }
+    .rpg-char-think {
+      animation: rpgThinkHead 0.9s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+    .steam-puff-1 { animation: rpgSteamRise1 1.1s ease-out infinite; }
+    .steam-puff-2 { animation: rpgSteamRise2 1.1s ease-out 0.35s infinite; }
+    .steam-puff-3 { animation: rpgSteamRise3 1.1s ease-out 0.7s infinite; }
+
+    .rpg-map-stage {
+      position: relative;
+    }
+    .rpg-moving-actor {
+      position: absolute;
+      z-index: 30;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      transition: left 0.22s linear, top 0.22s linear;
+      will-change: left, top;
+    }
+
     /* =========================================================================
        TEMA LABORATORIO PIXEL (paleta y formas tomadas del laboratorio de referencia)
        ========================================================================= */
@@ -811,6 +875,7 @@
     const TEACHER = "__TEACHER__";
     const INITIAL_BUDGET = 1000;
     const SABOTAGE_SECONDS = 10;
+    const CRIOBANK_WALK_SECONDS = 2;
     const RETURN_SHIELD_SECONDS = 15;
 
     const DEFAULT_TEAMS = {
@@ -1508,30 +1573,13 @@
         return;
       }
 
-      // ¡Puzzle superado! El equipo vuelve a su laboratorio con la muestra bloqueada para los demás
+      // ¡Puzzle superado! El equipo emprende el camino de vuelta (2s) a su laboratorio con la muestra
       const caseId = activePuzzle.caseId;
       if (puzzleElapsedTimer) { clearInterval(puzzleElapsedTimer); puzzleElapsedTimer = null; }
       document.getElementById("criobank-puzzle-modal").classList.add("hidden");
       activePuzzle = null;
 
-      const team = teams[currentKey];
-      team.location = "LAB";
-      team.awayStart = 0;
-      team.awayUntil = 0;
-      team.transitCaseId = "";
-      team.activeCaseId = caseId;
-      saveTeam(currentKey, {
-        location: "LAB",
-        awayStart: 0,
-        awayUntil: 0,
-        transitCaseId: "",
-        activeCaseId: caseId
-      });
-
-      checkActiveEffects();
-      renderBuildingMap("player-map-mount");
-      renderPlayerLiveTab();
-      enterCaseWorkspace(caseId);
+      startCriobankWalkBack(caseId);
     };
 
     window.abortCriobankPuzzle = async () => {
@@ -1624,10 +1672,10 @@
     let scrambleInterval = null;
     let transitTimer = null;
 
-    // Un equipo está fuera si está en el Criobanco resolviendo puzzle o saboteando (10s)
+    // Un equipo está fuera si está yendo/volviendo del Criobanco (2s+2s), resolviendo puzzle allí o saboteando (10s)
     const isTeamAway = (t, now = Date.now()) => {
       if (!t) return false;
-      if (t.location === "CRIOBANK") return true;
+      if (t.location === "CRIOBANK" || t.location === "CRIOBANK_OUT" || t.location === "CRIOBANK_BACK") return true;
       if (String(t.location || "").startsWith("SABOTAGING:") && Number(t.awayUntil || 0) > now) return true;
       return false;
     };
@@ -1819,6 +1867,18 @@
         if (currentPlayerTab === "live") renderPlayerLiveTab();
       }
     }, 1000);
+
+    // Refresco fluido de movimiento de personajes en el plano cada 220ms
+    setInterval(() => {
+      if (!currentKey) return;
+      if (currentKey === TEACHER) {
+        if (currentTeacherTab === "map") renderBuildingMap("teacher-map-mount");
+        const proj = document.getElementById("projector");
+        if (proj && !proj.classList.contains("hidden")) renderBuildingMap("projector-map-mount");
+      } else if (currentPlayerTab === "map") {
+        renderBuildingMap("player-map-mount");
+      }
+    }, 220);
 
     function updateFriendlyGuide() {
       const team = teams[currentKey];
@@ -2047,9 +2107,18 @@
         renderBuildingMap("player-map-mount");
         renderPlayerLiveTab();
 
-        if (team.location === "CRIOBANK" && team.transitCaseId) {
+        if ((team.location === "CRIOBANK" || team.location === "CRIOBANK_OUT") && team.transitCaseId) {
           const c = CASES.find(item => item.id === team.transitCaseId);
-          if (c) openCriobankPuzzleModal(c, team.awayStart || Date.now());
+          if (c) {
+            if (team.location === "CRIOBANK_OUT" && team.awayUntil > Date.now()) {
+              startCriobankWalkOut(c, team.awayStart || Date.now(), team.awayUntil);
+            } else {
+              saveTeam(rawKey, { location: "CRIOBANK", awayUntil: 0 });
+              openCriobankPuzzleModal(c, team.awayStart || Date.now());
+            }
+          }
+        } else if (team.location === "CRIOBANK_BACK" && team.transitCaseId) {
+          startCriobankWalkBack(team.transitCaseId);
         } else if (String(team.location || "").startsWith("SABOTAGING:") && team.awayUntil > Date.now()) {
           startSabotageTransit({
             durationSec: SABOTAGE_SECONDS,
@@ -2119,6 +2188,123 @@
       renderTeacherPanel();
     };
 
+    const TEAM_FALLBACK_COLORS = [
+      { primary: "#0284c7", secondary: "#bae6fd", hair: "#1e293b" },
+      { primary: "#10b981", secondary: "#a7f3d0", hair: "#451a03" },
+      { primary: "#f59e0b", secondary: "#fde68a", hair: "#0f172a" },
+      { primary: "#8b5cf6", secondary: "#ddd6fe", hair: "#31102f" },
+      { primary: "#ec4899", secondary: "#fbcfe8", hair: "#1e1b4b" },
+      { primary: "#14b8a6", secondary: "#99f6e4", hair: "#27272a" },
+      { primary: "#f97316", secondary: "#fed7aa", hair: "#1c1917" },
+      { primary: "#6366f1", secondary: "#c7d2fe", hair: "#090d16" }
+    ];
+
+    function getTeamPalette(key, teamObj, idx = 0) {
+      if (teamObj && teamObj.crestColor && teamObj.crestAccent) {
+        return { primary: teamObj.crestColor, secondary: teamObj.crestAccent, hair: "#1e293b" };
+      }
+      const keys = Object.keys(teams);
+      const pos = Math.max(0, keys.indexOf(key));
+      return TEAM_FALLBACK_COLORS[(pos || idx) % TEAM_FALLBACK_COLORS.length];
+    }
+
+    function extractDominantColorsFromImage(img) {
+      try {
+        const c = document.createElement("canvas");
+        c.width = 24;
+        c.height = 24;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(img, 0, 0, 24, 24);
+        const data = ctx.getImageData(0, 0, 24, 24).data;
+        const buckets = {};
+        for (let i = 0; i < data.length; i += 4) {
+          const a = data[i + 3];
+          if (a < 140) continue;
+          const r = data[i], g = data[i + 1], b = data[i + 2];
+          // Ignorar blancos muy puros o negros muy oscuros de fondo
+          const max = Math.max(r, g, b), min = Math.min(r, g, b);
+          if (max < 35 || (min > 225)) continue;
+          const qr = Math.round(r / 32) * 32;
+          const qg = Math.round(g / 32) * 32;
+          const qb = Math.round(b / 32) * 32;
+          const sat = max - min;
+          const k = `${qr},${qg},${qb}`;
+          buckets[k] = (buckets[k] || 0) + 1 + sat / 35;
+        }
+        const sorted = Object.entries(buckets).sort((a, b) => b[1] - a[1]);
+        if (sorted.length > 0) {
+          const [r, g, b] = sorted[0][0].split(",").map(Number);
+          const primary = `rgb(${Math.min(255, r)}, ${Math.min(255, g)}, ${Math.min(255, b)})`;
+          const secondary = `rgb(${Math.min(255, Math.round(r + (255 - r) * 0.55))}, ${Math.min(255, Math.round(g + (255 - g) * 0.55))}, ${Math.min(255, Math.round(b + (255 - b) * 0.55))})`;
+          return { primary, secondary };
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function renderPixelScientistSVG(palette, mode = "idle", sizeClass = "w-10 h-12") {
+      // mode: "idle" | "walk" | "think" | "sabotage"
+      const primary = palette?.primary || "#0284c7";
+      const secondary = palette?.secondary || "#bae6fd";
+      const hair = palette?.hair || "#1e293b";
+      const animClass = mode === "walk" || mode === "sabotage"
+        ? "rpg-char-walk"
+        : mode === "think"
+          ? "rpg-char-think"
+          : "";
+
+      const smokeHTML = mode === "think" ? `
+        <g>
+          <!-- Nubes de humo saliendo de la cabeza mientras piensa -->
+          <circle cx="8" cy="5" r="2.2" fill="#f8fafc" stroke="#64748b" stroke-width="0.6" class="steam-puff-1"/>
+          <circle cx="16" cy="4" r="2.4" fill="#e2e8f0" stroke="#64748b" stroke-width="0.6" class="steam-puff-2"/>
+          <circle cx="12" cy="3" r="2.0" fill="#ffffff" stroke="#94a3b8" stroke-width="0.6" class="steam-puff-3"/>
+          <!-- Signo de interrogación / engranaje mental -->
+          <rect x="19" y="1" width="5" height="6" rx="1" fill="#fef08a" stroke="#1e293b" stroke-width="0.8"/>
+          <text x="21.5" y="5.5" text-anchor="middle" font-size="4.8" font-weight="bold" fill="#0f172a" font-family="monospace">?</text>
+        </g>` : "";
+
+      const maskHTML = mode === "sabotage" ? `
+        <!-- Antifaz de infiltración -->
+        <rect x="7" y="10" width="10" height="2.5" fill="#0f172a"/>
+        <rect x="8.5" y="10.6" width="2" height="1.3" fill="#f43f5e"/>
+        <rect x="13.5" y="10.6" width="2" height="1.3" fill="#f43f5e"/>
+      ` : `
+        <!-- Gafas de laboratorio con brillo del color del escudo -->
+        <rect x="7" y="10" width="4.2" height="2.5" fill="#e0f2fe" stroke="#0f172a" stroke-width="0.7"/>
+        <rect x="12.8" y="10" width="4.2" height="2.5" fill="#e0f2fe" stroke="#0f172a" stroke-width="0.7"/>
+        <rect x="11.2" y="10.8" width="1.6" height="0.8" fill="#0f172a"/>
+      `;
+
+      return `
+        <svg viewBox="0 0 24 28" class="${sizeClass} rpg-pixel-sprite ${animClass} overflow-visible shrink-0" shape-rendering="crispEdges">
+          ${smokeHTML}
+          <!-- Sombra en el suelo -->
+          <ellipse cx="12" cy="26.5" rx="6.5" ry="1.5" fill="rgba(15,23,42,0.38)"/>
+          <!-- Pelo / Casco del color del escudo -->
+          <rect x="7" y="5" width="10" height="3" fill="${primary}"/>
+          <rect x="6" y="7" width="12" height="2" fill="${hair}"/>
+          <!-- Cabeza -->
+          <rect x="7" y="8" width="10" height="6" fill="#fed7aa"/>
+          <rect x="6" y="8" width="1" height="5" fill="#1e293b"/>
+          <rect x="17" y="8" width="1" height="5" fill="#1e293b"/>
+          ${maskHTML}
+          <!-- Cuerpo: Bata de laboratorio coloreada según el escudo -->
+          <rect x="6" y="14" width="12" height="8" fill="${primary}"/>
+          <rect x="5" y="15" width="1" height="6" fill="#1e293b"/>
+          <rect x="18" y="15" width="1" height="6" fill="#1e293b"/>
+          <!-- Solapa y franja secundaria del escudo -->
+          <rect x="10" y="14" width="4" height="8" fill="${secondary}"/>
+          <rect x="11.5" y="14" width="1" height="8" fill="#1e293b"/>
+          <!-- Brazos -->
+          <rect x="4" y="15" width="2" height="5" fill="${secondary}"/>
+          <rect x="18" y="15" width="2" height="5" fill="${secondary}"/>
+          <!-- Piernas animadas -->
+          <rect x="7.5" y="22" width="3.5" height="4" fill="#1e293b" class="leg-l"/>
+          <rect x="13" y="22" width="3.5" height="4" fill="#1e293b" class="leg-r"/>
+        </svg>`;
+    }
+
     function renderAvatarHTML(avatarUrl, sizeClass = "w-8 h-8", ringClass = "border-sky-500/40") {
       if (avatarUrl && avatarUrl.startsWith("data:image/")) {
         return `<img src="${avatarUrl}" alt="Escudo" class="${sizeClass} rounded-full object-cover border-2 ${ringClass} shrink-0 shadow-md" />`;
@@ -2155,11 +2341,19 @@
           const sy = (img.height - side) / 2;
           ctx.drawImage(img, sx, sy, side, side, 0, 0, 128, 128);
           const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+          const extracted = extractDominantColorsFromImage(img);
           teams[currentKey].avatar = dataUrl;
-          saveTeam(currentKey, { avatar: dataUrl });
+          const updObj = { avatar: dataUrl };
+          if (extracted) {
+            teams[currentKey].crestColor = extracted.primary;
+            teams[currentKey].crestAccent = extracted.secondary;
+            updObj.crestColor = extracted.primary;
+            updObj.crestAccent = extracted.secondary;
+          }
+          saveTeam(currentKey, updObj);
           renderBuildingMap("player-map-mount");
           renderPlayerLiveTab();
-          notify("¡Escudo de equipo actualizado!");
+          notify("¡Escudo y colores del personaje actualizados!");
         };
         img.src = ev.target.result;
       };
@@ -2296,24 +2490,117 @@
 
       const targetCase = CASES.find(c => c.id === caseId);
       const startTs = Date.now();
-      team.location = "CRIOBANK";
+      const arriveTs = startTs + CRIOBANK_WALK_SECONDS * 1000;
+      team.location = "CRIOBANK_OUT";
       team.awayStart = startTs;
-      team.awayUntil = 0;
+      team.awayUntil = arriveTs;
       team.transitCaseId = caseId;
       saveTeam(currentKey, {
-        location: "CRIOBANK",
+        location: "CRIOBANK_OUT",
         awayStart: startTs,
-        awayUntil: 0,
+        awayUntil: arriveTs,
         transitCaseId: caseId
       });
 
-      openCriobankPuzzleModal(targetCase, startTs);
+      startCriobankWalkOut(targetCase, startTs, arriveTs);
     };
 
+    let criobankWalkTimer = null;
+
+    function startCriobankWalkOut(targetCase, startTs, arriveTs) {
+      // Mostrar brevemente el plano con el personaje caminando 2s hacia el Criobanco antes de abrir el puzzle
+      switchPlayerTab("map");
+      renderBuildingMap("player-map-mount");
+      notify(`🏃 Vuestro investigador va al Criobanco a por ${targetCase.id} (2s)...`);
+
+      if (criobankWalkTimer) clearInterval(criobankWalkTimer);
+      criobankWalkTimer = setInterval(() => {
+        if (!currentKey || !teams[currentKey]) {
+          clearInterval(criobankWalkTimer);
+          criobankWalkTimer = null;
+          return;
+        }
+        renderBuildingMap("player-map-mount");
+        if (Date.now() >= arriveTs) {
+          clearInterval(criobankWalkTimer);
+          criobankWalkTimer = null;
+          const puzzleStartTs = Date.now();
+          teams[currentKey].location = "CRIOBANK";
+          teams[currentKey].awayStart = puzzleStartTs;
+          teams[currentKey].awayUntil = 0;
+          saveTeam(currentKey, {
+            location: "CRIOBANK",
+            awayStart: puzzleStartTs,
+            awayUntil: 0
+          });
+          renderBuildingMap("player-map-mount");
+          openCriobankPuzzleModal(targetCase, puzzleStartTs);
+        }
+      }, 120);
+    }
+
+    function startCriobankWalkBack(caseId) {
+      const startTs = Date.now();
+      const backUntil = startTs + CRIOBANK_WALK_SECONDS * 1000;
+      const team = teams[currentKey];
+      team.location = "CRIOBANK_BACK";
+      team.awayStart = startTs;
+      team.awayUntil = backUntil;
+      team.transitCaseId = caseId;
+      team.activeCaseId = caseId;
+      saveTeam(currentKey, {
+        location: "CRIOBANK_BACK",
+        awayStart: startTs,
+        awayUntil: backUntil,
+        transitCaseId: caseId,
+        activeCaseId: caseId
+      });
+
+      switchPlayerTab("map");
+      renderBuildingMap("player-map-mount");
+      notify("🏃 ¡Muestra extraída! Volviendo al laboratorio (2s)...");
+
+      if (criobankWalkTimer) clearInterval(criobankWalkTimer);
+      criobankWalkTimer = setInterval(() => {
+        if (!currentKey || !teams[currentKey]) {
+          clearInterval(criobankWalkTimer);
+          criobankWalkTimer = null;
+          return;
+        }
+        renderBuildingMap("player-map-mount");
+        if (Date.now() >= backUntil) {
+          clearInterval(criobankWalkTimer);
+          criobankWalkTimer = null;
+          teams[currentKey].location = "LAB";
+          teams[currentKey].awayStart = 0;
+          teams[currentKey].awayUntil = 0;
+          teams[currentKey].transitCaseId = "";
+          teams[currentKey].activeCaseId = caseId;
+          saveTeam(currentKey, {
+            location: "LAB",
+            awayStart: 0,
+            awayUntil: 0,
+            transitCaseId: "",
+            activeCaseId: caseId
+          });
+          checkActiveEffects();
+          renderBuildingMap("player-map-mount");
+          renderPlayerLiveTab();
+          enterCaseWorkspace(caseId);
+        }
+      }, 120);
+    }
+
     function formatTeamPosition(data, now) {
+      if (data.location === "CRIOBANK_OUT") {
+        return `<span class="text-sky-300 font-bold">🏃 Yendo al Criobanco...</span>`;
+      }
+      if (data.location === "CRIOBANK_BACK") {
+        return `<span class="text-emerald-300 font-bold">🏃 Volviendo con muestra...</span>`;
+      }
       if (data.location === "CRIOBANK") {
         const secs = Math.max(0, Math.floor((now - (data.awayStart || now)) / 1000));
-        return `<span class="text-sky-300 font-bold">🧩 Criobanco (${secs}s)</span>`;
+        return `<span class="text-sky-300 font-bold">💨 Pensando en Criobanco (${secs}s)</span>`;
       }
       if (isTeamAway(data, now) && String(data.location).startsWith("SABOTAGING:")) {
         const secs = Math.ceil((data.awayUntil - now) / 1000);
@@ -2392,29 +2679,146 @@
       return [cryoTanks, workBench, octoConsole, robotArm, chairs, octoTable][variant % 6];
     }
 
+    function getLabCoordsPercent(labIndex, totalLabs) {
+      // Calcula las coordenadas aproximadas (%) de cada laboratorio en el plano RPG
+      const cols = totalLabs <= 2 ? Math.max(1, totalLabs) : 3;
+      const row = Math.floor(labIndex / cols);
+      const col = labIndex % cols;
+      const itemsInRow = Math.min(cols, totalLabs - row * cols);
+      const x = ((col + 0.5) / itemsInRow) * 100;
+      const totalRows = Math.max(1, Math.ceil(totalLabs / cols));
+      // Zona de laboratorios ocupa aprox. de y=52% a y=92%
+      const y = totalRows === 1 ? 72 : 56 + (row / Math.max(1, totalRows - 1)) * 34;
+      return { x: Math.max(12, Math.min(88, x)), y: Math.max(52, Math.min(92, y)) };
+    }
+
+    function lerpPoint(p1, p2, t) {
+      const clamped = Math.max(0, Math.min(1, t));
+      return {
+        x: p1.x + (p2.x - p1.x) * clamped,
+        y: p1.y + (p2.y - p1.y) * clamped
+      };
+    }
+
     function renderBuildingMap(mountId) {
       const mount = document.getElementById(mountId);
       if (!mount) return;
       const now = Date.now();
       const entries = Object.entries(teams);
       const isTeacherView = currentKey === TEACHER;
+      const criobankCenter = { x: 50, y: 18 };
+      const corridorCenter = { x: 50, y: 41 };
 
-      const inCriobank = entries.filter(([, t]) => t.location === "CRIOBANK");
+      const inCriobankThinking = entries.filter(([, t]) => t.location === "CRIOBANK");
       const inCorridors = entries.filter(([, t]) => isTeamAway(t, now) && String(t.location).startsWith("SABOTAGING:"));
 
-      const criobankTokens = inCriobank.length
-        ? inCriobank.map(([, t]) => {
+      // Personajes en el Criobanco pensando y echando humo por la cabeza
+      const criobankTokens = inCriobankThinking.length
+        ? inCriobankThinking.map(([k, t]) => {
+            const idx = entries.findIndex(([ek]) => ek === k);
+            const palette = getTeamPalette(k, t, idx);
             const secs = Math.max(0, Math.floor((now - (t.awayStart || now)) / 1000));
             return `
-              <div class="float-token flex items-center gap-2.5 bg-slate-900 border-2 border-sky-400 px-3 py-1.5 rounded-lg shadow-lg">
-                ${renderAvatarHTML(t.avatar, "w-8 h-8", "border-sky-300")}
+              <div class="flex items-center gap-2 bg-slate-900/95 border-2 border-sky-400 px-3 py-1.5 rounded-lg shadow-lg">
+                <div class="relative flex items-center justify-center pt-2">
+                  ${renderPixelScientistSVG(palette, "think", "w-9 h-11")}
+                </div>
                 <div class="text-left">
-                  <div class="text-xs font-bold text-white leading-tight">${esc(t.name)}</div>
-                  <div class="text-[10px] mono text-sky-300">🧩 Reto activo · ${secs}s</div>
+                  <div class="text-xs font-bold text-white leading-tight flex items-center gap-1.5">
+                    ${renderAvatarHTML(t.avatar, "w-4 h-4", "border-sky-300")}
+                    <span>${esc(t.name)}</span>
+                  </div>
+                  <div class="text-[10px] mono text-amber-300 font-bold">💨 Pensando puzzle · ${secs}s</div>
                 </div>
               </div>`;
           }).join("")
         : `<div class="text-xs font-semibold text-slate-700 bg-white/80 px-3.5 py-1.5 rounded-lg border-2 border-slate-400 shadow-sm">Sin investigadores en la cámara criogénica</div>`;
+
+      // Capa de actores móviles (2s ida al Criobanco, 2s vuelta al Lab, y saboteadores en movimiento 10s)
+      const movingActorsHTML = entries.map(([key, data], idx) => {
+        const palette = getTeamPalette(key, data, idx);
+        const homeCoords = getLabCoordsPercent(idx, entries.length);
+
+        // 1. Ida al Criobanco (2 segundos)
+        if (data.location === "CRIOBANK_OUT") {
+          const start = Number(data.awayStart || now);
+          const end = Number(data.awayUntil || (start + CRIOBANK_WALK_SECONDS * 1000));
+          const progress = Math.max(0, Math.min(1, (now - start) / Math.max(200, end - start)));
+          // Ruta en dos tramos: Lab -> Pasillo -> Criobanco
+          const pos = progress < 0.45
+            ? lerpPoint(homeCoords, { x: homeCoords.x, y: corridorCenter.y }, progress / 0.45)
+            : lerpPoint({ x: homeCoords.x, y: corridorCenter.y }, criobankCenter, (progress - 0.45) / 0.55);
+
+          return `
+            <div class="rpg-moving-actor flex flex-col items-center" style="left:${pos.x.toFixed(1)}%; top:${pos.y.toFixed(1)}%;">
+              <div class="px-1.5 py-0.5 rounded bg-sky-900/95 border border-sky-400 text-[9px] font-extrabold text-white whitespace-nowrap shadow mb-0.5">
+                🏃 ${esc(data.name)} → Criobanco
+              </div>
+              ${renderPixelScientistSVG(palette, "walk", "w-9 h-11")}
+            </div>`;
+        }
+
+        // 2. Vuelta del Criobanco al Laboratorio con la muestra (2 segundos)
+        if (data.location === "CRIOBANK_BACK") {
+          const start = Number(data.awayStart || now);
+          const end = Number(data.awayUntil || (start + CRIOBANK_WALK_SECONDS * 1000));
+          const progress = Math.max(0, Math.min(1, (now - start) / Math.max(200, end - start)));
+          // Ruta inversa: Criobanco -> Pasillo -> Lab
+          const pos = progress < 0.55
+            ? lerpPoint(criobankCenter, { x: homeCoords.x, y: corridorCenter.y }, progress / 0.55)
+            : lerpPoint({ x: homeCoords.x, y: corridorCenter.y }, homeCoords, (progress - 0.55) / 0.45);
+
+          return `
+            <div class="rpg-moving-actor flex flex-col items-center" style="left:${pos.x.toFixed(1)}%; top:${pos.y.toFixed(1)}%;">
+              <div class="px-1.5 py-0.5 rounded bg-emerald-900/95 border border-emerald-400 text-[9px] font-extrabold text-white whitespace-nowrap shadow mb-0.5">
+                🧪 ${esc(data.name)} → Lab
+              </div>
+              ${renderPixelScientistSVG(palette, "walk", "w-9 h-11")}
+            </div>`;
+        }
+
+        // 3. Saboteador moviéndose por el plano durante el tiempo establecido (10s: ida, infiltración y vuelta)
+        if (String(data.location || "").startsWith("SABOTAGING:") && Number(data.awayUntil || 0) > now) {
+          const targetKey = data.location.split(":")[1];
+          const targetIdx = entries.findIndex(([k]) => k === targetKey);
+          const targetCoords = targetIdx >= 0 ? getLabCoordsPercent(targetIdx, entries.length) : corridorCenter;
+          const end = Number(data.awayUntil);
+          const start = end - SABOTAGE_SECONDS * 1000;
+          const progress = Math.max(0, Math.min(1, (now - start) / (SABOTAGE_SECONDS * 1000)));
+
+          let pos;
+          let tagText;
+          if (progress < 0.35) {
+            // Ida al laboratorio rival (3.5s)
+            const p = progress / 0.35;
+            pos = p < 0.5
+              ? lerpPoint(homeCoords, { x: homeCoords.x, y: corridorCenter.y }, p / 0.5)
+              : lerpPoint({ x: homeCoords.x, y: corridorCenter.y }, { x: targetCoords.x, y: corridorCenter.y }, (p - 0.5) / 0.5);
+            tagText = `🕵️ ${esc(data.name)} infiltrándose`;
+          } else if (progress < 0.65) {
+            // Dentro del laboratorio rival saboteando (3s)
+            pos = targetCoords;
+            tagText = `💥 ${esc(data.name)} saboteando`;
+          } else {
+            // Regreso a su laboratorio (3.5s)
+            const p = (progress - 0.65) / 0.35;
+            pos = p < 0.5
+              ? lerpPoint(targetCoords, { x: homeCoords.x, y: corridorCenter.y }, p / 0.5)
+              : lerpPoint({ x: homeCoords.x, y: corridorCenter.y }, homeCoords, (p - 0.5) / 0.5);
+            tagText = `🏃 ${esc(data.name)} regresando`;
+          }
+
+          return `
+            <div class="rpg-moving-actor flex flex-col items-center" style="left:${pos.x.toFixed(1)}%; top:${pos.y.toFixed(1)}%;">
+              <div class="px-1.5 py-0.5 rounded bg-rose-900/95 border border-rose-400 text-[9px] font-extrabold text-white whitespace-nowrap shadow mb-0.5">
+                ${tagText}
+              </div>
+              ${renderPixelScientistSVG(palette, "sabotage", "w-9 h-11")}
+            </div>`;
+        }
+
+        return "";
+      }).join("");
 
       const corridorTokens = inCorridors.length
         ? `<div class="flex flex-wrap justify-center gap-2.5 py-1.5">
@@ -2423,8 +2827,8 @@
               const targetK = t.location.split(":")[1];
               const targetName = teams[targetK]?.name || targetK;
               return `
-                <div class="float-token flex items-center gap-2 bg-rose-900 border-2 border-rose-400 px-3 py-1 rounded-lg text-xs text-white shadow">
-                  ${renderAvatarHTML(t.avatar, "w-6 h-6", "border-rose-300")}
+                <div class="flex items-center gap-2 bg-rose-900 border-2 border-rose-400 px-3 py-1 rounded-lg text-xs text-white shadow">
+                  ${renderAvatarHTML(t.avatar, "w-5 h-5", "border-rose-300")}
                   <span class="font-bold">${esc(t.name)}</span>
                   <span class="text-rose-200">→ ${esc(targetName)}</span>
                   <span class="mono text-amber-300 font-bold">${secs}s</span>
@@ -2436,21 +2840,26 @@
       const labsHTML = entries.map(([key, data], idx) => {
         const isMe = !isTeacherView && key === currentKey;
         const isAway = isTeamAway(data, now);
+        const palette = getTeamPalette(key, data, idx);
         const awaySecs = data.location === "CRIOBANK"
           ? Math.max(0, Math.floor((now - (data.awayStart || now)) / 1000))
           : (isAway ? Math.ceil((data.awayUntil - now) / 1000) : 0);
         const activeIntruder = data.intruderKey && data.intruderUntil > now ? teams[data.intruderKey] : null;
+        const intruderIdx = activeIntruder ? entries.findIndex(([k]) => k === data.intruderKey) : 0;
+        const intruderPalette = activeIntruder ? getTeamPalette(data.intruderKey, activeIntruder, intruderIdx) : null;
         const shielded = isTeamShielded(data, now);
 
         let statusBadge = `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-600 text-white border border-emerald-800 shadow-sm">🔒 CUSTODIADO</span>`;
         let centerVisual = `
-          <div class="flex items-center gap-2.5">
-            <div class="relative">
-              ${renderAvatarHTML(data.avatar, "w-11 h-11", isMe ? "border-sky-500" : "border-emerald-600")}
-              <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded bg-emerald-600 border-2 border-slate-900 text-white text-[10px] flex items-center justify-center">🧑‍🔬</span>
+          <div class="flex items-center gap-2">
+            <div class="relative flex items-center">
+              ${renderPixelScientistSVG(palette, "idle", "w-9 h-11")}
+              <div class="-ml-1.5 mt-3">
+                ${renderAvatarHTML(data.avatar, "w-6 h-6", isMe ? "border-sky-500" : "border-slate-700")}
+              </div>
             </div>
             <div class="text-left">
-              <div class="text-xs font-extrabold text-slate-900 leading-tight">${data.activeCaseId ? `Muestra ${esc(data.activeCaseId)}` : "Equipo en puesto"}</div>
+              <div class="text-xs font-extrabold text-slate-900 leading-tight">${data.activeCaseId ? `Muestra ${esc(data.activeCaseId)}` : "En su puesto"}</div>
               <div class="text-[10px] font-semibold text-slate-600">${shielded ? `🛡️ Blindado (${Math.ceil((data.shieldUntil - now)/1000)}s)` : "Puesto operativo"}</div>
             </div>
           </div>`;
@@ -2458,21 +2867,28 @@
         if (isAway && activeIntruder) {
           statusBadge = `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded bg-rose-600 text-white border border-rose-900 animate-pulse">☣️ INTRUSIÓN</span>`;
           centerVisual = `
-            <div class="float-token flex items-center gap-2.5">
-              ${renderAvatarHTML(activeIntruder.avatar, "w-11 h-11", "border-rose-600")}
+            <div class="flex items-center gap-2">
+              ${renderPixelScientistSVG(intruderPalette, "sabotage", "w-9 h-11")}
               <div class="text-left">
                 <div class="text-xs font-extrabold text-rose-800 leading-tight">¡${esc(activeIntruder.name)} dentro!</div>
                 <div class="text-[10px] font-bold text-rose-600">Saboteando equipos</div>
               </div>
             </div>`;
         } else if (isAway) {
+          const awayLabel = data.location === "CRIOBANK_OUT"
+            ? "Yendo al Criobanco..."
+            : data.location === "CRIOBANK_BACK"
+              ? "Volviendo al Lab..."
+              : data.location === "CRIOBANK"
+                ? "En el Criobanco"
+                : "En los pasillos";
           statusBadge = `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded bg-rose-600 text-white border border-rose-900">🚪 VACÍO (${awaySecs}s)</span>`;
           centerVisual = `
             <div class="flex items-center gap-2.5">
-              <div class="w-11 h-11 rounded-lg border-2 border-dashed border-rose-600 bg-rose-100 flex items-center justify-center text-xl">🚪</div>
+              <div class="w-10 h-10 rounded-lg border-2 border-dashed border-rose-600 bg-rose-100 flex items-center justify-center text-lg">🚪</div>
               <div class="text-left">
                 <div class="text-xs font-extrabold text-rose-800 leading-tight">Sala Sin Vigilancia</div>
-                <div class="text-[10px] font-semibold text-rose-700">${data.location === "CRIOBANK" ? "En el Criobanco" : "En los pasillos"}</div>
+                <div class="text-[10px] font-semibold text-rose-700">${awayLabel}</div>
               </div>
             </div>`;
         } else if (shielded) {
@@ -2501,17 +2917,16 @@
           <div class="rpg-room-frame rounded-xl overflow-hidden flex flex-col justify-between ${
             isAway ? "rpg-room-vulnerable" : isMe ? "rpg-room-mine" : shielded ? "rpg-room-shielded" : ""
           }">
-            <!-- PARED SUPERIOR ESTILO LABORATORIO RPG CON PIZARRÓN Y PANTALLAS -->
-            <div class="rpg-wall-top px-3 py-2 flex items-center justify-between gap-2">
+            <!-- PARED SUPERIOR ESTILO LABORATORIO RPG CON COLOR DEL ESCUDO -->
+            <div class="rpg-wall-top px-3 py-2 flex items-center justify-between gap-2" style="border-top: 4px solid ${palette.primary};">
               <div class="flex items-center gap-1.5 min-w-0">
                 <span class="pixel-font text-[10px] px-1.5 py-0.5 rounded bg-slate-900 text-emerald-300 border border-slate-600">LAB-0${idx + 1}</span>
                 ${isMe ? '<span class="pixel-font text-[9px] px-1.5 py-0.5 rounded bg-sky-500 text-white">TÚ</span>' : ""}
                 <h3 class="font-extrabold text-white text-xs truncate drop-shadow">${esc(data.name)}</h3>
               </div>
-              <!-- Mini pizarras pixel art decorativas en la pared -->
               <div class="hidden sm:flex items-center gap-1 shrink-0">
+                <span class="w-3 h-3 rounded-full border border-slate-900 inline-block" style="background:${palette.primary};" title="Color del equipo"></span>
                 <span class="w-6 h-3.5 bg-emerald-800 border border-slate-900 inline-block rounded-[1px]" title="Pizarra de datos"></span>
-                <span class="w-6 h-3.5 bg-sky-200 border border-slate-900 inline-block rounded-[1px]" title="Monitor histológico"></span>
               </div>
             </div>
 
@@ -2551,13 +2966,14 @@
 
             <div class="flex flex-wrap gap-3 text-[11px] bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-700 text-slate-200">
               <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span> En Lab</span>
-              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-sky-400"></span> En Criobanco</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-sky-400"></span> En Criobanco (💨 pensando)</span>
               <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 animate-ping"></span> Sala Vacía</span>
             </div>
           </div>
 
-          <!-- INTERIOR DEL EDIFICIO CON SUELO DE BALDOSAS -->
-          <div class="rpg-floor-tiles p-4 md:p-6 space-y-5">
+          <!-- INTERIOR DEL EDIFICIO CON SUELO DE BALDOSAS Y CAPA DE PERSONAJES EN MOVIMIENTO -->
+          <div class="rpg-floor-tiles rpg-map-stage p-4 md:p-6 space-y-5">
+            ${movingActorsHTML}
 
             <!-- SALA NORTE: CRIOBANCO CENTRAL CON CÁPSULAS Y CONSOLA -->
             <div class="rpg-room-frame max-w-4xl mx-auto rounded-xl overflow-hidden">
@@ -3110,6 +3526,8 @@
         if (!currentTarget) return currentTarget;
         const ts = Date.now();
         const targetAway = currentTarget.location === "CRIOBANK" ||
+          currentTarget.location === "CRIOBANK_OUT" ||
+          currentTarget.location === "CRIOBANK_BACK" ||
           (Number(currentTarget.awayUntil || 0) > ts && String(currentTarget.location || "").startsWith("SABOTAGING:"));
         if (!targetAway) return;
         if (currentTarget.intruderKey && Number(currentTarget.intruderUntil || 0) > ts && currentTarget.intruderKey !== currentKey) {
