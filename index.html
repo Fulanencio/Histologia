@@ -227,7 +227,7 @@
       </div>
     </section>
 
-    <!-- 3. PANEL DE CONTROL DEL PROFESOR (CLAVE: PROFE-2026) -->
+    <!-- 3. PANEL DEL PROFESOR -->
     <section id="view-teacher" class="hidden space-y-6">
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-wrap justify-between items-center gap-4">
         <div>
@@ -235,6 +235,7 @@
           <h2 class="text-2xl font-bold text-white">Clasificación en Vivo y Registro de Sabotajes</h2>
         </div>
         <div class="flex flex-wrap gap-2">
+          <button onclick="exportCSV()" class="bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/40 px-3 py-2 rounded-xl text-xs font-bold transition">⬇ Exportar CSV</button>
           <button onclick="teacherGlobalBonus(150)" class="bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 px-3 py-2 rounded-xl text-xs font-bold transition">
             +150 BC Subvención Global
           </button>
@@ -322,7 +323,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, set, update, increment, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     // =========================================================================
     // 1. CONFIGURACIÓN DE FIREBASE REALTIME DATABASE (histo1bach)
@@ -343,7 +344,8 @@
     // =========================================================================
     // 2. EQUIPOS Y CLAVES DE ACCESO
     // =========================================================================
-    const MASTER_KEY = "PROFE-2026";
+    const MASTER_HASH = "cd5545c8f3f30580cb7626acc06bc3709a81fc2c382f82a713a2b47ecb5a182d"; // SHA-256 de "histo1bach|CLAVE" (la clave no está en el código)
+    const TEACHER = "__TEACHER__";
     const INITIAL_BUDGET = 1000;
     const CASES_PER_TEAM = 8;
 
@@ -608,21 +610,34 @@
     // =========================================================================
     // 4. ESTADO GLOBAL Y SINCRONIZACIÓN FIREBASE EN VIVO
     // =========================================================================
+    const esc = (x) => String(x).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    const shuffle = (arr) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    function notify(msg) {
+      const d = document.createElement("div");
+      d.className = "fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] bg-slate-800 border border-slate-600 text-slate-100 text-sm px-4 py-2.5 rounded-xl shadow-2xl";
+      d.setAttribute("role", "status"); d.textContent = msg;
+      document.body.appendChild(d); setTimeout(() => d.remove(), 4000);
+    }
+    async function sha256Hex(txt) {
+      if (!window.crypto || !crypto.subtle) return "";
+      const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt));
+      return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+    }
     function generateInitialTeams() {
       const generated = {};
       const animalIds = CASES.filter(c => c.type === "ANIMAL").map(c => c.id);
       const plantIds = CASES.filter(c => c.type === "VEGETAL").map(c => c.id);
 
       Object.entries(TEAM_TEMPLATES).forEach(([key, name]) => {
-        const shuffledA = [...animalIds].sort(() => Math.random() - 0.5).slice(0, CASES_PER_TEAM / 2);
-        const shuffledV = [...plantIds].sort(() => Math.random() - 0.5).slice(0, CASES_PER_TEAM / 2);
-        const deck = [...shuffledA, ...shuffledV].sort(() => Math.random() - 0.5);
+        const shuffledA = shuffle(animalIds).slice(0, CASES_PER_TEAM / 2);
+        const shuffledV = shuffle(plantIds).slice(0, CASES_PER_TEAM / 2);
+        const deck = shuffle([...shuffledA, ...shuffledV]);
 
         generated[key] = {
           name,
           budget: INITIAL_BUDGET,
           deck,
-          solved: [],
+          solved: [], failed: [],
           debuffsReceived: { blurUntil: 0, scrambleUntil: 0, freezeUntil: 0 },
           selfPenalties: { noStainNext: false, rewardCutNext: false, noInsuranceCount: 0 }
         };
@@ -637,43 +652,51 @@
     let caseState = { invested: 0, zoom: false, stain: false, insurance: false };
     let scrambleInterval = null;
 
+    // Estado real de la conexión
+    onValue(ref(db, ".info/connected"), (s) => {
+      const badge = document.getElementById("conn-badge");
+      const ok = s.val() === true;
+      badge.textContent = ok ? "Conectado Online (En Vivo)" : "Sin conexión · reconectando...";
+      badge.className = ok ? "text-emerald-400 font-semibold" : "text-rose-400 font-semibold";
+    });
+
     // Suscripción en tiempo real a Firebase
     const gameRef = ref(db, "histologia_session");
     onValue(gameRef, (snapshot) => {
-      const badge = document.getElementById("conn-badge");
-      badge.textContent = "Conectado Online (En Vivo)";
-      badge.className = "text-emerald-400 font-semibold";
-
       const data = snapshot.val();
       if (data && data.teams) {
-        Object.keys(data.teams).forEach(k => {
-          if (!data.teams[k].solved) data.teams[k].solved = [];
-          if (!data.teams[k].debuffsReceived) data.teams[k].debuffsReceived = { blurUntil: 0, scrambleUntil: 0, freezeUntil: 0 };
-          if (!data.teams[k].selfPenalties) data.teams[k].selfPenalties = { noStainNext: false, rewardCutNext: false, noInsuranceCount: 0 };
+        Object.values(data.teams).forEach(t => {
+          t.solved = t.solved || [];
+          t.failed = t.failed || [];
+          t.debuffsReceived = Object.assign({ blurUntil: 0, scrambleUntil: 0, freezeUntil: 0 }, t.debuffsReceived);
+          t.selfPenalties = Object.assign({ noStainNext: false, rewardCutNext: false, noInsuranceCount: 0 }, t.selfPenalties);
         });
         teams = data.teams;
         sabotageLogs = data.sabotageLogs || [];
-
-        if (currentKey === MASTER_KEY) renderTeacherPanel();
+        if (currentKey === TEACHER) renderTeacherPanel();
         else if (currentKey && teams[currentKey]) {
           updateHUD();
           checkActiveEffects();
           if (!activeCase) renderCaseGrid();
         }
       } else {
-        saveState();
+        set(gameRef, { teams, sabotageLogs });
       }
     });
 
-    function saveState() {
-      set(ref(db, "histologia_session"), { teams, sabotageLogs });
+    // Escrituras por campo y por equipo: evita que un cliente pise los cambios de otro
+    function saveTeam(key, obj) {
+      update(ref(db, "histologia_session/teams/" + key), obj).catch(() => notify("No se pudo guardar. Revisad la conexión."));
       if (currentKey && teams[currentKey]) updateHUD();
+    }
+    function saveLogs() {
+      set(ref(db, "histologia_session/sabotageLogs"), sabotageLogs).catch(() => {});
     }
 
     // Comprobación continua de temporizadores de sabotaje
     setInterval(() => {
       if (!currentKey) return;
-      if (currentKey === MASTER_KEY) renderTeacherPanel();
+      if (currentKey === TEACHER) renderTeacherPanel();
       else checkActiveEffects();
     }, 1000);
 
@@ -711,7 +734,7 @@
             ["ans-tissue", "ans-structure", "ans-function"].forEach(id => {
               const sel = document.getElementById(id);
               const val = sel.value;
-              const opts = Array.from(sel.options).slice(1).sort(() => Math.random() - 0.5);
+              const opts = shuffle(Array.from(sel.options).slice(1));
               sel.innerHTML = `<option value="-1">-- Seleccionar opción --</option>`;
               opts.forEach(o => sel.appendChild(o));
               sel.value = val;
@@ -747,26 +770,26 @@
     // =========================================================================
     // LOGIN Y VISTAS
     // =========================================================================
-    window.handleLogin = (e) => {
+    window.handleLogin = async (e) => {
       e.preventDefault();
       const rawKey = document.getElementById("login-key").value.trim().toUpperCase();
       const errorEl = document.getElementById("login-error");
 
-      if (rawKey === MASTER_KEY) {
+      if ((await sha256Hex("histo1bach|" + rawKey)) === MASTER_HASH) {
         errorEl.classList.add("hidden");
-        currentKey = MASTER_KEY;
+        currentKey = TEACHER;
         showView("teacher");
         renderTeacherPanel();
         return;
       }
-
-      if (teams[rawKey]) {
+      if (rawKey !== TEACHER && teams[rawKey]) {
         errorEl.classList.add("hidden");
         currentKey = rawKey;
         showView("game");
         updateHUD();
         renderCaseGrid();
         checkActiveEffects();
+        if (teams[rawKey].pending) openCase(teams[rawKey].pending.id); // retoma el expediente en curso
       } else {
         errorEl.classList.remove("hidden");
       }
@@ -801,30 +824,30 @@
 
       team.deck.forEach(caseId => {
         const c = CASES.find(item => item.id === caseId);
-        const isSolved = team.solved.includes(c.id);
+        const isSolved = team.solved.includes(c.id); const isFailed = team.failed.includes(c.id); const isDone = isSolved || isFailed;
         const badgeColor = c.type === "ANIMAL"
           ? "bg-rose-500/15 text-rose-400 border-rose-500/30"
           : "bg-emerald-500/15 text-emerald-400 border-emerald-500/30";
 
         const card = document.createElement("div");
         card.className = `p-4 rounded-xl border transition flex flex-col justify-between ${
-          isSolved ? "bg-slate-900/40 border-emerald-500/30 opacity-70" : "bg-slate-950 border-slate-800 hover:border-sky-500/50"
+          isDone ? "bg-slate-900/40 border-emerald-500/30 opacity-70" : "bg-slate-950 border-slate-800 hover:border-sky-500/50"
         }`;
 
         card.innerHTML = `
           <div>
             <div class="flex justify-between items-center mb-2.5">
               <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${badgeColor}">${c.type}</span>
-              ${isSolved ? '<span class="text-xs font-bold text-emerald-400">✓ RESUELTO</span>' : '<span class="text-[11px] text-slate-500 mono">' + c.id + '</span>'}
+              ${isSolved ? '<span class="text-xs font-bold text-emerald-400">✓ RESUELTO</span>' : isFailed ? '<span class="text-xs font-bold text-rose-400">✗ FALLADO</span>' : '<span class="text-[11px] text-slate-500 mono">' + c.id + '</span>'}
             </div>
             <h3 class="font-bold text-white text-sm mb-2">${c.title}</h3>
             <p class="text-xs text-slate-400 line-clamp-3 mb-4">${c.context}</p>
           </div>
-          <button ${isSolved ? "disabled" : ""} onclick="openCase('${c.id}')"
+          <button ${isDone ? "disabled" : ""} onclick="openCase('${c.id}')"
             class="w-full py-2 rounded-lg text-xs font-bold transition ${
-              isSolved ? "bg-slate-800 text-slate-500 cursor-not-allowed" : "bg-sky-600 hover:bg-sky-500 text-white"
+              isDone ? "bg-slate-800 text-slate-500 cursor-not-allowed" : "bg-sky-600 hover:bg-sky-500 text-white"
             }">
-            ${isSolved ? "Archivado" : "Abrir Expediente →"}
+            ${isDone ? "Archivado" : "Abrir Expediente →"}
           </button>
         `;
         grid.appendChild(card);
@@ -835,6 +858,8 @@
     // FLUJO DE CASO Y MICROFOTOGRAFÍA REAL
     // =========================================================================
     window.openCase = (caseId) => {
+      const pend = teams[currentKey].pending;
+      if (pend && pend.id !== caseId) { notify("Tenéis un expediente en curso. Terminadlo antes de abrir otro."); return; }
       activeCase = CASES.find(c => c.id === caseId);
       caseState = { invested: 0, zoom: false, stain: false, insurance: false };
 
@@ -870,6 +895,10 @@
       populateSelect("ans-tissue", activeCase.options.tissue);
       populateSelect("ans-structure", activeCase.options.structure);
       populateSelect("ans-function", activeCase.options.function);
+      if (pend && pend.id === caseId) {
+        caseState = { invested: pend.invested, zoom: !!pend.zoom, stain: !!pend.stain, insurance: !!pend.insurance };
+        revealSample();
+      }
     };
 
     window.updateSliderLabels = () => {
@@ -881,126 +910,106 @@
 
     function populateSelect(selectId, items) {
       const select = document.getElementById(selectId);
-      const indexed = items.map((text, idx) => ({ text, idx })).sort(() => Math.random() - 0.5);
+      const indexed = shuffle(items.map((text, idx) => ({ text, idx })));
       select.innerHTML = `<option value="-1">-- Seleccionar opción --</option>` +
         indexed.map(o => `<option value="${o.idx}">${o.text}</option>`).join("");
     }
 
-    window.confirmInvestment = () => {
-      const team = teams[currentKey];
-      if (team.debuffsReceived.freezeUntil > Date.now()) {
-        alert("Vuestras finanzas están congeladas temporalmente por una auditoría rival.");
-        return;
-      }
-      const amount = parseInt(document.getElementById("invest-slider").value, 10);
-      if (team.budget < amount) {
-        alert("Presupuesto insuficiente.");
-        return;
-      }
+    function applyView() {
+      const imgEl = document.querySelector("#microscope-canvas img");
+      if (!imgEl) return;
+      imgEl.style.transform = caseState.zoom ? "scale(1)" : "scale(2.4)";
+      imgEl.style.filter = caseState.stain ? "none" : "grayscale(90%) contrast(115%)";
+      const note = document.getElementById("stain-note");
+      if (caseState.stain) { note.textContent = `🔬 ${activeCase.stainNote}`; note.classList.remove("hidden"); }
+      document.getElementById("microscope-specs").textContent =
+        `${caseState.stain ? "Tinción Activa" : "Sin Tinción"} · ${caseState.zoom ? "Campo Completo" : "Detalle Ampliado"}`;
+      checkActiveEffects();
+    }
 
-      team.budget -= amount;
-      caseState.invested = amount;
-      saveState();
-
+    function revealSample() {
       document.getElementById("microscope-locked-overlay").classList.add("hidden");
       const canvas = document.getElementById("microscope-canvas");
       canvas.classList.remove("hidden");
-      canvas.innerHTML = `<img src="${activeCase.img}" alt="Muestra histológica" class="w-full h-full object-cover photo-sample" />`;
-      const imgEl = canvas.querySelector("img");
-      imgEl.style.transform = "scale(2.4)";
-      imgEl.style.filter = "grayscale(90%) contrast(115%)";
-
-      document.getElementById("microscope-specs").textContent = "Sin Tinción · Detalle Ampliado";
+      canvas.innerHTML = `<img src="${activeCase.img}" alt="Microfotografía histológica del expediente" class="w-full h-full object-cover photo-sample" />`;
       document.getElementById("lab-tools").classList.remove("hidden");
-
-      const mult = team.selfPenalties.rewardCutNext ? 1.5 : 2;
       document.getElementById("step-invest").classList.add("hidden");
       document.getElementById("step-diagnosis").classList.remove("hidden");
-      document.getElementById("active-bet-badge").textContent = `${Math.round(amount * mult)} BC`;
-      checkActiveEffects();
+      const mult = teams[currentKey].selfPenalties.rewardCutNext ? 1.5 : 2;
+      document.getElementById("active-bet-badge").textContent = `${Math.round(caseState.invested * mult)} BC`;
+      applyView();
+    }
+
+    function revealAll() { caseState.zoom = caseState.stain = caseState.insurance = true; applyView(); }
+
+    window.confirmInvestment = () => {
+      const team = teams[currentKey];
+      if (team.pending) return;
+      if (team.debuffsReceived.freezeUntil > Date.now()) { notify("Vuestras finanzas están congeladas temporalmente por una auditoría rival."); return; }
+      const amount = parseInt(document.getElementById("invest-slider").value, 10);
+      if (team.budget < amount) { notify("Presupuesto insuficiente."); return; }
+      team.budget -= amount;
+      caseState.invested = amount;
+      team.pending = { id: activeCase.id, invested: amount };
+      saveTeam(currentKey, { budget: increment(-amount), pending: team.pending });
+      revealSample();
     };
 
     window.buyTool = (tool) => {
       const team = teams[currentKey];
-      if (team.debuffsReceived.freezeUntil > Date.now()) return;
-      const costs = { zoom: 80, stain: 120, insurance: 100 };
-      const cost = costs[tool];
-
-      if (team.budget < cost) {
-        alert("Saldo insuficiente.");
-        return;
-      }
-
+      if (team.debuffsReceived.freezeUntil > Date.now() || !team.pending) return;
+      const cost = { zoom: 80, stain: 120, insurance: 100 }[tool];
+      if (team.budget < cost) { notify("Saldo insuficiente."); return; }
       team.budget -= cost;
       caseState[tool] = true;
-      if (tool === "stain") team.selfPenalties.noStainNext = false;
-      saveState();
-
-      const imgEl = document.querySelector("#microscope-canvas img");
-      if (tool === "zoom") {
-        imgEl.style.transform = "scale(1)";
-        document.getElementById("microscope-specs").textContent = caseState.stain ? "Tinción Activa · Campo Completo" : "Sin Tinción · Campo Completo";
-      }
-      if (tool === "stain") {
-        imgEl.style.filter = "none";
-        const note = document.getElementById("stain-note");
-        note.textContent = `🔬 ${activeCase.stainNote}`;
-        note.classList.remove("hidden");
-        document.getElementById("microscope-specs").textContent = caseState.zoom ? "Tinción Activa · Campo Completo" : "Tinción Activa · Detalle Ampliado";
-      }
-      checkActiveEffects();
+      team.pending[tool] = true;
+      const upd = { budget: increment(-cost), ["pending/" + tool]: true };
+      if (tool === "stain" && team.selfPenalties.noStainNext) { team.selfPenalties.noStainNext = false; upd["selfPenalties/noStainNext"] = false; }
+      saveTeam(currentKey, upd);
+      applyView();
     };
 
     window.submitDiagnosis = () => {
-      const t = parseInt(document.getElementById("ans-tissue").value, 10);
-      const s = parseInt(document.getElementById("ans-structure").value, 10);
-      const f = parseInt(document.getElementById("ans-function").value, 10);
+      const val = (id) => parseInt(document.getElementById(id).value, 10);
+      const t = val("ans-tissue"), s = val("ans-structure"), f = val("ans-function");
+      if (t === -1 || s === -1 || f === -1) { notify("Completad las 3 respuestas antes de enviar."); return; }
+      const team = teams[currentKey], pen = team.selfPenalties, c = activeCase.correct, o = activeCase.options;
+      const hits = (t === c.tissue) + (s === c.structure) + (f === c.function);
+      const fb = document.getElementById("diagnosis-feedback");
+      const answer = `<br><span class="opacity-90">Respuesta correcta: ${esc(o.tissue[c.tissue])} · ${esc(o.structure[c.structure])} · ${esc(o.function[c.function])}</span>`;
+      const upd = {};
+      if (pen.noInsuranceCount > 0) pen.noInsuranceCount--;
 
-      if (t === -1 || s === -1 || f === -1) {
-        alert("Completad las 3 respuestas antes de enviar.");
-        return;
-      }
-
-      const feedback = document.getElementById("diagnosis-feedback");
-      feedback.classList.remove("hidden");
-      const isCorrect = (t === activeCase.correct.tissue && s === activeCase.correct.structure && f === activeCase.correct.function);
-      const team = teams[currentKey];
-
-      if (team.selfPenalties.noInsuranceCount > 0) team.selfPenalties.noInsuranceCount--;
-
-      if (isCorrect) {
-        const mult = team.selfPenalties.rewardCutNext ? 1.5 : 2;
-        team.selfPenalties.rewardCutNext = false;
-        team.selfPenalties.noStainNext = false;
-
+      if (hits === 3) {
+        const mult = pen.rewardCutNext ? 1.5 : 2;
+        pen.rewardCutNext = false; pen.noStainNext = false;
         const reward = Math.round(caseState.invested * mult);
         team.budget += reward;
         if (!team.solved.includes(activeCase.id)) team.solved.push(activeCase.id);
-        saveState();
-
-        const imgEl = document.querySelector("#microscope-canvas img");
-        if (imgEl) {
-          imgEl.style.transform = "scale(1)";
-          imgEl.style.filter = "none";
-        }
-
-        feedback.className = "p-4 rounded-xl text-xs leading-relaxed bg-emerald-950/70 border border-emerald-500/40 text-emerald-200";
-        feedback.innerHTML = `<strong>✅ ¡DIAGNÓSTICO CORRECTO!</strong> Habéis ingresado <strong>+${reward} BC</strong>.`;
+        delete team.pending;
+        Object.assign(upd, { budget: increment(reward), solved: team.solved, pending: null });
+        fb.className = "p-4 rounded-xl text-xs leading-relaxed bg-emerald-950/70 border border-emerald-500/40 text-emerald-200";
+        fb.innerHTML = `<strong>✅ ¡DIAGNÓSTICO CORRECTO!</strong> Habéis ingresado <strong>+${reward} BC</strong>.${answer}`;
         document.getElementById("btn-submit-diagnosis").disabled = true;
+        revealAll();
+      } else if (caseState.insurance) {
+        caseState.insurance = false;
+        if (team.pending) { team.pending.insurance = false; upd["pending/insurance"] = false; }
+        fb.className = "p-4 rounded-xl text-xs leading-relaxed bg-amber-950/70 border border-amber-500/40 text-amber-200";
+        fb.innerHTML = `<strong>🛡️ SEGURO USADO:</strong> Habéis acertado <strong>${hits}/3</strong> apartados. Mantenéis vuestra inversión para corregirlo.`;
       } else {
-        let hits = (t === activeCase.correct.tissue ? 1 : 0) + (s === activeCase.correct.structure ? 1 : 0) + (f === activeCase.correct.function ? 1 : 0);
-        if (caseState.insurance) {
-          caseState.insurance = false;
-          saveState();
-          feedback.className = "p-4 rounded-xl text-xs leading-relaxed bg-amber-950/70 border border-amber-500/40 text-amber-200";
-          feedback.innerHTML = `<strong>🛡️ SEGURO USADO:</strong> Habéis acertado <strong>${hits}/3</strong> apartados. Mantenéis vuestra inversión para corregirlo.`;
-        } else {
-          saveState();
-          feedback.className = "p-4 rounded-xl text-xs leading-relaxed bg-rose-950/70 border border-rose-500/40 text-rose-200";
-          feedback.innerHTML = `<strong>❌ DICTAMEN INCORRECTO:</strong> Habéis acertado <strong>${hits}/3</strong> y perdéis los ${caseState.invested} BC apostados.`;
-          document.getElementById("btn-submit-diagnosis").disabled = true;
-        }
+        pen.noStainNext = false;
+        if (!team.failed.includes(activeCase.id)) team.failed.push(activeCase.id);
+        delete team.pending;
+        Object.assign(upd, { failed: team.failed, pending: null });
+        fb.className = "p-4 rounded-xl text-xs leading-relaxed bg-rose-950/70 border border-rose-500/40 text-rose-200";
+        fb.innerHTML = `<strong>❌ DICTAMEN INCORRECTO:</strong> perdéis los ${caseState.invested} BC apostados y el expediente queda cerrado.${answer}`;
+        document.getElementById("btn-submit-diagnosis").disabled = true;
+        revealAll();
       }
+      upd.selfPenalties = pen;
+      saveTeam(currentKey, upd);
+      fb.classList.remove("hidden");
       checkActiveEffects();
     };
 
@@ -1018,50 +1027,40 @@
       const modal = document.getElementById("sabotage-modal");
       modal.classList.toggle("hidden");
       if (!modal.classList.contains("hidden")) {
-        const select = document.getElementById("sabotage-target");
-        select.innerHTML = Object.entries(teams)
+        document.getElementById("sabotage-target").innerHTML = Object.entries(teams)
           .filter(([k]) => k !== currentKey)
-          .map(([k, t]) => `<option value="${k}">${t.name} (${t.budget} BC)</option>`)
+          .map(([k, t]) => `<option value="${esc(k)}">${esc(t.name)} (${esc(t.budget)} BC)</option>`)
           .join("");
       }
     };
 
+    const FX = {
+      blur:     { cost: 120, field: "blurUntil",     ms: 45000, pen: ["noStainNext", true],     desc: "Neblina en Ocular (45s) [Contrapartida: Sin tinción propia]" },
+      scramble: { cost: 150, field: "scrambleUntil", ms: 40000, pen: ["rewardCutNext", true],   desc: "Mutación de Opciones (40s) [Contrapartida: -25% premio próximo]" },
+      freeze:   { cost: 100, field: "freezeUntil",   ms: 60000, pen: ["noInsuranceCount", 2],   desc: "Auditoría Fiscal (60s) [Contrapartida: Sin seguro en 2 casos]" }
+    };
+
     window.launchSabotage = (type) => {
-      const attacker = teams[currentKey];
+      if (currentKey === TEACHER || !FX[type]) return;
+      const fx = FX[type], attacker = teams[currentKey];
       const targetKey = document.getElementById("sabotage-target").value;
       const target = teams[targetKey];
-      const costs = { blur: 120, scramble: 150, freeze: 100 };
-      const cost = costs[type];
+      if (!target || targetKey === currentKey) { notify("Elegid un equipo rival."); return; }
+      if (attacker.budget < fx.cost) { notify("No tenéis suficientes BioCréditos para financiar este sabotaje."); return; }
 
-      if (attacker.budget < cost) {
-        alert("No tenéis suficientes BioCréditos para financiar este sabotaje.");
-        return;
-      }
+      attacker.budget -= fx.cost;
+      const until = Date.now() + fx.ms;
+      target.debuffsReceived[fx.field] = until;
+      attacker.selfPenalties[fx.pen[0]] = fx.pen[1];
+      saveTeam(currentKey, { budget: increment(-fx.cost), ["selfPenalties/" + fx.pen[0]]: fx.pen[1] });
+      saveTeam(targetKey, { ["debuffsReceived/" + fx.field]: until });
 
-      attacker.budget -= cost;
-      const now = Date.now();
-      let desc = "";
-
-      if (type === "blur") {
-        target.debuffsReceived.blurUntil = now + 45000;
-        attacker.selfPenalties.noStainNext = true;
-        desc = "Neblina en Ocular (45s) [Contrapartida: Sin tinción propia]";
-      } else if (type === "scramble") {
-        target.debuffsReceived.scrambleUntil = now + 40000;
-        attacker.selfPenalties.rewardCutNext = true;
-        desc = "Mutación de Opciones (40s) [Contrapartida: -25% premio próximo]";
-      } else if (type === "freeze") {
-        target.debuffsReceived.freezeUntil = now + 60000;
-        attacker.selfPenalties.noInsuranceCount = 2;
-        desc = "Auditoría Fiscal (60s) [Contrapartida: Sin seguro en 2 casos]";
-      }
-
-      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      sabotageLogs.unshift(`[${timeStr}] ${attacker.name} atacó a ${target.name} → ${desc}`);
-      saveState();
+      const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      sabotageLogs = [`[${timeStr}] ${attacker.name} atacó a ${target.name} → ${fx.desc}`, ...sabotageLogs].slice(0, 50);
+      saveLogs();
       toggleSabotageModal();
       checkActiveEffects();
-      alert(`¡Sabotaje lanzado contra ${target.name}! Recordad vuestra propia contrapartida.`);
+      notify(`¡Sabotaje lanzado contra ${target.name}! Recordad vuestra propia contrapartida.`);
     };
 
     // =========================================================================
@@ -1073,45 +1072,52 @@
       const now = Date.now();
 
       tbody.innerHTML = sorted.map(([key, data], index) => {
-        let status = [];
+        const status = [];
         if (data.debuffsReceived.blurUntil > now) status.push("🌫️ Bajo Neblina");
         if (data.debuffsReceived.scrambleUntil > now) status.push("🧬 Mutado");
         if (data.debuffsReceived.freezeUntil > now) status.push("📉 Auditado");
-        if (data.selfPenalties.noStainNext || data.selfPenalties.rewardCutNext || data.selfPenalties.noInsuranceCount > 0) {
-          status.push("⚖️ Penalizado por atacar");
-        }
-
+        if (data.selfPenalties.noStainNext || data.selfPenalties.rewardCutNext || data.selfPenalties.noInsuranceCount > 0) status.push("⚖️ Penalizado por atacar");
+        if (data.pending) status.push("🔬 Caso en curso");
         return `
           <tr class="hover:bg-slate-800/40">
-            <td class="p-4 font-extrabold mono ${index === 0 ? 'text-amber-400' : 'text-slate-400'}">#${index + 1}</td>
-            <td class="p-4 font-bold text-white">${data.name}</td>
-            <td class="p-4 mono text-xs text-sky-400">${key}</td>
-            <td class="p-4 mono text-slate-300">${data.solved.length} / ${data.deck.length}</td>
-            <td class="p-4 text-xs text-rose-300">${status.length ? status.join(" · ") : "<span class='text-slate-500'>Normal</span>"}</td>
-            <td class="p-4 text-right mono font-extrabold text-emerald-400">${data.budget} BC</td>
-          </tr>
-        `;
+            <td class="p-4 font-extrabold mono ${index === 0 ? "text-amber-400" : "text-slate-400"}">#${index + 1}</td>
+            <td class="p-4 font-bold text-white">${esc(data.name)}</td>
+            <td class="p-4 mono text-xs text-sky-400">${esc(key)}</td>
+            <td class="p-4 mono text-slate-300">${data.solved.length} / ${data.deck.length} <span class="text-rose-400">· ✗${data.failed.length}</span></td>
+            <td class="p-4 text-xs text-rose-300">${status.length ? esc(status.join(" · ")) : "<span class='text-slate-500'>Normal</span>"}</td>
+            <td class="p-4 text-right mono font-extrabold text-emerald-400">${esc(data.budget)} BC</td>
+          </tr>`;
       }).join("");
 
-      const logEl = document.getElementById("sabotage-log");
       if (sabotageLogs.length) {
-        logEl.innerHTML = sabotageLogs.map(l => `<li>${l}</li>`).join("");
+        document.getElementById("sabotage-log").innerHTML = sabotageLogs.map(l => `<li>${esc(l)}</li>`).join("");
       }
     }
 
     window.teacherGlobalBonus = (amount) => {
-      Object.values(teams).forEach(t => t.budget += amount);
-      saveState();
+      if (currentKey !== TEACHER) return;
+      Object.entries(teams).forEach(([k, t]) => { t.budget += amount; saveTeam(k, { budget: increment(amount) }); });
       renderTeacherPanel();
     };
 
     window.resetAllTeams = () => {
+      if (currentKey !== TEACHER) return;
       if (confirm("¿Reiniciar presupuestos a 1000 BC y repartir nuevas barajas aleatorias de casos?")) {
         teams = generateInitialTeams();
         sabotageLogs = [];
-        saveState();
+        set(gameRef, { teams, sabotageLogs });
         renderTeacherPanel();
       }
+    };
+
+    window.exportCSV = () => {
+      const rows = [["Equipo", "Clave", "Resueltos", "Fallados", "Total", "Presupuesto"],
+        ...Object.entries(teams).map(([k, t]) => [t.name, k, t.solved.length, t.failed.length, t.deck.length, t.budget])];
+      const csv = rows.map(r => r.join(";")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+      a.download = "histologia_resultados.csv";
+      a.click();
     };
   </script>
 </body>
