@@ -139,7 +139,7 @@
           <div class="flex flex-wrap justify-between items-end gap-4 mb-6">
             <div>
               <h2 class="text-xl font-bold text-white">Bandeja de Muestras Asignadas (4 Animales + 4 Vegetales)</h2>
-              <p class="text-sm text-slate-400">Para recoger una muestra del <strong>Criobanco Central</strong> tendréis que salir <strong>20 segundos</strong> de vuestro laboratorio (los rivales recibirán aviso y podrán sabotearos).</p>
+              <p class="text-sm text-slate-400">Salir a por una muestra al <strong>Criobanco Central</strong> o a sabotear otro laboratorio lleva <strong>20 segundos</strong> durante los cuales vuestra sala queda vacía y sin cámaras.</p>
             </div>
             <div class="text-xs bg-slate-800 px-3 py-2 rounded-lg border border-slate-700 text-slate-300">
               💰 <strong>Inversión:</strong> Acierto = <strong>x2</strong> · Fallo = desbloqueo tras <strong>2 exp.</strong>
@@ -281,22 +281,22 @@
             <div>
               <span class="text-[11px] font-bold uppercase tracking-wider text-sky-400">Planta Baja · Instituto de Histología</span>
               <h2 class="text-xl font-bold text-white">Plano de Laboratorios y Sala Central de Muestras</h2>
-              <p class="text-xs text-slate-400 mt-0.5">Cuando un equipo sale al <strong>Criobanco Central (20s)</strong> para recoger una muestra, su laboratorio queda sin vigilancia: haz clic sobre su sala para infiltrarte y sabotearlo con descuento.</p>
+              <p class="text-xs text-slate-400 mt-0.5">Cuando un equipo sale de su laboratorio (al Criobanco o a sabotear a otro), su sala queda sin vigilancia. Si os infiltráis, tardaréis <strong>20s</strong> en ir y volver (y durante ese tiempo vuestro propio laboratorio también quedará vacío).</p>
             </div>
-            <div class="flex items-center gap-3 text-xs">
+            <div class="flex flex-wrap items-center gap-3 text-xs">
               <span class="flex items-center gap-1.5 text-emerald-400"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> En su lab (Protegido)</span>
-              <span class="flex items-center gap-1.5 text-rose-400"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span> En Criobanco (¡Infiltrable!)</span>
+              <span class="flex items-center gap-1.5 text-rose-400"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span> Fuera de su lab (¡Infiltrable!)</span>
             </div>
           </div>
 
-          <!-- ZONA CENTRAL: CRIOBANCO DE MUESTRAS -->
-          <div class="max-w-xl mx-auto bg-slate-950/90 border-2 border-sky-500/40 rounded-2xl p-5 shadow-xl text-center space-y-3">
+          <!-- ZONA CENTRAL: CRIOBANCO DE MUESTRAS Y PASILLOS -->
+          <div class="max-w-2xl mx-auto bg-slate-950/90 border-2 border-sky-500/40 rounded-2xl p-5 shadow-xl text-center space-y-3">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-300 text-xs font-bold uppercase">
-              ❄️ Zona Central · Criobanco de Muestras Histológicas
+              ❄️ Zona Central · Criobanco y Pasillos de Tránsito
             </div>
-            <p class="text-xs text-slate-400">Equipos actualmente recogiendo muestras en los pasillos centrales:</p>
+            <p class="text-xs text-slate-400">Equipos que han abandonado su laboratorio en este momento:</p>
             <div id="criobank-occupants" class="flex flex-wrap justify-center gap-3 min-h-[52px] items-center">
-              <span class="text-xs text-slate-600 italic">Pasillo central despejado ahora mismo.</span>
+              <span class="text-xs text-slate-600 italic">Todos los equipos están dentro de sus respectivos laboratorios.</span>
             </div>
           </div>
 
@@ -316,7 +316,7 @@
           <div class="p-5 border-b border-slate-800 flex flex-wrap justify-between items-center gap-2">
             <div>
               <h2 class="text-lg font-bold text-white">Clasificación y Actividad de los Equipos</h2>
-              <p class="text-xs text-slate-400">Actualización en tiempo real: ubicación, saldo, expedientes superados y muestra en análisis.</p>
+              <p class="text-xs text-slate-400">Actualización en tiempo real: ubicación en el edificio, saldo, expedientes superados y muestra en análisis.</p>
             </div>
             <span class="text-[11px] mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 rounded-lg">● EN DIRECTO</span>
           </div>
@@ -411,22 +411,27 @@
 
   </main>
 
-  <!-- MODAL DE TRÁNSITO AL CRIOBANCO (20 SEGUNDOS DE VULNERABILIDAD) -->
-  <div id="transit-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+  <!-- MODAL DE TRÁNSITO OBLIGATORIO (20 SEGUNDOS SIN CANCELACIÓN Y SIN CÁMARAS) -->
+  <div id="transit-modal" class="hidden fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 flex items-center justify-center p-4">
     <div class="bg-slate-900 border-2 border-amber-500/60 rounded-2xl max-w-md w-full p-6 shadow-2xl text-center space-y-4">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 text-xs font-bold uppercase">
-        ❄️ En tránsito hacia el Criobanco Central
+      <div id="transit-badge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 text-xs font-bold uppercase">
+        🚶 Equipo fuera de su laboratorio
       </div>
-      <h3 class="text-xl font-bold text-white">Recogiendo Muestra del Archivo...</h3>
-      <p class="text-xs text-slate-300">Habéis salido de vuestro laboratorio. Todos los equipos rivales acaban de recibir un aviso y tienen esta ventana de tiempo para colarse en vuestra sala.</p>
+      <h3 id="transit-title" class="text-xl font-bold text-white">Desplazamiento en Curso...</h3>
+      <p id="transit-desc" class="text-xs text-slate-300 leading-relaxed">
+        Habéis salido de vuestro laboratorio. Durante este trayecto <strong>no tenéis acceso a las cámaras del edificio</strong> y vuestra sala queda sin vigilancia.
+      </p>
       <div class="py-3">
         <div id="transit-countdown" class="text-5xl font-extrabold mono text-amber-400">20s</div>
         <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden mt-3">
-          <div id="transit-progress-bar" class="bg-amber-400 h-full transition-all duration-500" style="width: 100%"></div>
+          <div id="transit-progress-bar" class="bg-amber-400 h-full transition-all duration-300" style="width: 100%"></div>
         </div>
       </div>
-      <p id="transit-case-label" class="text-xs mono text-sky-400"></p>
-      <button onclick="cancelTransit()" class="text-xs text-slate-400 hover:text-white underline">Abortar recogida y volver corriendo al laboratorio</button>
+      <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-[11px] text-slate-400 flex items-center justify-center gap-2">
+        <span>📡</span>
+        <span>Sensores y alertas de pasillo desconectados hasta regresar al laboratorio.</span>
+      </div>
+      <p id="transit-case-label" class="text-xs mono text-sky-400 font-semibold"></p>
     </div>
   </div>
 
@@ -435,14 +440,14 @@
     <div class="bg-slate-900 border border-rose-500/40 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5">
       <div class="flex justify-between items-start">
         <div>
-          <span class="text-[11px] font-bold uppercase tracking-wider text-rose-400">Infiltración Física · Laboratorio Desprotegido</span>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-rose-400">Infiltración Física · 20s de Ida y Vuelta</span>
           <h3 id="sabotage-modal-title" class="text-xl font-bold text-white">Sabotear Laboratorio Rival</h3>
         </div>
         <button onclick="closeSabotageModal()" class="text-slate-400 hover:text-white text-lg font-bold">✕</button>
       </div>
 
       <p class="text-xs text-slate-300 bg-rose-950/30 border border-rose-900/50 p-3 rounded-xl">
-        🕵️ <strong>Ventana de Infiltración Activa:</strong> El equipo rival está fuera en el Criobanco. Aprovechad para sabotear su estación antes de que regresen (conlleva contrapartida para vuestro equipo).
+        ⚠️ <strong>Atención:</strong> Ejecutar el sabotaje os obligará a salir <strong>20 segundos</strong> de vuestro laboratorio para ir hasta su sala y volver. Durante esos 20s perderéis visión de las cámaras y otro equipo podrá colarse en el vuestro.
       </p>
 
       <input id="sabotage-target" type="hidden" />
@@ -477,7 +482,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, set, update, remove, increment, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, set, update, remove, increment, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     // =========================================================================
     // 1. CONFIGURACIÓN DE FIREBASE REALTIME DATABASE (histo1bach)
@@ -763,7 +768,7 @@
     ];
 
     // =========================================================================
-    // 4. ESTADO GLOBAL Y SINCRONIZACIÓN FIREBASE EN VIVO
+    // 4. ESTADO GLOBAL, POSICIÓN EN EDIFICIO Y TRANSACCIONES SIN COLISIÓN
     // =========================================================================
     const esc = (x) => String(x).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
     const shuffle = (arr) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -789,8 +794,12 @@
         deck,
         solved: [],
         failedCooldowns: {},
-        inCriobankUntil: 0,
+        // Posición en el edificio: location ("LAB" | "CRIOBANK" | "SABOTAGING:<targetKey>")
+        location: "LAB",
+        awayUntil: 0,
         transitCaseId: "",
+        intruderKey: "",
+        intruderUntil: 0,
         debuffsReceived: { blurUntil: 0, scrambleUntil: 0, freezeUntil: 0 },
         selfPenalties: { noStainNext: false, rewardCutNext: false, noInsuranceCount: 0 }
       };
@@ -820,6 +829,8 @@
     let scrambleInterval = null;
     let transitTimer = null;
 
+    const isTeamAway = (t, now = Date.now()) => Number(t.awayUntil || 0) > now && (t.location === "CRIOBANK" || String(t.location || "").startsWith("SABOTAGING:"));
+
     // Estado real de la conexión
     onValue(ref(db, ".info/connected"), (s) => {
       const badge = document.getElementById("conn-badge");
@@ -836,8 +847,11 @@
         Object.values(data.teams).forEach(t => {
           t.solved = t.solved || [];
           t.avatar = t.avatar || "";
-          t.inCriobankUntil = Number(t.inCriobankUntil || 0);
+          t.location = t.location || "LAB";
+          t.awayUntil = Number(t.awayUntil || t.inCriobankUntil || 0);
           t.transitCaseId = t.transitCaseId || "";
+          t.intruderKey = t.intruderKey || "";
+          t.intruderUntil = Number(t.intruderUntil || 0);
           if (!t.failedCooldowns || typeof t.failedCooldowns !== "object") {
             t.failedCooldowns = {};
             if (Array.isArray(t.failed)) {
@@ -890,18 +904,33 @@
       if (!team) return;
       const now = Date.now();
       const banners = document.getElementById("status-banners");
+      const mapDot = document.getElementById("map-alert-dot");
+
+      // CEGUERA TÁCTICA: Mientras el equipo está fuera (20s), NO ve qué hacen los demás
+      if (isTeamAway(team, now)) {
+        banners.innerHTML = "";
+        if (mapDot) mapDot.classList.add("hidden");
+        return;
+      }
+
       banners.innerHTML = "";
 
-      // Alerta global cuando equipos rivales salen al Criobanco (20s)
-      const awayRivals = Object.entries(teams).filter(([k, t]) => k !== currentKey && t.inCriobankUntil > now);
-      const mapDot = document.getElementById("map-alert-dot");
-      if (awayRivals.length > 0) {
+      // Alerta cuando equipos rivales están fuera de su laboratorio y NO están siendo infiltrados ya por otro
+      const vulnerableRivals = Object.entries(teams).filter(([k, t]) => {
+        if (k === currentKey) return false;
+        const away = isTeamAway(t, now);
+        const alreadyOccupied = t.intruderKey && t.intruderUntil > now;
+        return away && !alreadyOccupied;
+      });
+
+      if (vulnerableRivals.length > 0) {
         if (mapDot) mapDot.classList.remove("hidden");
-        awayRivals.forEach(([k, t]) => {
-          const secs = Math.ceil((t.inCriobankUntil - now) / 1000);
+        vulnerableRivals.forEach(([k, t]) => {
+          const secs = Math.ceil((t.awayUntil - now) / 1000);
+          const reason = t.location === "CRIOBANK" ? "ha salido al Criobanco" : "está fuera en los pasillos";
           banners.innerHTML += `
             <div class="bg-sky-950/90 border border-sky-400 text-sky-100 px-4 py-2.5 rounded-xl text-xs font-bold flex flex-wrap justify-between items-center gap-2">
-              <span>🚨 ¡MOVIMIENTO EN PASILLOS! <strong>${esc(t.name)}</strong> ha salido al Criobanco y su laboratorio está vacío.</span>
+              <span>🚨 ¡MOVIMIENTO EN PASILLOS! <strong>${esc(t.name)}</strong> ${reason} y su laboratorio está vacío.</span>
               <div class="flex items-center gap-2">
                 <span class="mono text-amber-300">${secs}s</span>
                 <button onclick="openSabotageFor('${esc(k)}')" class="bg-rose-600 hover:bg-rose-500 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold transition">
@@ -979,6 +1008,58 @@
     }
 
     // =========================================================================
+    // TRÁNSITO OBLIGATORIO DE 20S (TANTO CRIOBANCO COMO SABOTAJE)
+    // =========================================================================
+    function startMandatoryTransit({ mode, until, label, onComplete }) {
+      const modal = document.getElementById("transit-modal");
+      const badgeEl = document.getElementById("transit-badge");
+      const titleEl = document.getElementById("transit-title");
+      const countEl = document.getElementById("transit-countdown");
+      const barEl = document.getElementById("transit-progress-bar");
+      const labelEl = document.getElementById("transit-case-label");
+
+      if (mode === "CRIOBANK") {
+        badgeEl.className = "inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 text-sky-300 text-xs font-bold uppercase";
+        badgeEl.textContent = "❄️ Tránsito al Criobanco Central";
+        titleEl.textContent = "Recogiendo Muestra del Archivo...";
+      } else {
+        badgeEl.className = "inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/15 text-rose-300 text-xs font-bold uppercase";
+        badgeEl.textContent = "🕵️ Operación de Infiltración en Curso";
+        titleEl.textContent = "Saboteando Laboratorio Rival...";
+      }
+
+      labelEl.textContent = label || "";
+      modal.classList.remove("hidden");
+      document.getElementById("status-banners").innerHTML = "";
+
+      if (transitTimer) clearInterval(transitTimer);
+      const tick = () => {
+        const remMs = until - Date.now();
+        if (remMs <= 0) {
+          clearInterval(transitTimer);
+          transitTimer = null;
+          modal.classList.add("hidden");
+          if (currentKey && teams[currentKey]) {
+            teams[currentKey].location = "LAB";
+            teams[currentKey].awayUntil = 0;
+            teams[currentKey].transitCaseId = "";
+            saveTeam(currentKey, { location: "LAB", awayUntil: 0, transitCaseId: "" });
+          }
+          checkActiveEffects();
+          renderBuildingMap();
+          renderPlayerLiveTab();
+          if (onComplete) onComplete();
+        } else {
+          const secs = Math.ceil(remMs / 1000);
+          countEl.textContent = `${secs}s`;
+          barEl.style.width = `${Math.max(0, (remMs / (TRANSIT_SECONDS * 1000)) * 100)}%`;
+        }
+      };
+      tick();
+      transitTimer = setInterval(tick, 250);
+    }
+
+    // =========================================================================
     // LOGIN, ESCUDO DE EQUIPO Y PESTAÑAS
     // =========================================================================
     window.handleLogin = (e) => {
@@ -996,14 +1077,38 @@
       if (rawKey !== TEACHER && teams[rawKey]) {
         errorEl.classList.add("hidden");
         currentKey = rawKey;
+        const team = teams[rawKey];
         showView("game");
         switchPlayerTab("cases");
         updateHUD();
         renderCaseGrid();
         renderBuildingMap();
         renderPlayerLiveTab();
-        checkActiveEffects();
-        if (teams[rawKey].pending) enterCaseWorkspace(teams[rawKey].pending.id);
+
+        // Si el equipo había salido y recargó la pestaña dentro de sus 20s, retoma su cuenta atrás obligatoria
+        if (isTeamAway(team)) {
+          if (team.location === "CRIOBANK" && team.transitCaseId) {
+            const c = CASES.find(item => item.id === team.transitCaseId);
+            startMandatoryTransit({
+              mode: "CRIOBANK",
+              until: team.awayUntil,
+              label: c ? `Recogiendo: ${c.title}` : "",
+              onComplete: () => { if (team.transitCaseId) enterCaseWorkspace(team.transitCaseId); }
+            });
+          } else {
+            startMandatoryTransit({
+              mode: "SABOTAGE",
+              until: team.awayUntil,
+              label: "Regresando a vuestro laboratorio tras la infiltración..."
+            });
+          }
+        } else {
+          if (team.location !== "LAB" || team.awayUntil > 0) {
+            saveTeam(rawKey, { location: "LAB", awayUntil: 0, transitCaseId: "" });
+          }
+          checkActiveEffects();
+          if (team.pending) enterCaseWorkspace(team.pending.id);
+        }
       } else {
         errorEl.classList.remove("hidden");
       }
@@ -1011,9 +1116,6 @@
 
     window.logout = () => {
       if (transitTimer) { clearInterval(transitTimer); transitTimer = null; }
-      if (currentKey && currentKey !== TEACHER && teams[currentKey]?.inCriobankUntil > Date.now()) {
-        saveTeam(currentKey, { inCriobankUntil: 0, transitCaseId: "" });
-      }
       currentKey = null;
       activeCase = null;
       if (scrambleInterval) { clearInterval(scrambleInterval); scrambleInterval = null; }
@@ -1131,7 +1233,7 @@
               ${statusTag}
             </div>
             <h3 class="font-bold text-white text-sm mb-2">${c.title}</h3>
-            <p class="text-xs text-slate-400 mb-4">Muestra almacenada en el Criobanco Central. Requiere desplazamiento de 20s.</p>
+            <p class="text-xs text-slate-400 mb-4">Muestra almacenada en el Criobanco Central. Requiere desplazamiento obligatorio de 20s.</p>
           </div>
           <button ${isBlocked ? "disabled" : ""} onclick="startSampleRetrieval('${c.id}')"
             class="w-full py-2 rounded-lg text-xs font-bold transition ${
@@ -1149,6 +1251,7 @@
     // =========================================================================
     window.startSampleRetrieval = (caseId) => {
       const team = teams[currentKey];
+      if (isTeamAway(team)) return;
       if (team.pending) {
         if (team.pending.id === caseId) { enterCaseWorkspace(caseId); return; }
         notify("Tenéis un expediente abierto en vuestra mesa. Terminadlo antes de ir a por otro.");
@@ -1161,46 +1264,34 @@
 
       const targetCase = CASES.find(c => c.id === caseId);
       const until = Date.now() + TRANSIT_SECONDS * 1000;
-      team.inCriobankUntil = until;
+      team.location = "CRIOBANK";
+      team.awayUntil = until;
       team.transitCaseId = caseId;
-      saveTeam(currentKey, { inCriobankUntil: until, transitCaseId: caseId });
+      saveTeam(currentKey, { location: "CRIOBANK", awayUntil: until, transitCaseId: caseId });
 
-      const modal = document.getElementById("transit-modal");
-      const countEl = document.getElementById("transit-countdown");
-      const barEl = document.getElementById("transit-progress-bar");
-      document.getElementById("transit-case-label").textContent = `Recogiendo: ${targetCase.title}`;
-      modal.classList.remove("hidden");
-      renderBuildingMap();
-
-      if (transitTimer) clearInterval(transitTimer);
-      transitTimer = setInterval(() => {
-        const remMs = until - Date.now();
-        if (remMs <= 0) {
-          clearInterval(transitTimer);
-          transitTimer = null;
-          modal.classList.add("hidden");
-          team.inCriobankUntil = 0;
-          team.transitCaseId = "";
-          saveTeam(currentKey, { inCriobankUntil: 0, transitCaseId: "" });
-          enterCaseWorkspace(caseId);
-        } else {
-          const secs = Math.ceil(remMs / 1000);
-          countEl.textContent = `${secs}s`;
-          barEl.style.width = `${Math.max(0, (remMs / (TRANSIT_SECONDS * 1000)) * 100)}%`;
-        }
-      }, 250);
+      startMandatoryTransit({
+        mode: "CRIOBANK",
+        until,
+        label: `Recogiendo: ${targetCase.title}`,
+        onComplete: () => enterCaseWorkspace(caseId)
+      });
     };
 
-    window.cancelTransit = () => {
-      if (transitTimer) { clearInterval(transitTimer); transitTimer = null; }
-      document.getElementById("transit-modal").classList.add("hidden");
-      if (currentKey && teams[currentKey]) {
-        teams[currentKey].inCriobankUntil = 0;
-        teams[currentKey].transitCaseId = "";
-        saveTeam(currentKey, { inCriobankUntil: 0, transitCaseId: "" });
-        renderBuildingMap();
+    function formatTeamPosition(data, now) {
+      if (!isTeamAway(data, now)) {
+        return `<span class="text-emerald-400">🔒 En su Laboratorio</span>`;
       }
-    };
+      const secs = Math.ceil((data.awayUntil - now) / 1000);
+      if (data.location === "CRIOBANK") {
+        return `<span class="text-sky-300 font-bold">❄️ Criobanco (${secs}s)</span>`;
+      }
+      if (String(data.location).startsWith("SABOTAGING:")) {
+        const targetK = data.location.split(":")[1];
+        const targetName = teams[targetK]?.name || targetK;
+        return `<span class="text-rose-400 font-bold">🕵️ Infiltrando ${esc(targetName)} (${secs}s)</span>`;
+      }
+      return `<span class="text-amber-300 font-bold">🚶 En pasillos (${secs}s)</span>`;
+    }
 
     function renderBuildingMap() {
       const grid = document.getElementById("building-labs-grid");
@@ -1209,27 +1300,30 @@
       const now = Date.now();
       const entries = Object.entries(teams);
 
-      // Ocupantes actuales del Criobanco Central
-      const inCentral = entries.filter(([, t]) => t.inCriobankUntil > now);
-      if (inCentral.length) {
-        crio.innerHTML = inCentral.map(([k, t]) => {
-          const secs = Math.ceil((t.inCriobankUntil - now) / 1000);
+      // Equipos actualmente fuera de sus laboratorios (en Criobanco o en pasillos saboteando)
+      const awayList = entries.filter(([, t]) => isTeamAway(t, now));
+      if (awayList.length) {
+        crio.innerHTML = awayList.map(([, t]) => {
+          const secs = Math.ceil((t.awayUntil - now) / 1000);
+          const actionTag = t.location === "CRIOBANK" ? "❄️ Criobanco" : "🕵️ En pasillos";
           return `
             <div class="flex items-center gap-2 bg-amber-950/70 border border-amber-500/50 px-3 py-1.5 rounded-xl text-xs">
               ${renderAvatarHTML(t.avatar, "w-7 h-7")}
               <span class="font-bold text-white">${esc(t.name)}</span>
+              <span class="text-[11px] text-slate-300">${actionTag}</span>
               <span class="mono text-amber-300 font-bold">${secs}s</span>
             </div>`;
         }).join("");
       } else {
-        crio.innerHTML = `<span class="text-xs text-slate-600 italic">Pasillo central despejado ahora mismo.</span>`;
+        crio.innerHTML = `<span class="text-xs text-slate-600 italic">Todos los equipos están dentro de sus respectivos laboratorios.</span>`;
       }
 
       // Un laboratorio por cada equipo registrado
       grid.innerHTML = entries.map(([key, data], idx) => {
         const isMe = key === currentKey;
-        const isAway = data.inCriobankUntil > now;
-        const awaySecs = isAway ? Math.ceil((data.inCriobankUntil - now) / 1000) : 0;
+        const isAway = isTeamAway(data, now);
+        const awaySecs = isAway ? Math.ceil((data.awayUntil - now) / 1000) : 0;
+        const activeIntruder = data.intruderKey && data.intruderUntil > now ? teams[data.intruderKey] : null;
 
         return `
           <div class="rounded-2xl border-2 p-4 transition flex flex-col justify-between ${
@@ -1262,12 +1356,16 @@
 
             <div class="mt-3 pt-2.5 border-t border-slate-800/80">
               ${isMe
-                ? `<div class="text-xs text-sky-300 font-medium">${isAway ? "Estáis recogiendo muestra en el Criobanco..." : "Vuestro equipo custodia este laboratorio."}</div>`
+                ? `<div class="text-xs text-sky-300 font-medium">${isAway ? "Estáis fuera en los pasillos..." : "Vuestro equipo custodia este laboratorio."}</div>`
                 : isAway
-                  ? `<button onclick="openSabotageFor('${esc(key)}')" class="w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-lg transition">
-                      🕵️ Colarse en Lab #0${idx + 1} y Sabotear →
-                    </button>`
-                  : `<div class="text-[11px] text-slate-500 text-center">Equipo dentro · Esperad a que salgan al Criobanco</div>`
+                  ? activeIntruder
+                    ? `<div class="text-xs text-amber-300 text-center font-semibold bg-amber-950/40 border border-amber-500/30 py-2 rounded-xl">
+                        🚫 Sala ocupada por ${esc(activeIntruder.name)}
+                      </div>`
+                    : `<button onclick="openSabotageFor('${esc(key)}')" class="w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-lg transition">
+                        🕵️ Colarse en Lab #0${idx + 1} y Sabotear →
+                      </button>`
+                  : `<div class="text-[11px] text-slate-500 text-center">Equipo dentro · Esperad a que salgan de su sala</div>`
               }
             </div>
           </div>`;
@@ -1485,8 +1583,12 @@
     // =========================================================================
     function describeTeamActivity(data, now) {
       const tags = [];
-      if (data.inCriobankUntil > now) {
-        tags.push(`<span class="text-amber-300 font-semibold">❄️ Recogiendo muestra en Criobanco</span>`);
+      if (isTeamAway(data, now)) {
+        if (data.location === "CRIOBANK") {
+          tags.push(`<span class="text-sky-300 font-semibold">❄️ Recogiendo muestra en Criobanco</span>`);
+        } else {
+          tags.push(`<span class="text-rose-300 font-semibold">🕵️ Operación en laboratorio rival</span>`);
+        }
       } else if (data.pending && data.pending.id) {
         const c = CASES.find(item => item.id === data.pending.id);
         tags.push(`<span class="text-sky-300 font-semibold">🔬 Analizando ${esc(data.pending.id)}${c ? ": " + esc(c.title.replace(/^Expediente #\d+:\s*/, "")) : ""}</span>`);
@@ -1510,7 +1612,6 @@
 
       tbody.innerHTML = sorted.map(([key, data], index) => {
         const isMe = key === currentKey;
-        const isAway = data.inCriobankUntil > now;
         const lockedCount = Object.keys(data.failedCooldowns || {}).length;
         return `
           <tr class="${isMe ? "bg-sky-950/30" : "hover:bg-slate-800/40"}">
@@ -1524,11 +1625,7 @@
                 </div>
               </div>
             </td>
-            <td class="p-4 text-xs">
-              ${isAway
-                ? `<span class="text-rose-400 font-bold">❄️ En Criobanco</span>`
-                : `<span class="text-emerald-400">🔒 En Laboratorio</span>`}
-            </td>
+            <td class="p-4 text-xs">${formatTeamPosition(data, now)}</td>
             <td class="p-4 mono text-slate-300">
               <span class="text-emerald-400 font-bold">${data.solved.length}</span> / ${data.deck.length}
               ${lockedCount ? `<span class="text-rose-400 text-xs ml-1">(🔒${lockedCount})</span>` : ""}
@@ -1547,13 +1644,20 @@
     }
 
     // =========================================================================
-    // SABOTAJE POR INFILTRACIÓN EN LABORATORIO DESPROTEGIDO
+    // SABOTAJE POR INFILTRACIÓN CON TRANSACCIÓN ATÓMICA (SIN COLISIÓN) + 20S IDA/VUELTA
     // =========================================================================
     window.openSabotageFor = (targetKey) => {
+      const attacker = teams[currentKey];
       const target = teams[targetKey];
-      if (!target || targetKey === currentKey) return;
-      if (target.inCriobankUntil <= Date.now()) {
+      const now = Date.now();
+      if (!target || targetKey === currentKey || isTeamAway(attacker, now)) return;
+      if (!isTeamAway(target, now)) {
         notify("¡Demasiado tarde! Ese equipo ya ha regresado a su laboratorio.");
+        renderBuildingMap();
+        return;
+      }
+      if (target.intruderKey && target.intruderUntil > now) {
+        notify(`¡Ese laboratorio ya está siendo infiltrado por ${teams[target.intruderKey]?.name || "otro equipo"}!`);
         renderBuildingMap();
         return;
       }
@@ -1572,32 +1676,68 @@
       freeze:   { cost: 60, field: "freezeUntil",   ms: 60000, pen: ["noInsuranceCount", 2],   desc: "Bloqueó Reactivos (60s) [Contrapartida: Sin seguro en 2 casos]" }
     };
 
-    window.launchSabotage = (type) => {
+    window.launchSabotage = async (type) => {
       if (currentKey === TEACHER || !FX[type]) return;
       const fx = FX[type], attacker = teams[currentKey];
       const targetKey = document.getElementById("sabotage-target").value;
       const target = teams[targetKey];
-      if (!target || targetKey === currentKey) { notify("Objetivo no válido."); return; }
-      if (target.inCriobankUntil <= Date.now()) {
-        closeSabotageModal();
-        notify("¡El equipo rival ha regresado a su laboratorio justo a tiempo!");
-        return;
-      }
+      const now = Date.now();
+
+      if (!target || targetKey === currentKey || isTeamAway(attacker, now)) return;
       if (attacker.budget < fx.cost) { notify("No tenéis suficientes BioCréditos."); return; }
 
+      // Transacción atómica en Firebase: garantiza que si dos equipos pulsan a la vez sobre el mismo rival, solo uno entra y no hay conflicto
+      const targetRef = ref(db, "histologia_session/teams/" + targetKey);
+      const txResult = await runTransaction(targetRef, (currentTarget) => {
+        if (!currentTarget) return currentTarget;
+        const ts = Date.now();
+        const targetAway = Number(currentTarget.awayUntil || 0) > ts &&
+          (currentTarget.location === "CRIOBANK" || String(currentTarget.location || "").startsWith("SABOTAGING:"));
+        if (!targetAway) return; // Aborta: el rival ya volvió
+        if (currentTarget.intruderKey && Number(currentTarget.intruderUntil || 0) > ts && currentTarget.intruderKey !== currentKey) {
+          return; // Aborta: otro equipo ya entró primero en ese laboratorio
+        }
+        const returnTs = ts + TRANSIT_SECONDS * 1000;
+        currentTarget.intruderKey = currentKey;
+        currentTarget.intruderUntil = returnTs;
+        currentTarget.debuffsReceived = currentTarget.debuffsReceived || {};
+        // El sabotaje surte efecto cuando el rival vuelve o durante su estancia (duración + tiempo de tránsito)
+        currentTarget.debuffsReceived[fx.field] = returnTs + fx.ms;
+        return currentTarget;
+      });
+
+      if (!txResult.committed) {
+        closeSabotageModal();
+        notify("⚠️ No pudisteis entrar: o el equipo rival ya volvió o otro comando entró antes en su laboratorio.");
+        renderBuildingMap();
+        return;
+      }
+
+      // El atacante sale 20 segundos de su propio laboratorio (dejándolo vulnerable a terceros y sin cámaras)
+      const returnUntil = Date.now() + TRANSIT_SECONDS * 1000;
+      const locTag = `SABOTAGING:${targetKey}`;
       attacker.budget -= fx.cost;
-      const until = Date.now() + fx.ms;
-      target.debuffsReceived[fx.field] = until;
+      attacker.location = locTag;
+      attacker.awayUntil = returnUntil;
       attacker.selfPenalties[fx.pen[0]] = fx.pen[1];
-      saveTeam(currentKey, { budget: increment(-fx.cost), ["selfPenalties/" + fx.pen[0]]: fx.pen[1] });
-      saveTeam(targetKey, { ["debuffsReceived/" + fx.field]: until });
+
+      saveTeam(currentKey, {
+        budget: increment(-fx.cost),
+        location: locTag,
+        awayUntil: returnUntil,
+        ["selfPenalties/" + fx.pen[0]]: fx.pen[1]
+      });
 
       const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      sabotageLogs = [`[${timeStr}] 🕵️ ${attacker.name} se coló en el lab de ${target.name} → ${fx.desc}`, ...sabotageLogs].slice(0, 50);
+      sabotageLogs = [`[${timeStr}] 🕵️ ${attacker.name} se infiltró en el lab de ${target.name} → ${fx.desc}`, ...sabotageLogs].slice(0, 50);
       saveLogs();
       closeSabotageModal();
-      checkActiveEffects();
-      notify(`¡Infiltración completada en ${target.name}! Recordad vuestra propia contrapartida.`);
+
+      startMandatoryTransit({
+        mode: "SABOTAGE",
+        until: returnUntil,
+        label: `Infiltración en ${target.name} · Regresando a vuestro laboratorio...`
+      });
     };
 
     // =========================================================================
@@ -1640,7 +1780,6 @@
 
       tbody.innerHTML = sorted.map(([key, data], index) => {
         const lockedCount = Object.keys(data.failedCooldowns || {}).length;
-        const isAway = data.inCriobankUntil > now;
         return `
           <tr class="hover:bg-slate-800/40">
             <td class="p-4 font-extrabold mono ${index === 0 ? "text-amber-400" : "text-slate-400"}">#${index + 1}</td>
@@ -1651,7 +1790,7 @@
               </div>
             </td>
             <td class="p-4 mono text-xs text-sky-400">${esc(key)}</td>
-            <td class="p-4 text-xs">${isAway ? '<span class="text-rose-400 font-bold">❄️ Criobanco</span>' : '<span class="text-emerald-400">🔒 En Lab</span>'}</td>
+            <td class="p-4 text-xs">${formatTeamPosition(data, now)}</td>
             <td class="p-4 mono text-slate-300">${data.solved.length} / ${data.deck.length} ${lockedCount ? `<span class="text-rose-400">· 🔒${lockedCount}</span>` : ""}</td>
             <td class="p-4 text-xs">${describeTeamActivity(data, now)}</td>
             <td class="p-4 text-right mono font-extrabold text-emerald-400">${esc(data.budget)} BC</td>
