@@ -36,34 +36,71 @@
     }
     .under-attack { animation: pulseBorder 1.3s infinite; }
 
-    /* ESTÉTICA VIDEOJUEGO TOP-DOWN PARA EL MAPA */
-    .game-arena {
-      background-color: #0b1221;
+    /* =========================================================================
+       ESTÉTICA PIXEL-ART TOP-DOWN RPG (INSPIRADA EN LABORATORIO DE POKÉMON/RPG)
+       ========================================================================= */
+    .pixel-arena {
+      background-color: #161822;
+      border: 4px solid #2b2f42;
+      box-shadow: inset 0 0 0 4px #0e1017, 0 20px 50px rgba(0,0,0,0.75);
+      image-rendering: pixelated;
+    }
+    .rpg-floor-tiles {
+      background-color: #dce2e8;
       background-image:
-        radial-gradient(circle at 50% 32%, rgba(14, 165, 233, 0.14), transparent 55%),
-        linear-gradient(to right, rgba(30, 41, 59, 0.55) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(30, 41, 59, 0.55) 1px, transparent 1px);
-      background-size: 100% 100%, 28px 28px, 28px 28px;
-      box-shadow: inset 0 0 50px rgba(2, 6, 23, 0.9);
+        linear-gradient(to right, #c3ccd6 1px, transparent 1px),
+        linear-gradient(to bottom, #c3ccd6 1px, transparent 1px),
+        linear-gradient(135deg, rgba(255,255,255,0.35) 25%, transparent 25%),
+        linear-gradient(315deg, rgba(148,163,184,0.12) 25%, transparent 25%);
+      background-size: 24px 24px, 24px 24px, 48px 48px, 48px 48px;
+      color: #1e293b;
     }
-    .corridor-pipe {
-      background: repeating-linear-gradient(
-        90deg,
-        rgba(56, 189, 248, 0.25) 0px,
-        rgba(56, 189, 248, 0.25) 10px,
-        rgba(15, 23, 42, 0.9) 10px,
-        rgba(15, 23, 42, 0.9) 20px
-      );
+    .rpg-corridor-tiles {
+      background-color: #cbd5e1;
+      background-image:
+        linear-gradient(to right, #94a3b8 1px, transparent 1px),
+        linear-gradient(to bottom, #94a3b8 1px, transparent 1px);
+      background-size: 16px 16px;
+      border-top: 4px solid #334155;
+      border-bottom: 4px solid #334155;
     }
-    @keyframes tokenFloat {
-      0%, 100% { transform: translateY(0px) scale(1); }
-      50% { transform: translateY(-4px) scale(1.04); }
+    .rpg-room-shell {
+      background-color: #e2e8f0;
+      background-image:
+        linear-gradient(to right, #cbd5e1 1px, transparent 1px),
+        linear-gradient(to bottom, #cbd5e1 1px, transparent 1px);
+      background-size: 18px 18px;
+      border: 4px solid #1e293b;
+      box-shadow:
+        inset 0 6px 0 #94a3b8,
+        inset 0 -4px 0 #cbd5e1,
+        0 6px 0 #090d16;
+      color: #0f172a;
     }
-    .avatar-token-moving {
-      animation: tokenFloat 1.5s ease-in-out infinite;
+    .rpg-room-attacked {
+      border-color: #e11d48 !important;
+      box-shadow:
+        inset 0 6px 0 #fda4af,
+        0 0 0 3px rgba(244, 63, 94, 0.5),
+        0 6px 0 #4c0519 !important;
     }
-    .lab-room-floor {
-      background: linear-gradient(145deg, rgba(15, 23, 42, 0.95), rgba(9, 14, 26, 0.98));
+    .rpg-room-mine {
+      border-color: #0284c7 !important;
+      box-shadow:
+        inset 0 6px 0 #7dd3fc,
+        0 0 0 3px rgba(14, 165, 233, 0.4),
+        0 6px 0 #082f49 !important;
+    }
+    .rpg-wall-banner {
+      background: linear-gradient(180deg, #64748b 0%, #475569 100%);
+      border-bottom: 3px solid #1e293b;
+    }
+    @keyframes spriteBounce {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .sprite-bob {
+      animation: spriteBounce 1.1s steps(2, end) infinite;
     }
   </style>
 </head>
@@ -80,14 +117,12 @@
     </div>
 
     <div class="flex flex-wrap items-center gap-3">
-      <!-- BOTÓN DE SONIDO SIEMPRE ACCESIBLE -->
       <button id="btn-sound-toggle" onclick="toggleSound()" title="Activar o silenciar alertas sonoras"
         class="bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold transition">
         🔊 Sonido ON
       </button>
 
       <div id="hud-panel" class="hidden flex flex-wrap items-center gap-3">
-        <!-- ESCUDO Y NOMBRE DE EQUIPO -->
         <div class="bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-lg flex items-center gap-2.5">
           <div id="hud-avatar-wrap" class="w-8 h-8 rounded-full bg-slate-950 border border-sky-500/40 overflow-hidden flex items-center justify-center text-sm shrink-0">🛡️</div>
           <div class="text-left">
@@ -109,7 +144,7 @@
           <div id="hud-progress" class="font-bold text-sm text-amber-400 mono">0 / 8</div>
         </div>
         <button onclick="switchPlayerTab('map')" class="bg-rose-950/80 hover:bg-rose-900 text-rose-300 border border-rose-500/40 px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition">
-          🎮 Mapa e Infiltración
+          🎮 Plano del Lab
         </button>
         <button onclick="logout()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-3 py-2 rounded-lg transition">Salir</button>
       </div>
@@ -156,7 +191,7 @@
         </button>
         <button id="tab-btn-map" onclick="switchPlayerTab('map')"
           class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 transition flex items-center gap-2">
-          🎮 Mapa del Complejo (Criobanco y Sabotajes)
+          🎮 Plano Pixel-Art del Complejo
           <span id="map-alert-dot" class="hidden w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
         </button>
         <button id="tab-btn-live" onclick="switchPlayerTab('live')"
@@ -168,7 +203,6 @@
 
       <!-- SUBVISTA A: EXPEDIENTES Y SALA DE ANÁLISIS -->
       <div id="player-tab-cases" class="space-y-6">
-        <!-- SELECTOR DE EXPEDIENTES -->
         <div id="case-selector-panel" class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
           <div class="flex flex-wrap justify-between items-end gap-4 mb-6">
             <div>
@@ -182,10 +216,8 @@
           <div id="cases-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
         </div>
 
-        <!-- SALA DE ANÁLISIS DEL CASO ACTIVO -->
         <div id="case-workspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 no-copy">
-
-          <!-- COLUMNA IZQUIERDA: INFORME Y MICROSCOPIO -->
+          <!-- COLUMNA IZQUIERDA -->
           <div class="lg:col-span-6 space-y-4">
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
               <div class="flex justify-between items-center mb-3">
@@ -194,7 +226,6 @@
               </div>
               <h3 id="ws-title" class="text-lg font-bold text-white mb-2"></h3>
 
-              <!-- INFORME DE ORIGEN OCULTO HASTA COMPRAR PISTA -->
               <div id="ws-context-locked" class="bg-slate-950/90 border border-dashed border-amber-500/40 p-3.5 rounded-xl flex items-center justify-between gap-3">
                 <div class="text-xs text-slate-400">
                   <strong class="text-amber-400 block mb-0.5">🔒 Informe de Procedencia Clasificado</strong>
@@ -207,7 +238,6 @@
               <p id="ws-context" class="hidden text-sm text-slate-300 leading-relaxed bg-slate-950/70 p-3.5 rounded-xl border border-amber-500/30"></p>
             </div>
 
-            <!-- VISOR DE MICROSCOPIO -->
             <div id="microscope-box" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col items-center">
               <div class="w-full flex justify-between items-center mb-3 text-xs">
                 <span class="font-semibold text-slate-400 uppercase tracking-wider">Visor Óptico</span>
@@ -222,7 +252,6 @@
                 <div id="microscope-canvas" class="hidden w-full h-full flex items-center justify-center"></div>
               </div>
 
-              <!-- CONTROLES DE PRUEBAS DE LABORATORIO -->
               <div id="lab-tools" class="hidden w-full grid grid-cols-3 gap-2 mt-4">
                 <button id="btn-zoom" onclick="buyTool('zoom')" class="bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-700 p-2.5 rounded-xl text-center transition">
                   <div class="text-xs font-bold text-sky-400">🔍 Panorámica</div>
@@ -241,10 +270,8 @@
             </div>
           </div>
 
-          <!-- COLUMNA DERECHA: INVERSIÓN Y DIAGNÓSTICO TRIPLE -->
+          <!-- COLUMNA DERECHA -->
           <div class="lg:col-span-6 space-y-4">
-
-            <!-- PASO 1: PANEL DE APUESTA -->
             <div id="step-invest" class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-6">
               <h4 class="font-bold text-white text-base mb-1">Paso 1: Inversión de Capital</h4>
               <p class="text-xs text-slate-400 mb-4">Decidid cuánto arriesgáis antes de observar la preparación al microscopio.</p>
@@ -269,7 +296,6 @@
               </button>
             </div>
 
-            <!-- PASO 2: TRIPLE VALIDACIÓN -->
             <div id="step-diagnosis" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
               <div class="flex justify-between items-center border-b border-slate-800 pb-3">
                 <div>
@@ -303,12 +329,11 @@
                 Emitir Dictamen Oficial
               </button>
             </div>
-
           </div>
         </div>
       </div>
 
-      <!-- SUBVISTA B: MAPA ESTILO VIDEOJUEGO PARA EQUIPOS -->
+      <!-- SUBVISTA B: PLANO PIXEL-ART PARA EQUIPOS -->
       <div id="player-tab-map" class="hidden space-y-6">
         <div id="player-map-mount"></div>
       </div>
@@ -355,34 +380,105 @@
         </div>
         <div class="flex flex-wrap gap-2">
           <button onclick="exportCSV()" class="bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/40 px-3 py-2 rounded-xl text-xs font-bold transition">⬇ Exportar CSV</button>
-          <button onclick="teacherGlobalBonus(150)" class="bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 px-3 py-2 rounded-xl text-xs font-bold transition">
-            +150 BC Subvención Global
-          </button>
           <button onclick="resetAllTeams()" class="bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/40 px-3 py-2 rounded-xl text-xs font-bold transition">
             Reiniciar Partida y Barajas
           </button>
         </div>
       </div>
 
-      <!-- PESTAÑAS DEL PROFESOR (CLASIFICACIÓN + MAPA EN VIVO) -->
+      <!-- PESTAÑAS DEL PROFESOR -->
       <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
         <button id="t-tab-btn-board" onclick="switchTeacherTab('board')"
           class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 shadow transition">
-          📊 Clasificación, Equipos e Historial
+          📊 Clasificación e Historial
+        </button>
+        <button id="t-tab-btn-economy" onclick="switchTeacherTab('economy')"
+          class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 transition">
+          💰 Tesorería y Control de Equipos
         </button>
         <button id="t-tab-btn-map" onclick="switchTeacherTab('map')"
           class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 transition">
-          🎮 Mapa del Complejo en Vivo (Proyector)
+          🎮 Plano Pixel-Art en Vivo (Proyector)
         </button>
       </div>
 
-      <!-- SUBVISTA PROFESOR A: CLASIFICACIÓN, CREACIÓN DE EQUIPOS E HISTORIAL -->
+      <!-- SUBVISTA PROFESOR A: CLASIFICACIÓN E HISTORIAL -->
       <div id="teacher-tab-board" class="space-y-6">
-        <!-- GESTIÓN DE EQUIPOS PERSONALIZADOS -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-950 text-slate-400 text-xs uppercase border-b border-slate-800">
+                <th class="p-4">Pos</th>
+                <th class="p-4">Equipo</th>
+                <th class="p-4">Clave</th>
+                <th class="p-4">Ubicación</th>
+                <th class="p-4">Progreso</th>
+                <th class="p-4">Actividad / Estado</th>
+                <th class="p-4 text-right">Presupuesto</th>
+                <th class="p-4 text-center">Gestionar</th>
+              </tr>
+            </thead>
+            <tbody id="teacher-leaderboard" class="divide-y divide-slate-800 text-sm"></tbody>
+          </table>
+        </div>
+
+        <div id="teacher-logs-mount"></div>
+      </div>
+
+      <!-- SUBVISTA PROFESOR B: TESORERÍA SELECTIVA Y CONTROL TOTAL DE EQUIPOS -->
+      <div id="teacher-tab-economy" class="space-y-6">
+
+        <!-- PANEL DE DAR O QUITAR DINERO POR SELECCIÓN -->
+        <div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-6 space-y-5">
+          <div class="flex flex-wrap justify-between items-start gap-4 border-b border-slate-800 pb-4">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Banco Central · Subvenciones y Sanciones</span>
+              <h3 class="text-lg font-bold text-white">Asignar o Retirar BioCréditos (BC) por Selección</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Marca los equipos que quieras ayudar o sancionar, o usa <strong>Seleccionar todos</strong>.</p>
+            </div>
+            <label class="inline-flex items-center gap-2.5 bg-slate-950 border border-slate-700 hover:border-sky-500 px-3.5 py-2 rounded-xl cursor-pointer select-none">
+              <input id="select-all-teams-cb" type="checkbox" onchange="toggleSelectAllTeams(this.checked)" class="w-4 h-4 accent-sky-500 rounded cursor-pointer" />
+              <span class="text-xs font-bold text-sky-300">Seleccionar todos</span>
+            </label>
+          </div>
+
+          <!-- CHECKBOXES DE EQUIPOS -->
+          <div id="economy-team-checkboxes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+
+          <!-- CONTROLES DE CANTIDAD Y ACCIÓN -->
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-3">
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Cantidad (BC)</label>
+                <input id="teacher-bc-amount" type="number" min="10" step="10" value="150"
+                  class="w-32 bg-slate-900 border border-slate-700 focus:border-emerald-500 focus:outline-none rounded-lg px-3 py-2 text-sm mono font-bold text-white" />
+              </div>
+              <div class="flex gap-1.5 pt-4">
+                <button type="button" onclick="setTeacherAmount(50)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs mono text-slate-300">50</button>
+                <button type="button" onclick="setTeacherAmount(150)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs mono text-slate-300">150</button>
+                <button type="button" onclick="setTeacherAmount(300)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs mono text-slate-300">300</button>
+                <button type="button" onclick="setTeacherAmount(500)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs mono text-slate-300">500</button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2.5">
+              <button type="button" onclick="applyTeacherMoneyDelta(1)"
+                class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-lg shadow-emerald-950/50 transition">
+                ➕ Dar Dinero a Seleccionados
+              </button>
+              <button type="button" onclick="applyTeacherMoneyDelta(-1)"
+                class="bg-rose-600 hover:bg-rose-500 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-lg shadow-rose-950/50 transition">
+                ➖ Quitar Dinero a Seleccionados
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CREAR NUEVO EQUIPO -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
           <div>
-            <h3 class="text-base font-bold text-white">➕ Crear Equipo / Laboratorio con Clave Personalizada</h3>
-            <p class="text-xs text-slate-400">Cada equipo creado añade automáticamente su propia sala al mapa táctico del complejo.</p>
+            <h3 class="text-base font-bold text-white">➕ Añadir Nuevo Equipo / Laboratorio</h3>
+            <p class="text-xs text-slate-400">Cada equipo creado añade automáticamente su propia sala pixel-art al plano del complejo.</p>
           </div>
           <form onsubmit="createCustomTeam(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3">
             <input id="new-team-name" type="text" placeholder="Nombre del equipo (ej: Grupo Bio-Alpha)" required
@@ -395,28 +491,17 @@
           </form>
         </div>
 
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-950 text-slate-400 text-xs uppercase border-b border-slate-800">
-                <th class="p-4">Pos</th>
-                <th class="p-4">Equipo</th>
-                <th class="p-4">Clave</th>
-                <th class="p-4">Ubicación</th>
-                <th class="p-4">Progreso</th>
-                <th class="p-4">Actividad / Estado</th>
-                <th class="p-4 text-right">Presupuesto</th>
-                <th class="p-4 text-center">Acción</th>
-              </tr>
-            </thead>
-            <tbody id="teacher-leaderboard" class="divide-y divide-slate-800 text-sm"></tbody>
-          </table>
+        <!-- LISTADO DETALLADO DE EQUIPOS CON MÚLTIPLES OPCIONES DE CONTROL -->
+        <div class="space-y-4">
+          <div>
+            <h3 class="text-lg font-bold text-white">🎛️ Panel Individual de Control por Equipo (Expedientes, Acciones y Resultados)</h3>
+            <p class="text-xs text-slate-400">Controla cada muestra de la baraja de cada grupo (marcar resuelta, bloquear, desbloquear o resetear), limpia sabotajes, devuelve equipos a su sala o ajusta su saldo.</p>
+          </div>
+          <div id="teacher-team-control-cards" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
         </div>
-
-        <div id="teacher-logs-mount"></div>
       </div>
 
-      <!-- SUBVISTA PROFESOR B: MAPA EN VIVO -->
+      <!-- SUBVISTA PROFESOR C: PLANO PIXEL-ART EN VIVO -->
       <div id="teacher-tab-map" class="hidden space-y-6">
         <div id="teacher-map-mount"></div>
       </div>
@@ -424,7 +509,7 @@
 
   </main>
 
-  <!-- MODAL DE TRÁNSITO OBLIGATORIO (20S CRIOBANCO / 10S SABOTAJE SIN CÁMARAS) -->
+  <!-- MODAL DE TRÁNSITO OBLIGATORIO -->
   <div id="transit-modal" class="hidden fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 flex items-center justify-center p-4">
     <div class="bg-slate-900 border-2 border-amber-500/60 rounded-2xl max-w-md w-full p-6 shadow-2xl text-center space-y-4">
       <div id="transit-badge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 text-xs font-bold uppercase">
@@ -584,7 +669,7 @@
     };
 
     // =========================================================================
-    // 4. BANCO DE 20 CASOS (TÍTULOS NEUTROS Y PISTAS SUTILES DE PAGO)
+    // 4. BANCO DE 20 CASOS
     // =========================================================================
     const CASES = [
       // --- 10 TEJIDOS ANIMALES ---
@@ -833,7 +918,7 @@
     ];
 
     // =========================================================================
-    // 5. ESTADO GLOBAL, POSICIÓN EN EDIFICIO Y TRANSACCIONES SIN COLISIÓN
+    // 5. ESTADO GLOBAL Y SINCRONIZACIÓN FIREBASE
     // =========================================================================
     const esc = (x) => String(x).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
     const shuffle = (arr) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -891,7 +976,8 @@
     let activeCase = null;
     let currentPlayerTab = "cases";
     let currentTeacherTab = "board";
-    let logTabMode = "CHRONO"; // "CHRONO" | "CASES" | "SABOTAGES"
+    let logTabMode = "CHRONO";
+    let selectedEconomyTeams = new Set();
     let caseState = { invested: 0, context: false, zoom: false, stain: false, insurance: false };
     let scrambleInterval = null;
     let transitTimer = null;
@@ -899,7 +985,6 @@
     const isTeamAway = (t, now = Date.now()) => Number(t.awayUntil || 0) > now && (t.location === "CRIOBANK" || String(t.location || "").startsWith("SABOTAGING:"));
     const isTeamShielded = (t, now = Date.now()) => !isTeamAway(t, now) && Number(t.shieldUntil || 0) > now;
 
-    // Estado real de la conexión
     onValue(ref(db, ".info/connected"), (s) => {
       const badge = document.getElementById("conn-badge");
       const ok = s.val() === true;
@@ -907,7 +992,6 @@
       badge.className = ok ? "text-emerald-400 font-semibold" : "text-rose-400 font-semibold";
     });
 
-    // Suscripción en tiempo real a Firebase
     const gameRef = ref(db, "histologia_session");
     onValue(gameRef, (snapshot) => {
       const data = snapshot.val();
@@ -932,7 +1016,6 @@
         });
         teams = data.teams;
 
-        // Compatibilidad con registros anteriores o nuevos
         const rawLogs = data.activityLogs || data.sabotageLogs || [];
         activityLogs = rawLogs.map(item => {
           if (typeof item === "string") {
@@ -964,11 +1047,10 @@
     }
 
     function pushActivityLog(entry) {
-      activityLogs = [entry, ...activityLogs].slice(0, 120);
+      activityLogs = [entry, ...activityLogs].slice(0, 140);
       set(ref(db, "histologia_session/activityLogs"), activityLogs).catch(() => {});
     }
 
-    // Comprobación continua de temporizadores y alertas de pasillo
     setInterval(() => {
       if (!currentKey) return;
       if (currentKey === TEACHER) {
@@ -987,7 +1069,6 @@
       const banners = document.getElementById("status-banners");
       const mapDot = document.getElementById("map-alert-dot");
 
-      // CEGUERA TÁCTICA: Mientras el equipo está fuera, NO ve qué hacen los demás ni recibe pings
       if (isTeamAway(team, now)) {
         banners.innerHTML = "";
         if (mapDot) mapDot.classList.add("hidden");
@@ -996,7 +1077,6 @@
 
       banners.innerHTML = "";
 
-      // Alerta sonora (PING) + banner cuando equipos rivales salen de su laboratorio
       const vulnerableRivals = Object.entries(teams).filter(([k, t]) => {
         if (k === currentKey) return false;
         const away = isTeamAway(t, now);
@@ -1029,7 +1109,6 @@
         mapDot.classList.add("hidden");
       }
 
-      // 1. Neblina en Ocular
       const imgEl = document.querySelector("#microscope-canvas img");
       const mBox = document.getElementById("microscope-box");
       if (team.debuffsReceived.blurUntil > now) {
@@ -1042,7 +1121,6 @@
         if (mBox) mBox.classList.remove("under-attack");
       }
 
-      // 2. Mutación de opciones
       if (team.debuffsReceived.scrambleUntil > now) {
         const secs = Math.ceil((team.debuffsReceived.scrambleUntil - now) / 1000);
         banners.innerHTML += `<div class="bg-rose-950/90 border border-rose-500 text-rose-200 px-4 py-2 rounded-xl text-xs font-bold flex justify-between"><span>🧬 ¡INTRUSIÓN DETECTADA! Han mezclado las etiquetas de vuestros desplegables.</span><span class="mono">${secs}s</span></div>`;
@@ -1065,14 +1143,12 @@
         }
       }
 
-      // 3. Bloqueo de reactivos
       const isFrozen = team.debuffsReceived.freezeUntil > now;
       if (isFrozen) {
         const secs = Math.ceil((team.debuffsReceived.freezeUntil - now) / 1000);
         banners.innerHTML += `<div class="bg-rose-950/90 border border-rose-500 text-rose-200 px-4 py-2 rounded-xl text-xs font-bold flex justify-between"><span>📉 ¡INTRUSIÓN DETECTADA! Reactivos e informes bloqueados temporalmente.</span><span class="mono">${secs}s</span></div>`;
       }
 
-      // Penalizaciones propias activas
       const pen = team.selfPenalties;
       if (pen.noStainNext || pen.rewardCutNext || pen.noInsuranceCount > 0) {
         let pList = [];
@@ -1239,7 +1315,7 @@
 
     window.switchTeacherTab = (tab) => {
       currentTeacherTab = tab;
-      ["board", "map"].forEach(t => {
+      ["board", "economy", "map"].forEach(t => {
         document.getElementById(`teacher-tab-${t}`).classList.toggle("hidden", t !== tab);
         const btn = document.getElementById(`t-tab-btn-${t}`);
         if (t === tab) {
@@ -1248,7 +1324,7 @@
           btn.className = "px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 transition";
         }
       });
-      if (tab === "map") renderBuildingMap("teacher-map-mount");
+      renderTeacherPanel();
     };
 
     function renderAvatarHTML(avatarUrl, sizeClass = "w-8 h-8", ringClass = "border-sky-500/40") {
@@ -1403,7 +1479,7 @@
     }
 
     // =========================================================================
-    // MAPA ESTILO VIDEOJUEGO TOP-DOWN (COMPARTIDO ENTRE ALUMNOS Y PROFESOR)
+    // PLANO PIXEL-ART TOP-DOWN RPG (INSPIRADO EN LABORATORIO CIENTÍFICO RPG)
     // =========================================================================
     function renderBuildingMap(mountId) {
       const mount = document.getElementById(mountId);
@@ -1419,24 +1495,24 @@
         ? inCriobank.map(([, t]) => {
             const secs = Math.ceil((t.awayUntil - now) / 1000);
             return `
-              <div class="avatar-token-moving flex flex-col items-center bg-sky-950/90 border-2 border-sky-400 px-3 py-2 rounded-2xl shadow-lg shadow-sky-500/20">
-                ${renderAvatarHTML(t.avatar, "w-11 h-11", "border-sky-300")}
+              <div class="sprite-bob flex flex-col items-center bg-slate-900/90 border-2 border-cyan-400 px-3 py-1.5 rounded-xl shadow-lg">
+                ${renderAvatarHTML(t.avatar, "w-10 h-10", "border-cyan-300")}
                 <span class="text-[11px] font-extrabold text-white mt-1 max-w-[110px] truncate">${esc(t.name)}</span>
-                <span class="text-[10px] mono text-sky-300 font-bold">❄️ ${secs}s</span>
+                <span class="text-[10px] mono text-cyan-300 font-bold">❄️ ${secs}s</span>
               </div>`;
           }).join("")
-        : `<div class="text-xs text-slate-500 italic py-3">Núcleo criogénico despejado</div>`;
+        : `<div class="text-xs font-bold text-slate-600 bg-white/70 px-3 py-1.5 rounded-lg border border-slate-400">Cápsulas criogénicas en reposo</div>`;
 
       const corridorTokens = inCorridors.length
-        ? `<div class="flex flex-wrap justify-center gap-3 mt-2">
+        ? `<div class="flex flex-wrap justify-center gap-2 py-1.5">
             ${inCorridors.map(([, t]) => {
               const secs = Math.ceil((t.awayUntil - now) / 1000);
               const targetK = t.location.split(":")[1];
               const targetName = teams[targetK]?.name || targetK;
               return `
-                <div class="avatar-token-moving flex items-center gap-2 bg-rose-950/90 border border-rose-500 px-3 py-1.5 rounded-full text-xs shadow-lg">
-                  ${renderAvatarHTML(t.avatar, "w-7 h-7", "border-rose-400")}
-                  <span class="font-bold text-white">${esc(t.name)}</span>
+                <div class="sprite-bob flex items-center gap-2 bg-rose-950 border-2 border-rose-500 px-3 py-1 rounded-lg text-xs text-white shadow">
+                  ${renderAvatarHTML(t.avatar, "w-6 h-6", "border-rose-300")}
+                  <span class="font-bold">${esc(t.name)}</span>
                   <span class="text-rose-300">→ ${esc(targetName)}</span>
                   <span class="mono text-amber-300 font-bold">${secs}s</span>
                 </div>`;
@@ -1456,114 +1532,171 @@
           roomOccupantHTML = `
             <div class="flex flex-col items-center">
               <div class="relative">
-                ${renderAvatarHTML(data.avatar, "w-14 h-14", isMe ? "border-sky-400" : "border-emerald-400")}
-                <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black flex items-center justify-center shadow">🔒</span>
+                ${renderAvatarHTML(data.avatar, "w-12 h-12", isMe ? "border-sky-600" : "border-emerald-600")}
+                <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded bg-emerald-600 border border-slate-900 text-white text-[10px] font-black flex items-center justify-center shadow">🔒</span>
               </div>
-              <span class="text-[10px] font-bold text-emerald-300 mt-1.5 uppercase tracking-wider">Custodiando Sala</span>
+              <span class="text-[10px] font-extrabold text-emerald-900 bg-emerald-200/90 border border-emerald-500 px-2 py-0.5 rounded mt-1">CUSTODIANDO</span>
             </div>`;
         } else if (activeIntruder) {
           roomOccupantHTML = `
-            <div class="avatar-token-moving flex flex-col items-center">
+            <div class="sprite-bob flex flex-col items-center">
               <div class="relative">
-                ${renderAvatarHTML(activeIntruder.avatar, "w-14 h-14", "border-rose-400")}
-                <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center shadow">☣️</span>
+                ${renderAvatarHTML(activeIntruder.avatar, "w-12 h-12", "border-rose-600")}
+                <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded bg-rose-600 border border-slate-900 text-white text-[10px] font-black flex items-center justify-center shadow">☣️</span>
               </div>
-              <span class="text-[10px] font-extrabold text-rose-300 mt-1.5 uppercase tracking-wider">¡Infiltrado: ${esc(activeIntruder.name)}!</span>
+              <span class="text-[10px] font-extrabold text-white bg-rose-600 border border-rose-900 px-2 py-0.5 rounded mt-1">¡INTRUSO: ${esc(activeIntruder.name)}!</span>
             </div>`;
         } else {
           roomOccupantHTML = `
-            <div class="flex flex-col items-center opacity-80">
-              <div class="w-14 h-14 rounded-full border-2 border-dashed border-rose-500/60 bg-rose-950/20 flex items-center justify-center text-xl">
+            <div class="flex flex-col items-center">
+              <div class="w-12 h-12 rounded-lg border-2 border-dashed border-rose-600 bg-rose-100/80 flex items-center justify-center text-xl shadow-inner">
                 🚪
               </div>
-              <span class="text-[10px] font-bold text-rose-400 mt-1.5 uppercase tracking-wider">Sala Vacía (${awaySecs}s)</span>
+              <span class="text-[10px] font-extrabold text-rose-800 bg-rose-200/90 border border-rose-500 px-2 py-0.5 rounded mt-1">PUERTA ABIERTA (${awaySecs}s)</span>
             </div>`;
         }
 
         let footerAction = "";
         if (isTeacherView) {
-          footerAction = `<div class="text-[11px] text-center mono text-slate-400">${isAway ? `Fuera (${awaySecs}s)` : shielded ? "Blindado post-misión" : "En puesto"}</div>`;
+          footerAction = `<div class="text-[11px] text-center mono font-bold text-slate-700">${isAway ? `Fuera (${awaySecs}s)` : shielded ? "Blindado post-misión" : "En puesto"}</div>`;
         } else if (isMe) {
-          // PROHIBICIÓN ESTRICTA DE AUTOSABOTAJE EN UI
-          footerAction = `<div class="text-[11px] text-center text-sky-300 font-semibold">${isAway ? "Vuestra base (no podéis saboteáros)" : shielded ? "Puerta blindada tras misión" : "Vuestro cuartel general"}</div>`;
+          footerAction = `<div class="text-[11px] text-center text-sky-900 font-extrabold">${isAway ? "Vuestra sala (autosabotaje bloqueado)" : shielded ? "Puerta blindada tras misión" : "Vuestro laboratorio"}</div>`;
         } else if (isAway) {
           if (activeIntruder) {
-            footerAction = `<div class="text-[11px] text-center text-amber-300 font-bold bg-amber-950/50 border border-amber-500/30 py-1.5 rounded-xl">🚫 Ocupada por ${esc(activeIntruder.name)}</div>`;
+            footerAction = `<div class="text-[11px] text-center text-amber-900 font-extrabold bg-amber-200 border border-amber-500 py-1.5 rounded-lg">🚫 Ocupada por ${esc(activeIntruder.name)}</div>`;
           } else {
             footerAction = `
-              <button onclick="openSabotageFor('${esc(key)}')" class="w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow-lg shadow-rose-950/60 transition">
+              <button onclick="openSabotageFor('${esc(key)}')" class="w-full py-2 rounded-lg bg-rose-600 hover:bg-rose-500 border-b-4 border-rose-900 active:border-b-0 text-white text-xs font-extrabold transition">
                 🕵️ Infiltrarse (10s) →
               </button>`;
           }
         } else {
-          footerAction = `<div class="text-[11px] text-center text-slate-500">Puerta cerrada · Equipo dentro</div>`;
+          footerAction = `<div class="text-[11px] text-center text-slate-600 font-semibold">Acceso cerrado · Equipo dentro</div>`;
         }
 
         return `
-          <div class="lab-room-floor rounded-2xl border-2 p-4 transition flex flex-col justify-between relative overflow-hidden ${
-            isAway
-              ? "border-rose-500/80 under-attack"
-              : isMe
-                ? "border-sky-500/70 shadow-lg shadow-sky-950/40"
-                : "border-slate-800"
+          <div class="rpg-room-shell rounded-xl overflow-hidden flex flex-col justify-between ${
+            isAway ? "rpg-room-attacked" : isMe ? "rpg-room-mine" : ""
           }">
-            <div class="flex justify-between items-center text-[11px] mono border-b border-slate-800/80 pb-2 mb-3">
-              <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold">SECTOR 0${idx + 1}</span>
-              <span class="text-emerald-400 font-bold">${esc(data.budget)} BC · ${data.solved.length}/${data.deck.length}</span>
+            <!-- PARED SUPERIOR DE LA SALA CON MONITORES PIXEL-ART -->
+            <div class="rpg-wall-banner px-3 py-2 flex justify-between items-center text-white">
+              <div class="flex items-center gap-1.5">
+                <span class="inline-block w-6 h-4 bg-emerald-900 border-2 border-slate-900 rounded-xs text-[8px] font-mono text-emerald-300 flex items-center justify-center">L0${idx + 1}</span>
+                <span class="inline-block w-5 h-4 bg-sky-900 border-2 border-slate-900 rounded-xs text-[8px] font-mono text-sky-200 flex items-center justify-center">📈</span>
+              </div>
+              <span class="mono text-[11px] font-extrabold bg-slate-900/90 text-emerald-300 px-2 py-0.5 rounded border border-slate-700">${esc(data.budget)} BC · ${data.solved.length}/${data.deck.length}</span>
             </div>
 
-            <div class="text-center mb-2">
-              <div class="font-extrabold text-white text-sm truncate">${esc(data.name)}</div>
-              ${isMe ? '<span class="inline-block text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 mt-0.5">TU BASE</span>' : ""}
-            </div>
+            <!-- INTERIOR CON MESA CENTRAL Y PUESTO DE MICROSCOPIO -->
+            <div class="p-3.5 flex-1 flex flex-col justify-between space-y-2.5">
+              <div class="text-center">
+                <div class="font-extrabold text-slate-900 text-sm truncate">${esc(data.name)}</div>
+                ${isMe ? '<span class="inline-block text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-sky-600 text-white">TU LABORATORIO</span>' : ""}
+              </div>
 
-            <div class="my-2 py-3 rounded-xl bg-slate-950/70 border border-slate-800/70 flex items-center justify-center min-h-[104px]">
-              ${roomOccupantHTML}
-            </div>
+              <!-- MESA HEXAGONAL / BANCO DE TRABAJO RPG -->
+              <div class="relative bg-slate-100/90 border-2 border-slate-400 rounded-xl p-3 flex items-center justify-around shadow-inner">
+                <div class="flex flex-col items-center text-[10px] font-bold text-slate-600">
+                  <span class="text-lg">🔬</span>
+                  <span class="mono">Óptica</span>
+                </div>
+                ${roomOccupantHTML}
+                <div class="flex flex-col items-center text-[10px] font-bold text-slate-600">
+                  <span class="text-lg">🧪</span>
+                  <span class="mono">Probetas</span>
+                </div>
+              </div>
 
-            <div class="mt-2 pt-2 border-t border-slate-800/80">
-              ${footerAction}
+              <div class="pt-1 border-t-2 border-slate-300">
+                ${footerAction}
+              </div>
             </div>
           </div>`;
       }).join("");
 
       mount.innerHTML = `
-        <div class="game-arena border-2 border-slate-800 rounded-3xl p-5 md:p-7 space-y-5">
-          <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-800/80 pb-4">
-            <div>
-              <span class="text-[11px] font-extrabold uppercase tracking-widest text-sky-400">Radar Táctico · Planta Principal</span>
-              <h2 class="text-xl font-extrabold text-white">Complejo de Laboratorios y Criobanco Central</h2>
+        <div class="pixel-arena rounded-2xl overflow-hidden">
+          <!-- MURO NORTE DEL COMPLEJO: PIZARRAS DE DATOS, SERVIDORES Y PLANTA -->
+          <div class="bg-slate-800 border-b-4 border-slate-950 px-5 py-3 flex flex-wrap justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+              <!-- Pizarras gráficas estilo laboratorio RPG -->
+              <div class="hidden sm:flex items-center gap-1.5">
+                <div class="w-12 h-8 bg-emerald-900 border-2 border-slate-950 rounded p-1 flex flex-col justify-between">
+                  <div class="h-1 w-6 bg-emerald-400"></div>
+                  <div class="h-2 w-8 border border-emerald-400/70"></div>
+                </div>
+                <div class="w-12 h-8 bg-sky-900 border-2 border-slate-950 rounded p-1 flex flex-col justify-between">
+                  <div class="h-1 w-7 bg-sky-300"></div>
+                  <div class="h-2 w-6 border border-sky-300/70"></div>
+                </div>
+                <span class="text-xl" title="Planta de laboratorio">🪴</span>
+              </div>
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-widest text-amber-400 block">PLANO TÁCTICO · PLANTA DE INVESTIGACIÓN</span>
+                <h2 class="text-lg md:text-xl font-extrabold text-white">Complejo Histológico y Criobanco Central</h2>
+              </div>
             </div>
-            <div class="flex flex-wrap gap-3 text-xs bg-slate-950/80 px-3.5 py-2 rounded-xl border border-slate-800">
-              <span class="flex items-center gap-1.5 text-emerald-400 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> En Base</span>
-              <span class="flex items-center gap-1.5 text-sky-400 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> Criobanco (20s)</span>
-              <span class="flex items-center gap-1.5 text-rose-400 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span> Infiltrable / Saboteando (10s)</span>
+
+            <div class="flex flex-wrap gap-2.5 text-[11px] bg-slate-950/90 px-3 py-2 rounded-xl border-2 border-slate-700 text-slate-200">
+              <span class="flex items-center gap-1.5 font-bold"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> En Sala</span>
+              <span class="flex items-center gap-1.5 font-bold"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> Criobanco (20s)</span>
+              <span class="flex items-center gap-1.5 font-bold"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span> Puerta Abierta (10s)</span>
             </div>
           </div>
 
-          <!-- NÚCLEO CENTRAL: CRIOBANCO -->
-          <div class="max-w-2xl mx-auto bg-slate-950/90 border-2 border-sky-500/50 rounded-3xl p-5 shadow-2xl shadow-sky-950/40 text-center space-y-2 relative">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-sky-500/15 border border-sky-400/40 text-sky-300 text-xs font-extrabold uppercase tracking-wider">
-              ❄️ Cámara Central · Criobanco de Muestras
-            </div>
-            <div class="flex flex-wrap justify-center gap-3 items-center pt-1">
-              ${criobankTokens}
-            </div>
-            ${corridorTokens}
-          </div>
+          <!-- SUELO DE BALDOSAS DEL COMPLEJO -->
+          <div class="rpg-floor-tiles p-4 md:p-6 space-y-5">
 
-          <!-- PASILLO CENTRAL DE CONEXIÓN -->
-          <div class="max-w-3xl mx-auto h-3 rounded-full corridor-pipe border border-sky-500/30"></div>
+            <!-- ZONA CENTRAL: CÁPSULAS CRIOGÉNICAS + MESA OCTOGONAL DE ANÁLISIS -->
+            <div class="max-w-3xl mx-auto bg-slate-200/95 border-4 border-slate-800 rounded-2xl p-4 shadow-lg">
+              <div class="flex flex-wrap items-center justify-between gap-4">
+                <!-- Cápsulas Criogénicas estilo tanque azul -->
+                <div class="flex items-center gap-2 shrink-0">
+                  <div class="w-11 h-16 rounded-t-full rounded-b-lg bg-gradient-to-b from-slate-400 via-cyan-300 to-slate-500 border-2 border-slate-900 flex flex-col items-center justify-between py-1 shadow">
+                    <span class="w-6 h-1 bg-slate-700 rounded"></span>
+                    <span class="text-xs font-black text-slate-900">❄️</span>
+                    <span class="w-6 h-1.5 bg-amber-400 border border-slate-900 rounded"></span>
+                  </div>
+                  <div class="w-11 h-16 rounded-t-full rounded-b-lg bg-gradient-to-b from-slate-400 via-cyan-300 to-slate-500 border-2 border-slate-900 flex flex-col items-center justify-between py-1 shadow">
+                    <span class="w-6 h-1 bg-slate-700 rounded"></span>
+                    <span class="text-xs font-black text-slate-900">🧬</span>
+                    <span class="w-6 h-1.5 bg-emerald-400 border border-slate-900 rounded"></span>
+                  </div>
+                </div>
 
-          <!-- SALAS DE LABORATORIO -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            ${labsHTML}
+                <!-- Mesa Octogonal Central del Criobanco -->
+                <div class="flex-1 text-center space-y-2">
+                  <div class="inline-block px-3 py-1 rounded-md bg-slate-900 text-cyan-300 text-xs font-extrabold uppercase tracking-wider border border-cyan-500/40">
+                    ❄️ Criobanco Central & Consola Octogonal
+                  </div>
+                  <div class="flex flex-wrap justify-center gap-2.5 items-center">
+                    ${criobankTokens}
+                  </div>
+                </div>
+
+                <!-- Terminales de datos derecha -->
+                <div class="hidden sm:flex flex-col gap-1.5 shrink-0">
+                  <div class="w-12 h-7 bg-slate-700 border-2 border-slate-900 rounded flex items-center justify-center text-[10px] text-cyan-300 mono">PC-01</div>
+                  <div class="w-12 h-7 bg-slate-700 border-2 border-slate-900 rounded flex items-center justify-center text-[10px] text-emerald-300 mono">PC-02</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- PASILLO PRINCIPAL DE CONEXIÓN ENTRE SALAS -->
+            <div class="rpg-corridor-tiles max-w-4xl mx-auto min-h-[26px] rounded-lg px-3 flex flex-col items-center justify-center">
+              ${corridorTokens || '<span class="text-[10px] font-mono font-bold uppercase tracking-widest text-slate-600 py-0.5">══ PASILLO CENTRAL DE ACCESO A LABORATORIOS ══</span>'}
+            </div>
+
+            <!-- SALAS DE LABORATORIO DE LOS EQUIPOS -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              ${labsHTML}
+            </div>
           </div>
         </div>`;
     }
 
     // =========================================================================
-    // FLUJO DE CASO Y REGISTRO EN HISTORIAL (EXPEDIENTES ACERTADOS / FALLADOS)
+    // FLUJO DE CASO Y REGISTRO EN HISTORIAL
     // =========================================================================
     function advanceFailedCooldowns(team, completedCaseId) {
       const next = {};
@@ -1843,18 +1976,21 @@
 
       if (logTabMode === "CHRONO") {
         if (!activityLogs.length) {
-          contentHTML = `<p class="text-xs text-slate-500">Aún no se han registrado expedientes ni sabotajes en esta sesión.</p>`;
+          contentHTML = `<p class="text-xs text-slate-500">Aún no se han registrado expedientes, sabotajes ni movimientos docentes en esta sesión.</p>`;
         } else {
           contentHTML = `
             <ul class="space-y-1.5 text-xs mono max-h-72 overflow-y-auto">
               ${activityLogs.map(l => {
                 const isSab = l.category === "SABOTAGE";
                 const isWin = l.category === "CASE" && l.success;
+                const isTeacher = l.category === "TEACHER";
                 const rowStyle = isSab
                   ? "bg-rose-950/25 border-rose-500/30 text-rose-200"
-                  : isWin
-                    ? "bg-emerald-950/25 border-emerald-500/30 text-emerald-200"
-                    : "bg-amber-950/25 border-amber-500/30 text-amber-200";
+                  : isTeacher
+                    ? "bg-sky-950/30 border-sky-500/30 text-sky-200"
+                    : isWin
+                      ? "bg-emerald-950/25 border-emerald-500/30 text-emerald-200"
+                      : "bg-amber-950/25 border-amber-500/30 text-amber-200";
                 return `<li class="border px-3 py-2 rounded-lg ${rowStyle}">${esc(l.text)}</li>`;
               }).join("")}
             </ul>`;
@@ -1987,7 +2123,7 @@
     }
 
     // =========================================================================
-    // SABOTAJE POR INFILTRACIÓN (SIN AUTOSABOTAJE + TRANSACCIÓN ATÓMICA)
+    // SABOTAJE POR INFILTRACIÓN (SIN AUTOSABOTAJE)
     // =========================================================================
     window.openSabotageFor = (targetKey) => {
       if (!targetKey || targetKey === currentKey || currentKey === TEACHER) {
@@ -2029,7 +2165,6 @@
       const fx = FX[type], attacker = teams[currentKey];
       const targetKey = document.getElementById("sabotage-target").value;
 
-      // BLOQUEO TOTAL CONTRA AUTOSABOTAJE
       if (!targetKey || targetKey === currentKey) {
         closeSabotageModal();
         notify("Acción cancelada: no está permitido autosabotearse.");
@@ -2101,8 +2236,144 @@
     };
 
     // =========================================================================
-    // PANEL DEL PROFESOR (CREACIÓN / BORRADO DE EQUIPOS, MAPA Y CLASIFICACIÓN)
+    // PANEL DEL PROFESOR: TESORERÍA SELECTIVA + CONTROL TOTAL DE EQUIPOS
     // =========================================================================
+    window.setTeacherAmount = (val) => {
+      document.getElementById("teacher-bc-amount").value = val;
+    };
+
+    window.toggleSelectAllTeams = (checked) => {
+      selectedEconomyTeams.clear();
+      if (checked) {
+        Object.keys(teams).forEach(k => selectedEconomyTeams.add(k));
+      }
+      renderEconomySection();
+    };
+
+    window.toggleSelectSingleTeam = (key, checked) => {
+      if (checked) selectedEconomyTeams.add(key);
+      else selectedEconomyTeams.delete(key);
+      const allKeys = Object.keys(teams);
+      const selectAllCb = document.getElementById("select-all-teams-cb");
+      if (selectAllCb) {
+        selectAllCb.checked = allKeys.length > 0 && allKeys.every(k => selectedEconomyTeams.has(k));
+      }
+    };
+
+    window.applyTeacherMoneyDelta = (sign) => {
+      if (currentKey !== TEACHER) return;
+      const targets = Array.from(selectedEconomyTeams).filter(k => teams[k]);
+      if (!targets.length) {
+        notify("Selecciona al menos un equipo en las casillas superiores.");
+        return;
+      }
+      const raw = parseInt(document.getElementById("teacher-bc-amount").value, 10);
+      if (isNaN(raw) || raw <= 0) {
+        notify("Introduce una cantidad válida mayor que 0.");
+        return;
+      }
+      const delta = sign * raw;
+      const affectedNames = [];
+      targets.forEach(k => {
+        const currentBudget = Number(teams[k].budget || 0);
+        const applied = delta < 0 ? Math.max(-currentBudget, delta) : delta;
+        teams[k].budget = currentBudget + applied;
+        saveTeam(k, { budget: increment(applied) });
+        affectedNames.push(teams[k].name);
+      });
+
+      const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      const actionVerb = delta > 0 ? `Subvención docente +${raw} BC` : `Penalización docente -${raw} BC`;
+      pushActivityLog({
+        category: "TEACHER",
+        time: timeStr,
+        ts: Date.now(),
+        text: `[${timeStr}] 🎓 ${actionVerb} a: ${affectedNames.join(", ")}`
+      });
+      renderTeacherPanel();
+      notify(`${actionVerb} aplicada a ${affectedNames.length} equipo(s).`);
+    };
+
+    // Acciones individuales del profesor sobre cada equipo y sus expedientes
+    window.teacherClearDebuffs = (key) => {
+      if (currentKey !== TEACHER || !teams[key]) return;
+      teams[key].debuffsReceived = { blurUntil: 0, scrambleUntil: 0, freezeUntil: 0 };
+      teams[key].selfPenalties = { noStainNext: false, rewardCutNext: false, noInsuranceCount: 0 };
+      saveTeam(key, {
+        debuffsReceived: teams[key].debuffsReceived,
+        selfPenalties: teams[key].selfPenalties
+      });
+      renderTeacherPanel();
+      notify(`Sabotajes y penalizaciones limpiados para ${teams[key].name}.`);
+    };
+
+    window.teacherForceReturnLab = (key) => {
+      if (currentKey !== TEACHER || !teams[key]) return;
+      teams[key].location = "LAB";
+      teams[key].awayUntil = 0;
+      teams[key].transitCaseId = "";
+      teams[key].intruderKey = "";
+      teams[key].intruderUntil = 0;
+      saveTeam(key, { location: "LAB", awayUntil: 0, transitCaseId: "", intruderKey: "", intruderUntil: 0 });
+      renderTeacherPanel();
+      notify(`${teams[key].name} devuelto a su laboratorio.`);
+    };
+
+    window.teacherUnlockAllFailed = (key) => {
+      if (currentKey !== TEACHER || !teams[key]) return;
+      teams[key].failedCooldowns = {};
+      saveTeam(key, { failedCooldowns: {} });
+      renderTeacherPanel();
+      notify(`Todos los expedientes bloqueados de ${teams[key].name} han sido desbloqueados.`);
+    };
+
+    window.teacherCancelPendingCase = (key) => {
+      if (currentKey !== TEACHER || !teams[key] || !teams[key].pending) return;
+      const refund = Number(teams[key].pending.invested || 0);
+      delete teams[key].pending;
+      teams[key].budget += refund;
+      saveTeam(key, { pending: null, budget: increment(refund) });
+      renderTeacherPanel();
+      notify(`Expediente en curso cancelado para ${teams[key].name} (reembolsados ${refund} BC).`);
+    };
+
+    window.teacherSetCaseStatus = (teamKey, caseId, status) => {
+      if (currentKey !== TEACHER || !teams[teamKey]) return;
+      const t = teams[teamKey];
+      t.solved = (t.solved || []).filter(id => id !== caseId);
+      t.failedCooldowns = Object.assign({}, t.failedCooldowns || {});
+      delete t.failedCooldowns[caseId];
+
+      const upd = {};
+      if (t.pending && t.pending.id === caseId) {
+        delete t.pending;
+        upd.pending = null;
+      }
+
+      if (status === "SOLVED") {
+        t.solved.push(caseId);
+      } else if (status === "LOCKED") {
+        t.failedCooldowns[caseId] = 2;
+      }
+      upd.solved = t.solved;
+      upd.failedCooldowns = t.failedCooldowns;
+      saveTeam(teamKey, upd);
+      renderTeacherPanel();
+    };
+
+    window.teacherRerollDeck = (teamKey) => {
+      if (currentKey !== TEACHER || !teams[teamKey]) return;
+      if (!confirm(`¿Sortear una nueva baraja de 8 expedientes para "${teams[teamKey].name}"? Se reiniciará su progreso de casos.`)) return;
+      const fresh = buildTeamObject(teams[teamKey].name);
+      teams[teamKey].deck = fresh.deck;
+      teams[teamKey].solved = [];
+      teams[teamKey].failedCooldowns = {};
+      delete teams[teamKey].pending;
+      saveTeam(teamKey, { deck: fresh.deck, solved: [], failedCooldowns: {}, pending: null });
+      renderTeacherPanel();
+      notify(`Nueva baraja asignada a ${teams[teamKey].name}.`);
+    };
+
     window.createCustomTeam = (e) => {
       e.preventDefault();
       if (currentKey !== TEACHER) return;
@@ -2127,11 +2398,147 @@
       if (currentKey !== TEACHER || !teams[key]) return;
       if (Object.keys(teams).length <= 1) { notify("Debe quedar al menos un equipo activo."); return; }
       if (confirm(`¿Eliminar el equipo "${teams[key].name}" (${key})?`)) {
+        selectedEconomyTeams.delete(key);
         delete teams[key];
         remove(ref(db, "histologia_session/teams/" + key));
         renderTeacherPanel();
       }
     };
+
+    function renderEconomySection() {
+      const cbContainer = document.getElementById("economy-team-checkboxes");
+      const cardsContainer = document.getElementById("teacher-team-control-cards");
+      if (!cbContainer || !cardsContainer) return;
+
+      const entries = Object.entries(teams);
+      const now = Date.now();
+
+      // Limpiar claves inexistentes
+      for (const k of Array.from(selectedEconomyTeams)) {
+        if (!teams[k]) selectedEconomyTeams.delete(k);
+      }
+
+      const selectAllCb = document.getElementById("select-all-teams-cb");
+      if (selectAllCb) {
+        selectAllCb.checked = entries.length > 0 && entries.every(([k]) => selectedEconomyTeams.has(k));
+      }
+
+      // 1. Checkboxes de selección de equipos para dar/quitar BC
+      cbContainer.innerHTML = entries.map(([key, data]) => {
+        const checked = selectedEconomyTeams.has(key);
+        return `
+          <label class="flex items-center justify-between gap-3 p-3 rounded-xl border cursor-pointer transition select-none ${
+            checked
+              ? "bg-emerald-950/35 border-emerald-500/60 text-white"
+              : "bg-slate-950 border-slate-800 hover:border-slate-700 text-slate-300"
+          }">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleSelectSingleTeam('${esc(key)}', this.checked)"
+                class="w-4 h-4 accent-emerald-500 rounded shrink-0 cursor-pointer" />
+              ${renderAvatarHTML(data.avatar, "w-7 h-7")}
+              <div class="truncate">
+                <div class="text-xs font-bold truncate">${esc(data.name)}</div>
+                <div class="text-[10px] mono text-slate-400">${esc(key)}</div>
+              </div>
+            </div>
+            <span class="mono text-xs font-extrabold text-emerald-400 shrink-0">${esc(data.budget)} BC</span>
+          </label>`;
+      }).join("");
+
+      // 2. Tarjetas individuales de control por equipo
+      cardsContainer.innerHTML = entries.map(([key, data]) => {
+        const hasDebuffs = data.debuffsReceived.blurUntil > now || data.debuffsReceived.scrambleUntil > now || data.debuffsReceived.freezeUntil > now ||
+          data.selfPenalties.noStainNext || data.selfPenalties.rewardCutNext || data.selfPenalties.noInsuranceCount > 0;
+        const lockedCount = Object.keys(data.failedCooldowns || {}).length;
+
+        const deckRows = data.deck.map(caseId => {
+          const c = CASES.find(item => item.id === caseId);
+          const isSolved = data.solved.includes(caseId);
+          const cooldown = Number(data.failedCooldowns?.[caseId] || 0);
+          const isPending = data.pending && data.pending.id === caseId;
+
+          let statusBadge = `<span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">Disponible</span>`;
+          if (isSolved) statusBadge = `<span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold">✓ Resuelto</span>`;
+          else if (cooldown > 0) statusBadge = `<span class="text-[10px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 font-bold">🔒 Bloq. (${cooldown})</span>`;
+          else if (isPending) statusBadge = `<span class="text-[10px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold">🔬 En curso</span>`;
+
+          return `
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/90 border border-slate-800/90 px-2.5 py-1.5 rounded-lg text-xs">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="mono font-bold text-sky-400">${esc(caseId)}</span>
+                <span class="text-slate-300 truncate max-w-[165px]">${esc(c ? c.title.replace(/^Expediente #\d+:\s*/, "") : caseId)}</span>
+                ${statusBadge}
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="teacherSetCaseStatus('${esc(key)}','${esc(caseId)}','SOLVED')" title="Marcar como resuelto"
+                  class="px-2 py-0.5 rounded bg-emerald-950 hover:bg-emerald-800 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">✓</button>
+                <button onclick="teacherSetCaseStatus('${esc(key)}','${esc(caseId)}','AVAILABLE')" title="Dejar disponible / desbloquear"
+                  class="px-2 py-0.5 rounded bg-sky-950 hover:bg-sky-800 text-sky-300 border border-sky-500/30 text-[10px] font-bold">↺</button>
+                <button onclick="teacherSetCaseStatus('${esc(key)}','${esc(caseId)}','LOCKED')" title="Bloquear (2 expedientes)"
+                  class="px-2 py-0.5 rounded bg-rose-950 hover:bg-rose-800 text-rose-300 border border-rose-500/30 text-[10px] font-bold">🔒</button>
+              </div>
+            </div>`;
+        }).join("");
+
+        return `
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <!-- CABECERA DEL EQUIPO -->
+            <div class="flex flex-wrap justify-between items-start gap-3 border-b border-slate-800 pb-3">
+              <div class="flex items-center gap-3">
+                ${renderAvatarHTML(data.avatar, "w-10 h-10")}
+                <div>
+                  <h4 class="font-extrabold text-white text-base">${esc(data.name)}</h4>
+                  <div class="flex flex-wrap items-center gap-2 text-xs mt-0.5">
+                    <span class="mono text-sky-400">${esc(key)}</span>
+                    <span>·</span>
+                    ${formatTeamPosition(data, now)}
+                  </div>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="mono font-extrabold text-emerald-400 text-lg">${esc(data.budget)} BC</div>
+                <div class="text-[11px] mono text-slate-400">Resueltos: ${data.solved.length}/${data.deck.length}</div>
+              </div>
+            </div>
+
+            <!-- BOTONERA DE INTERVENCIÓN DIRECTA SOBRE EL EQUIPO -->
+            <div class="flex flex-wrap gap-2">
+              <button onclick="teacherClearDebuffs('${esc(key)}')" ${hasDebuffs ? "" : "disabled"}
+                class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition disabled:opacity-40 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border-amber-500/40">
+                🧼 Limpiar Sabotajes/Penalizaciones
+              </button>
+              <button onclick="teacherForceReturnLab('${esc(key)}')" ${isTeamAway(data, now) ? "" : "disabled"}
+                class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition disabled:opacity-40 bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border-sky-500/40">
+                🏠 Devolver a su Lab
+              </button>
+              <button onclick="teacherUnlockAllFailed('${esc(key)}')" ${lockedCount > 0 ? "" : "disabled"}
+                class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition disabled:opacity-40 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border-emerald-500/40">
+                🔓 Desbloquear Fallados (${lockedCount})
+              </button>
+              <button onclick="teacherCancelPendingCase('${esc(key)}')" ${data.pending ? "" : "disabled"}
+                class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition disabled:opacity-40 bg-fuchsia-500/15 hover:bg-fuchsia-500/25 text-fuchsia-300 border-fuchsia-500/40">
+                ↩ Cancelar Caso Abierto
+              </button>
+              <button onclick="teacherRerollDeck('${esc(key)}')"
+                class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700">
+                🎲 Nueva Baraja
+              </button>
+              <button onclick="deleteTeam('${esc(key)}')"
+                class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition bg-rose-950/60 hover:bg-rose-900 text-rose-300 border-rose-500/40 ml-auto">
+                🗑 Eliminar
+              </button>
+            </div>
+
+            <!-- LISTADO DE LOS 8 EXPEDIENTES DEL EQUIPO -->
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Expedientes Asignados (✓ Resolver · ↺ Disponible · 🔒 Bloquear)</div>
+              <div class="grid grid-cols-1 gap-1.5">
+                ${deckRows}
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+    }
 
     function renderTeacherPanel() {
       const tbody = document.getElementById("teacher-leaderboard");
@@ -2155,22 +2562,21 @@
             <td class="p-4 text-xs">${describeTeamActivity(data, now)}</td>
             <td class="p-4 text-right mono font-extrabold text-emerald-400">${esc(data.budget)} BC</td>
             <td class="p-4 text-center">
-              <button onclick="deleteTeam('${esc(key)}')" title="Eliminar equipo" class="text-xs text-rose-400 hover:text-rose-300 px-2 py-1 rounded bg-rose-950/40 border border-rose-500/30">✕</button>
+              <button onclick="switchTeacherTab('economy')" class="text-xs text-amber-300 hover:text-amber-200 px-2.5 py-1 rounded bg-amber-950/50 border border-amber-500/30 font-semibold">
+                Controlar →
+              </button>
             </td>
           </tr>`;
       }).join("");
 
       renderUnifiedHistory("teacher-logs-mount");
+      if (currentTeacherTab === "economy") {
+        renderEconomySection();
+      }
       if (currentTeacherTab === "map") {
         renderBuildingMap("teacher-map-mount");
       }
     }
-
-    window.teacherGlobalBonus = (amount) => {
-      if (currentKey !== TEACHER) return;
-      Object.entries(teams).forEach(([k, t]) => { t.budget += amount; saveTeam(k, { budget: increment(amount) }); });
-      renderTeacherPanel();
-    };
 
     window.resetAllTeams = () => {
       if (currentKey !== TEACHER) return;
