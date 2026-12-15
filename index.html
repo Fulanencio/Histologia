@@ -421,9 +421,9 @@
     const db = getDatabase(app);
 
     // =========================================================================
-    // 2. EQUIPOS Y CLAVES DE ACCESO (Clave profesor por defecto: PROFE-2026)
+    // 2. EQUIPOS Y CLAVE DEL PROFESOR (PROFE-2026)
     // =========================================================================
-    const MASTER_HASH = "cd5545c8f3f30580cb7626acc06bc3709a81fc2c382f82a713a2b47ecb5a182d";
+    const MASTER_KEY = "PROFE-2026";
     const TEACHER = "__TEACHER__";
     const INITIAL_BUDGET = 1000;
     const CASES_PER_TEAM = 8;
@@ -699,12 +699,6 @@
       document.body.appendChild(d); setTimeout(() => d.remove(), 4000);
     }
 
-    async function sha256Hex(txt) {
-      if (!window.crypto || !crypto.subtle) return "";
-      const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt));
-      return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
-    }
-
     function buildTeamObject(name) {
       const animalIds = CASES.filter(c => c.type === "ANIMAL").map(c => c.id);
       const plantIds = CASES.filter(c => c.type === "VEGETAL").map(c => c.id);
@@ -718,7 +712,7 @@
         budget: INITIAL_BUDGET,
         deck,
         solved: [],
-        failedCooldowns: {}, // { caseId: nº de expedientes diferentes restantes para desbloquear }
+        failedCooldowns: {},
         debuffsReceived: { blurUntil: 0, scrambleUntil: 0, freezeUntil: 0 },
         selfPenalties: { noStainNext: false, rewardCutNext: false, noInsuranceCount: 0 }
       };
@@ -763,7 +757,6 @@
         Object.values(data.teams).forEach(t => {
           t.solved = t.solved || [];
           t.avatar = t.avatar || "";
-          // Compatibilidad con estructura previa (array failed) o nueva (failedCooldowns)
           if (!t.failedCooldowns || typeof t.failedCooldowns !== "object") {
             t.failedCooldowns = {};
             if (Array.isArray(t.failed)) {
@@ -874,12 +867,12 @@
     // =========================================================================
     // LOGIN, ESCUDO DE EQUIPO Y PESTAÑAS
     // =========================================================================
-    window.handleLogin = async (e) => {
+    window.handleLogin = (e) => {
       e.preventDefault();
       const rawKey = document.getElementById("login-key").value.trim().toUpperCase();
       const errorEl = document.getElementById("login-error");
 
-      if ((await sha256Hex("histo1bach|" + rawKey)) === MASTER_HASH) {
+      if (rawKey === MASTER_KEY.toUpperCase()) {
         errorEl.classList.add("hidden");
         currentKey = TEACHER;
         showView("teacher");
@@ -1042,7 +1035,6 @@
         if (fid !== completedCaseId && rem > 1) {
           next[fid] = rem - 1;
         }
-        // Si rem <= 1, llega a 0 y se elimina del bloqueo (queda desbloqueado)
       });
       team.failedCooldowns = next;
       return next;
@@ -1197,7 +1189,7 @@
       } else {
         pen.noStainNext = false;
         const updatedCooldowns = advanceFailedCooldowns(team, activeCase.id);
-        updatedCooldowns[activeCase.id] = 2; // Bloqueado hasta realizar 2 expedientes diferentes
+        updatedCooldowns[activeCase.id] = 2;
         team.failedCooldowns = updatedCooldowns;
         delete team.pending;
         Object.assign(upd, { failedCooldowns: updatedCooldowns, pending: null });
@@ -1331,7 +1323,7 @@
       const name = document.getElementById("new-team-name").value.trim();
       const rawKey = document.getElementById("new-team-key").value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
       if (!name || !rawKey) { notify("Introduce un nombre y una clave válida (letras, números o guiones)."); return; }
-      if (rawKey === TEACHER || teams[rawKey]) { notify("Esa clave ya está en uso por otro equipo."); return; }
+      if (rawKey === TEACHER || rawKey === MASTER_KEY.toUpperCase() || teams[rawKey]) { notify("Esa clave ya está en uso."); return; }
 
       const newObj = buildTeamObject(name);
       teams[rawKey] = newObj;
