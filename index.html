@@ -225,10 +225,11 @@
     }
     .rpg-moving-actor {
       position: absolute;
+      left: 0;
+      top: 0;
       z-index: 30;
       pointer-events: none;
       transform: translate(-50%, -50%);
-      transition: left 0.22s linear, top 0.22s linear;
       will-change: left, top;
     }
 
@@ -1868,17 +1869,16 @@
       }
     }, 1000);
 
-    // Refresco fluido de movimiento de personajes en el plano cada 220ms
-    setInterval(() => {
-      if (!currentKey) return;
-      if (currentKey === TEACHER) {
-        if (currentTeacherTab === "map") renderBuildingMap("teacher-map-mount");
-        const proj = document.getElementById("projector");
-        if (proj && !proj.classList.contains("hidden")) renderBuildingMap("projector-map-mount");
-      } else if (currentPlayerTab === "map") {
-        renderBuildingMap("player-map-mount");
+    // Bucle fluido a 60fps para actualizar las posiciones de los personajes en el plano sin destruir el DOM
+    function animateMapActorsLoop() {
+      if (currentKey) {
+        updateMovingActorsInPlace("player-map-mount");
+        updateMovingActorsInPlace("teacher-map-mount");
+        updateMovingActorsInPlace("projector-map-mount");
       }
-    }, 220);
+      requestAnimationFrame(animateMapActorsLoop);
+    }
+    requestAnimationFrame(animateMapActorsLoop);
 
     function updateFriendlyGuide() {
       const team = teams[currentKey];
@@ -2071,8 +2071,20 @@
           renderPlayerLiveTab();
         } else {
           const secs = Math.ceil(remMs / 1000);
+          const totalMs = durationSec * 1000;
+          const elapsedMs = totalMs - remMs;
+          const walkMs = CRIOBANK_WALK_SECONDS * 1000;
+          let phaseLabel = label || "";
+          if (elapsedMs < walkMs) {
+            phaseLabel = `🏃 Yendo al laboratorio rival (${Math.ceil((walkMs - elapsedMs) / 1000)}s)...`;
+          } else if (remMs > walkMs) {
+            phaseLabel = `💥 Saboteando equipos rivales (${Math.ceil((remMs - walkMs) / 1000)}s)...`;
+          } else {
+            phaseLabel = `🏃 Regresando a vuestro laboratorio (${secs}s)...`;
+          }
+          labelEl.textContent = phaseLabel;
           countEl.textContent = `${secs}s`;
-          barEl.style.width = `${Math.max(0, (remMs / (durationSec * 1000)) * 100)}%`;
+          barEl.style.width = `${Math.max(0, (remMs / totalMs) * 100)}%`;
         }
       };
       tick();
@@ -2700,6 +2712,117 @@
       };
     }
 
+    function computeMovingActorState(key, data, idx, entries, now) {
+      const criobankCenter = { x: 50, y: 18 };
+      const corridorCenter = { x: 50, y: 41 };
+      const homeCoords = getLabCoordsPercent(idx, entries.length);
+
+      // 1. Ida al Criobanco (2 segundos exactos)
+      if (data.location === "CRIOBANK_OUT") {
+        const start = Number(data.awayStart || now);
+        const end = Number(data.awayUntil || (start + CRIOBANK_WALK_SECONDS * 1000));
+        const progress = Math.max(0, Math.min(1, (now - start) / Math.max(200, end - start)));
+        const pos = progress < 0.45
+          ? lerpPoint(homeCoords, { x: homeCoords.x, y: corridorCenter.y }, progress / 0.45)
+          : lerpPoint({ x: homeCoords.x, y: corridorCenter.y }, criobankCenter, (progress - 0.45) / 0.55);
+        return {
+          pos,
+          badgeClass: "bg-sky-900/95 border border-sky-400",
+          tagText: `🏃 ${esc(data.name)} → Criobanco`,
+          spriteMode: "walk"
+        };
+      }
+
+      // 2. Vuelta del Criobanco al Laboratorio (2 segundos exactos)
+      if (data.location === "CRIOBANK_BACK") {
+        const start = Number(data.awayStart || now);
+        const end = Number(data.awayUntil || (start + CRIOBANK_WALK_SECONDS * 1000));
+        const progress = Math.max(0, Math.min(1, (now - start) / Math.max(200, end - start)));
+        const pos = progress < 0.55
+          ? lerpPoint(criobankCenter, { x: homeCoords.x, y: corridorCenter.y }, progress / 0.55)
+          : lerpPoint({ x: homeCoords.x, y: corridorCenter.y }, homeCoords, (progress - 0.55) / 0.45);
+        return {
+          pos,
+          badgeClass: "bg-emerald-900/95 border border-emerald-400",
+          tagText: `🧪 ${esc(data.name)} → Lab`,
+          spriteMode: "walk"
+        };
+      }
+
+      // 3. Saboteador único: 2s de ida por el pasillo -> 6s dentro del laboratorio rival -> 2s de vuelta
+      if (String(data.location || "").startsWith("SABOTAGING:") && Number(data.awayUntil || 0) > now) {
+        const targetKey = data.location.split(":")[1];
+        const targetIdx = entries.findIndex(([k]) => k === targetKey);
+        const targetCoords = targetIdx >= 0 ? getLabCoordsPercent(targetIdx, entries.length) : corridorCenter;
+        const end = Number(data.awayUntil);
+        const start = Number(data.awayStart || (end - SABOTAGE_SECONDS * 1000));
+        const walkMs = CRIOBANK_WALK_SECONDS * 1000; // 2000ms ida y 2000ms vuelta
+        const elapsed = Math.max(0, now - start);
+        const remaining = Math.max(0, end - now);
+
+        if (elapsed < walkMs) {
+          // Tramo de IDA (2 segundos): Lab propio -> Pasillo -> Lab rival
+          const p = elapsed / walkMs;
+          const pos = p < 0.4
+            ? lerpPoint(homeCoords, { x: homeCoords.x, y: corridorCenter.y }, p / 0.4)
+            : p < 0.75
+              ? lerpPoint({ x: homeCoords.x, y: corridorCenter.y }, { x: targetCoords.x, y: corridorCenter.y }, (p - 0.4) / 0.35)
+              : lerpPoint({ x: targetCoords.x, y: corridorCenter.y }, targetCoords, (p - 0.75) / 0.25);
+          return {
+            pos,
+            badgeClass: "bg-rose-900/95 border border-rose-400",
+            tagText: `🕵️ ${esc(data.name)} yendo (${Math.ceil((walkMs - elapsed) / 1000)}s)`,
+            spriteMode: "sabotage"
+          };
+        } else if (remaining > walkMs) {
+          // Ya está dentro de la tarjeta del laboratorio rival (no duplicar el muñeco flotante)
+          return null;
+        } else {
+          // Tramo de VUELTA (2 segundos): Lab rival -> Pasillo -> Lab propio
+          const p = 1 - (remaining / walkMs);
+          const pos = p < 0.25
+            ? lerpPoint(targetCoords, { x: targetCoords.x, y: corridorCenter.y }, p / 0.25)
+            : p < 0.6
+              ? lerpPoint({ x: targetCoords.x, y: corridorCenter.y }, { x: homeCoords.x, y: corridorCenter.y }, (p - 0.25) / 0.35)
+              : lerpPoint({ x: homeCoords.x, y: corridorCenter.y }, homeCoords, (p - 0.6) / 0.4);
+          return {
+            pos,
+            badgeClass: "bg-amber-900/95 border border-amber-400",
+            tagText: `🏃 ${esc(data.name)} volviendo (${Math.ceil(remaining / 1000)}s)`,
+            spriteMode: "sabotage"
+          };
+        }
+      }
+
+      return null;
+    }
+
+    function updateMovingActorsInPlace(mountId) {
+      const mount = document.getElementById(mountId);
+      if (!mount || mount.offsetParent === null) return;
+      const stage = mount.querySelector(".rpg-map-stage");
+      if (!stage) return;
+      const now = Date.now();
+      const entries = Object.entries(teams);
+
+      entries.forEach(([key, data], idx) => {
+        const state = computeMovingActorState(key, data, idx, entries, now);
+        const existingEl = stage.querySelector(`[data-actor-key="${CSS.escape(key)}"]`);
+        if (state && existingEl) {
+          existingEl.style.left = `${state.pos.x.toFixed(2)}%`;
+          existingEl.style.top = `${state.pos.y.toFixed(2)}%`;
+          const tagEl = existingEl.querySelector("[data-actor-tag]");
+          if (tagEl && tagEl.innerHTML.trim() !== state.tagText.trim()) {
+            tagEl.innerHTML = state.tagText;
+            tagEl.className = `px-1.5 py-0.5 rounded ${state.badgeClass} text-[9px] font-extrabold text-white whitespace-nowrap shadow mb-0.5`;
+          }
+        } else if ((state && !existingEl) || (!state && existingEl)) {
+          // Cambio de fase (llegó al laboratorio o empezó la vuelta): sincronizar tarjetas y capa de actores
+          renderBuildingMap(mountId);
+        }
+      });
+    }
+
     function renderBuildingMap(mountId) {
       const mount = document.getElementById(mountId);
       if (!mount) return;
@@ -2734,90 +2857,18 @@
           }).join("")
         : `<div class="text-xs font-semibold text-slate-700 bg-white/80 px-3.5 py-1.5 rounded-lg border-2 border-slate-400 shadow-sm">Sin investigadores en la cámara criogénica</div>`;
 
-      // Capa de actores móviles (2s ida al Criobanco, 2s vuelta al Lab, y saboteadores en movimiento 10s)
+      // Capa de actores móviles (2s ida al Criobanco, 2s vuelta al Lab, y saboteador único: 2s ida + 6s sabotaje + 2s vuelta)
       const movingActorsHTML = entries.map(([key, data], idx) => {
+        const state = computeMovingActorState(key, data, idx, entries, now);
+        if (!state) return "";
         const palette = getTeamPalette(key, data, idx);
-        const homeCoords = getLabCoordsPercent(idx, entries.length);
-
-        // 1. Ida al Criobanco (2 segundos)
-        if (data.location === "CRIOBANK_OUT") {
-          const start = Number(data.awayStart || now);
-          const end = Number(data.awayUntil || (start + CRIOBANK_WALK_SECONDS * 1000));
-          const progress = Math.max(0, Math.min(1, (now - start) / Math.max(200, end - start)));
-          // Ruta en dos tramos: Lab -> Pasillo -> Criobanco
-          const pos = progress < 0.45
-            ? lerpPoint(homeCoords, { x: homeCoords.x, y: corridorCenter.y }, progress / 0.45)
-            : lerpPoint({ x: homeCoords.x, y: corridorCenter.y }, criobankCenter, (progress - 0.45) / 0.55);
-
-          return `
-            <div class="rpg-moving-actor flex flex-col items-center" style="left:${pos.x.toFixed(1)}%; top:${pos.y.toFixed(1)}%;">
-              <div class="px-1.5 py-0.5 rounded bg-sky-900/95 border border-sky-400 text-[9px] font-extrabold text-white whitespace-nowrap shadow mb-0.5">
-                🏃 ${esc(data.name)} → Criobanco
-              </div>
-              ${renderPixelScientistSVG(palette, "walk", "w-9 h-11")}
-            </div>`;
-        }
-
-        // 2. Vuelta del Criobanco al Laboratorio con la muestra (2 segundos)
-        if (data.location === "CRIOBANK_BACK") {
-          const start = Number(data.awayStart || now);
-          const end = Number(data.awayUntil || (start + CRIOBANK_WALK_SECONDS * 1000));
-          const progress = Math.max(0, Math.min(1, (now - start) / Math.max(200, end - start)));
-          // Ruta inversa: Criobanco -> Pasillo -> Lab
-          const pos = progress < 0.55
-            ? lerpPoint(criobankCenter, { x: homeCoords.x, y: corridorCenter.y }, progress / 0.55)
-            : lerpPoint({ x: homeCoords.x, y: corridorCenter.y }, homeCoords, (progress - 0.55) / 0.45);
-
-          return `
-            <div class="rpg-moving-actor flex flex-col items-center" style="left:${pos.x.toFixed(1)}%; top:${pos.y.toFixed(1)}%;">
-              <div class="px-1.5 py-0.5 rounded bg-emerald-900/95 border border-emerald-400 text-[9px] font-extrabold text-white whitespace-nowrap shadow mb-0.5">
-                🧪 ${esc(data.name)} → Lab
-              </div>
-              ${renderPixelScientistSVG(palette, "walk", "w-9 h-11")}
-            </div>`;
-        }
-
-        // 3. Saboteador moviéndose por el plano durante el tiempo establecido (10s: ida, infiltración y vuelta)
-        if (String(data.location || "").startsWith("SABOTAGING:") && Number(data.awayUntil || 0) > now) {
-          const targetKey = data.location.split(":")[1];
-          const targetIdx = entries.findIndex(([k]) => k === targetKey);
-          const targetCoords = targetIdx >= 0 ? getLabCoordsPercent(targetIdx, entries.length) : corridorCenter;
-          const end = Number(data.awayUntil);
-          const start = end - SABOTAGE_SECONDS * 1000;
-          const progress = Math.max(0, Math.min(1, (now - start) / (SABOTAGE_SECONDS * 1000)));
-
-          let pos;
-          let tagText;
-          if (progress < 0.35) {
-            // Ida al laboratorio rival (3.5s)
-            const p = progress / 0.35;
-            pos = p < 0.5
-              ? lerpPoint(homeCoords, { x: homeCoords.x, y: corridorCenter.y }, p / 0.5)
-              : lerpPoint({ x: homeCoords.x, y: corridorCenter.y }, { x: targetCoords.x, y: corridorCenter.y }, (p - 0.5) / 0.5);
-            tagText = `🕵️ ${esc(data.name)} infiltrándose`;
-          } else if (progress < 0.65) {
-            // Dentro del laboratorio rival saboteando (3s)
-            pos = targetCoords;
-            tagText = `💥 ${esc(data.name)} saboteando`;
-          } else {
-            // Regreso a su laboratorio (3.5s)
-            const p = (progress - 0.65) / 0.35;
-            pos = p < 0.5
-              ? lerpPoint(targetCoords, { x: homeCoords.x, y: corridorCenter.y }, p / 0.5)
-              : lerpPoint({ x: homeCoords.x, y: corridorCenter.y }, homeCoords, (p - 0.5) / 0.5);
-            tagText = `🏃 ${esc(data.name)} regresando`;
-          }
-
-          return `
-            <div class="rpg-moving-actor flex flex-col items-center" style="left:${pos.x.toFixed(1)}%; top:${pos.y.toFixed(1)}%;">
-              <div class="px-1.5 py-0.5 rounded bg-rose-900/95 border border-rose-400 text-[9px] font-extrabold text-white whitespace-nowrap shadow mb-0.5">
-                ${tagText}
-              </div>
-              ${renderPixelScientistSVG(palette, "sabotage", "w-9 h-11")}
-            </div>`;
-        }
-
-        return "";
+        return `
+          <div data-actor-key="${esc(key)}" class="rpg-moving-actor flex flex-col items-center" style="left:${state.pos.x.toFixed(2)}%; top:${state.pos.y.toFixed(2)}%;">
+            <div data-actor-tag class="px-1.5 py-0.5 rounded ${state.badgeClass} text-[9px] font-extrabold text-white whitespace-nowrap shadow mb-0.5">
+              ${state.tagText}
+            </div>
+            ${renderPixelScientistSVG(palette, state.spriteMode, "w-9 h-11")}
+          </div>`;
       }).join("");
 
       const corridorTokens = inCorridors.length
@@ -2844,7 +2895,17 @@
         const awaySecs = data.location === "CRIOBANK"
           ? Math.max(0, Math.floor((now - (data.awayStart || now)) / 1000))
           : (isAway ? Math.ceil((data.awayUntil - now) / 1000) : 0);
-        const activeIntruder = data.intruderKey && data.intruderUntil > now ? teams[data.intruderKey] : null;
+        // Solo mostrar al intruso dentro de la tarjeta del laboratorio cuando ya haya llegado tras los 2s de ida (y antes de iniciar los 2s de vuelta)
+        const rawIntruder = data.intruderKey && data.intruderUntil > now ? teams[data.intruderKey] : null;
+        let intruderHasArrived = false;
+        if (rawIntruder && String(rawIntruder.location || "") === `SABOTAGING:${key}`) {
+          const iEnd = Number(rawIntruder.awayUntil || data.intruderUntil);
+          const iStart = Number(rawIntruder.awayStart || (iEnd - SABOTAGE_SECONDS * 1000));
+          const iElapsed = now - iStart;
+          const iRemaining = iEnd - now;
+          intruderHasArrived = iElapsed >= CRIOBANK_WALK_SECONDS * 1000 && iRemaining > CRIOBANK_WALK_SECONDS * 1000;
+        }
+        const activeIntruder = rawIntruder && intruderHasArrived ? rawIntruder : null;
         const intruderIdx = activeIntruder ? entries.findIndex(([k]) => k === data.intruderKey) : 0;
         const intruderPalette = activeIntruder ? getTeamPalette(data.intruderKey, activeIntruder, intruderIdx) : null;
         const shielded = isTeamShielded(data, now);
@@ -3535,6 +3596,7 @@
         }
         const returnTs = ts + SABOTAGE_SECONDS * 1000;
         currentTarget.intruderKey = currentKey;
+        currentTarget.intruderStart = ts;
         currentTarget.intruderUntil = returnTs;
         currentTarget.debuffsReceived = currentTarget.debuffsReceived || {};
         currentTarget.debuffsReceived[fx.field] = returnTs + fx.ms;
@@ -3548,16 +3610,19 @@
         return;
       }
 
-      const returnUntil = Date.now() + SABOTAGE_SECONDS * 1000;
+      const startTs = Date.now();
+      const returnUntil = startTs + SABOTAGE_SECONDS * 1000;
       const locTag = `SABOTAGING:${targetKey}`;
       attacker.budget -= fx.cost;
       attacker.location = locTag;
+      attacker.awayStart = startTs;
       attacker.awayUntil = returnUntil;
       attacker.selfPenalties[fx.pen[0]] = fx.pen[1];
 
       saveTeam(currentKey, {
         budget: increment(-fx.cost),
         location: locTag,
+        awayStart: startTs,
         awayUntil: returnUntil,
         ["selfPenalties/" + fx.pen[0]]: fx.pen[1]
       });
