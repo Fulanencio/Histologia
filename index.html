@@ -198,6 +198,8 @@
     #lab-wall svg { height: 46px; width: auto; image-rendering: pixelated; flex: none; }
     #lab-wall .push { margin-left: auto; display: flex; align-items: flex-end; gap: 14px; }
     @media (max-width: 640px) { #lab-wall { display: none; } }
+    main { background: rgba(21, 25, 32, 0.93); border: 4px solid #1a1d24; box-shadow: 6px 6px 0 rgba(21, 25, 32, 0.45); margin-top: 18px; margin-bottom: 22px; }
+    @media (min-width: 1200px) { main { margin-left: auto; margin-right: auto; } }
     body.fog #microscope-canvas img { filter: blur(5px) grayscale(0.8) !important; }
     body.blackout main { filter: brightness(0.45) saturate(0.6); transition: filter .5s; }
   </style>
@@ -253,7 +255,7 @@
   <div id="status-banners" class="max-w-6xl w-full mx-auto px-4 pt-3 space-y-2"></div>
 
   <!-- CONTENIDO PRINCIPAL -->
-  <div id="event-banner" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-[65] px-4 py-2 bg-amber-400 text-slate-950 border-4 border-slate-900 pixel-font text-xs shadow-xl"></div>
+  <div id="event-banner" class="hidden fixed bottom-16 left-1/2 -translate-x-1/2 z-[65] w-max max-w-[92vw] text-center px-4 py-2.5 bg-amber-400 text-slate-950 border-4 border-slate-900 font-bold text-sm shadow-xl"></div>
   <div id="projector" class="hidden fixed inset-0 z-[60] bg-slate-950 text-white p-4 overflow-auto">
     <div class="flex items-center justify-between mb-3">
       <h1 class="text-2xl text-amber-400">🔬 LABORATORIO DE HISTOLOGÍA · EN VIVO</h1>
@@ -665,7 +667,7 @@
         </div>
       </div>
 
-      <div id="teacher-tab-report" class="hidden space-y-6"><div id="report-mount"></div></div>
+      <div id="teacher-tab-report" class="hidden space-y-6"><div id="report-mount" class="space-y-6"></div></div>
 
       <!-- SUBVISTA PROFESOR C: PLANO DEL COMPLEJO EN VIVO -->
       <div id="teacher-tab-map" class="hidden space-y-6">
@@ -1734,7 +1736,7 @@
       rows.sort((a, b) => (b.fails / b.att) - (a.fails / a.att) || b.fails - a.fails);
       const tot = rows.reduce((a, r) => ({ wt: a.wt + r.wt, ws: a.ws + r.ws, wf: a.wf + r.wf }), { wt: 0, ws: 0, wf: 0 });
       const box = (n, l) => `<div class="bg-slate-900 border-2 border-slate-700 p-3 text-center"><div class="pixel-font text-2xl text-amber-400">${n}</div><div class="text-[11px] text-slate-400">${l}</div></div>`;
-      const trs = rows.slice(0, 12).map(r => { const pc = Math.round(100 * r.fails / r.att); return `<tr><td class="p-2 mono text-sky-300">${esc(r.c.id)}</td><td class="p-2 text-xs">${esc(name(r.c))}</td><td class="p-2 text-xs mono">${r.fails}/${r.att}</td><td class="p-2 w-40"><div class="h-2 bg-slate-800"><div class="h-2 bg-rose-500" style="width:${pc}%"></div></div></td><td class="p-2 text-[10px] text-slate-400">T${r.wt} · E${r.ws} · F${r.wf}</td></tr>`; }).join("")
+      const trs = rows.slice(0, 12).map(r => { const pc = Math.round(100 * r.fails / r.att); return `<tr><td class="p-2 pl-4 mono text-sky-300">${esc(r.c.id)}</td><td class="p-2 text-xs">${esc(name(r.c))}</td><td class="p-2 text-xs mono">${r.fails}/${r.att} · ${pc} %</td><td class="p-2 w-40"><div class="h-2 bg-slate-800"><div class="h-2 bg-rose-500" style="width:${pc}%"></div></div></td><td class="p-2 text-[10px] text-slate-400">T${r.wt} · E${r.ws} · F${r.wf}</td></tr>`; }).join("")
         || `<tr><td class="p-4 text-xs text-slate-400" colspan="5">Aún no hay diagnósticos.</td></tr>`;
       const cards = Object.entries(teams).map(([k, t]) => {
         const fl = Object.entries(tst[k] || {}).map(([id, v]) => [id, (v.att || 0) - (v.ok || 0)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
@@ -1743,8 +1745,8 @@
       }).join("");
       el.innerHTML = `
         <div class="grid grid-cols-3 gap-3">${box(tot.wt, "fallos en TEJIDO")}${box(tot.ws, "fallos en ESTRUCTURA")}${box(tot.wf, "fallos en FUNCIÓN")}</div>
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-x-auto"><div class="p-3 pixel-font text-sm text-amber-400">TEJIDOS MÁS FALLADOS</div><table class="w-full text-left">${trs}</table></div>
-        <div><div class="pixel-font text-sm text-amber-400 mb-2">QUÉ FALLA CADA EQUIPO</div><div class="grid md:grid-cols-2 gap-3">${cards}</div></div>`;
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-x-auto"><div class="p-4 pb-2 flex flex-wrap items-baseline justify-between gap-2"><span class="pixel-font text-sm text-amber-400">TEJIDOS MÁS FALLADOS</span><span class="text-[11px] text-slate-400">T = Tejido · E = Estructura · F = Función (nº de fallos)</span></div><table class="w-full text-left"><thead class="text-[10px] uppercase tracking-wider text-slate-500 border-b border-slate-800"><tr><th class="p-2 pl-4">Caso</th><th class="p-2">Tejido</th><th class="p-2">Fallos</th><th class="p-2">% de fallo</th><th class="p-2">Dónde</th></tr></thead><tbody>${trs}</tbody></table></div>
+        <div><div class="pixel-font text-sm text-amber-400 mb-3">QUÉ FALLA CADA EQUIPO</div><div class="grid md:grid-cols-2 gap-3">${cards}</div></div>`;
     }
 
     window.openProjector = () => { document.getElementById("projector").classList.remove("hidden"); renderProjector(); if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); };
