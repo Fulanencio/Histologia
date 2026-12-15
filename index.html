@@ -6,13 +6,22 @@
   <title>BioLab 1º Bachillerato | Reto de Histología Real</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
-    body { font-family: 'Inter', sans-serif; background-color: #070b14; color: #f8fafc; }
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #060913;
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(14, 165, 233, 0.08), transparent 35%),
+        radial-gradient(circle at 85% 10%, rgba(16, 185, 129, 0.07), transparent 35%);
+      color: #f8fafc;
+    }
     .mono { font-family: 'JetBrains Mono', monospace; }
     .no-copy { user-select: none; -webkit-user-select: none; }
+
+    /* Visor Óptico */
     .microscope-lens {
       border-radius: 50%;
-      box-shadow: inset 0 0 45px rgba(0,0,0,0.95), 0 0 25px rgba(56, 189, 248, 0.25);
+      box-shadow: inset 0 0 45px rgba(0,0,0,0.95), 0 0 30px rgba(56, 189, 248, 0.22);
       overflow: hidden;
       position: relative;
       transition: all 0.5s ease;
@@ -21,7 +30,7 @@
       content: '';
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle, transparent 58%, rgba(0,0,0,0.8) 100%);
+      background: radial-gradient(circle, transparent 58%, rgba(0,0,0,0.82) 100%);
       pointer-events: none;
     }
     .photo-sample {
@@ -30,6 +39,7 @@
       -webkit-user-drag: none;
     }
     .sabotage-blur { filter: blur(10px) grayscale(100%) !important; }
+
     @keyframes pulseBorder {
       0%, 100% { border-color: rgba(244, 63, 94, 0.95); box-shadow: 0 0 24px rgba(244, 63, 94, 0.35); }
       50% { border-color: rgba(244, 63, 94, 0.25); box-shadow: none; }
@@ -37,79 +47,74 @@
     .under-attack { animation: pulseBorder 1.3s infinite; }
 
     /* =========================================================================
-       ESTÉTICA PIXEL-ART TOP-DOWN RPG (INSPIRADA EN LABORATORIO DE POKÉMON/RPG)
+       PLANO ARQUITECTÓNICO / TÁCTICO PROFESIONAL (BLUEPRINT + TELEMETRÍA)
        ========================================================================= */
-    .pixel-arena {
-      background-color: #161822;
-      border: 4px solid #2b2f42;
-      box-shadow: inset 0 0 0 4px #0e1017, 0 20px 50px rgba(0,0,0,0.75);
-      image-rendering: pixelated;
+    .blueprint-shell {
+      background: linear-gradient(180deg, #0b1220 0%, #070c16 100%);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.05);
     }
-    .rpg-floor-tiles {
-      background-color: #dce2e8;
+    .blueprint-grid {
+      background-color: #080e1a;
       background-image:
-        linear-gradient(to right, #c3ccd6 1px, transparent 1px),
-        linear-gradient(to bottom, #c3ccd6 1px, transparent 1px),
-        linear-gradient(135deg, rgba(255,255,255,0.35) 25%, transparent 25%),
-        linear-gradient(315deg, rgba(148,163,184,0.12) 25%, transparent 25%);
-      background-size: 24px 24px, 24px 24px, 48px 48px, 48px 48px;
-      color: #1e293b;
+        linear-gradient(to right, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+        linear-gradient(to right, rgba(56, 189, 248, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.12) 1px, transparent 1px);
+      background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
     }
-    .rpg-corridor-tiles {
-      background-color: #cbd5e1;
-      background-image:
-        linear-gradient(to right, #94a3b8 1px, transparent 1px),
-        linear-gradient(to bottom, #94a3b8 1px, transparent 1px);
-      background-size: 16px 16px;
-      border-top: 4px solid #334155;
-      border-bottom: 4px solid #334155;
+    .criobank-hub {
+      background: radial-gradient(circle at 50% 0%, rgba(14, 165, 233, 0.16), rgba(15, 23, 42, 0.94) 70%);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 10px 30px rgba(2, 132, 199, 0.14), inset 0 1px 0 rgba(125, 211, 252, 0.2);
     }
-    .rpg-room-shell {
-      background-color: #e2e8f0;
-      background-image:
-        linear-gradient(to right, #cbd5e1 1px, transparent 1px),
-        linear-gradient(to bottom, #cbd5e1 1px, transparent 1px);
-      background-size: 18px 18px;
-      border: 4px solid #1e293b;
-      box-shadow:
-        inset 0 6px 0 #94a3b8,
-        inset 0 -4px 0 #cbd5e1,
-        0 6px 0 #090d16;
-      color: #0f172a;
+    .corridor-bus {
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(30, 41, 59, 0.65) 0px,
+        rgba(30, 41, 59, 0.65) 14px,
+        rgba(15, 23, 42, 0.9) 14px,
+        rgba(15, 23, 42, 0.9) 28px
+      );
+      border-top: 1px solid rgba(56, 189, 248, 0.25);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.25);
     }
-    .rpg-room-attacked {
-      border-color: #e11d48 !important;
-      box-shadow:
-        inset 0 6px 0 #fda4af,
-        0 0 0 3px rgba(244, 63, 94, 0.5),
-        0 6px 0 #4c0519 !important;
+    .lab-bay {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.96) 0%, rgba(9, 14, 26, 0.98) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .rpg-room-mine {
-      border-color: #0284c7 !important;
-      box-shadow:
-        inset 0 6px 0 #7dd3fc,
-        0 0 0 3px rgba(14, 165, 233, 0.4),
-        0 6px 0 #082f49 !important;
+    .lab-bay:hover {
+      transform: translateY(-2px);
     }
-    .rpg-wall-banner {
-      background: linear-gradient(180deg, #64748b 0%, #475569 100%);
-      border-bottom: 3px solid #1e293b;
+    .lab-bay-mine {
+      border-color: rgba(56, 189, 248, 0.65);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25), 0 12px 28px rgba(2, 132, 199, 0.18);
     }
-    @keyframes spriteBounce {
+    .lab-bay-vulnerable {
+      border-color: rgba(244, 63, 94, 0.75);
+      box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.3), 0 12px 28px rgba(225, 29, 72, 0.22);
+    }
+    .lab-bay-shielded {
+      border-color: rgba(245, 158, 11, 0.55);
+    }
+
+    @keyframes floatSlow {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-4px); }
+      50% { transform: translateY(-3px); }
     }
-    .sprite-bob {
-      animation: spriteBounce 1.1s steps(2, end) infinite;
+    .float-token {
+      animation: floatSlow 2.4s ease-in-out infinite;
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
   <!-- BARRA SUPERIOR -->
-  <header class="bg-slate-900 border-b border-slate-800 px-6 py-3 flex flex-wrap justify-between items-center gap-4 sticky top-0 z-40">
+  <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-6 py-3 flex flex-wrap justify-between items-center gap-4 sticky top-0 z-40">
     <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-bold text-lg">🔬</div>
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500/25 to-sky-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-bold text-lg shadow-inner">🔬</div>
       <div>
         <h1 class="font-extrabold tracking-tight text-lg text-white">BIO-HISTOLOGÍA <span class="text-emerald-400">PRO</span></h1>
         <p class="text-xs text-slate-400">Centro de Microscopía · 1.º Bachillerato · <span id="conn-badge" class="text-amber-400">Conectando...</span></p>
@@ -118,38 +123,35 @@
 
     <div class="flex flex-wrap items-center gap-3">
       <button id="btn-sound-toggle" onclick="toggleSound()" title="Activar o silenciar alertas sonoras"
-        class="bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold transition">
+        class="bg-slate-800/90 hover:bg-slate-700 text-sky-300 border border-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold transition">
         🔊 Sonido ON
       </button>
 
-      <div id="hud-panel" class="hidden flex flex-wrap items-center gap-3">
-        <div class="bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-lg flex items-center gap-2.5">
+      <div id="hud-panel" class="hidden flex flex-wrap items-center gap-2.5">
+        <div class="bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-xl flex items-center gap-2.5">
           <div id="hud-avatar-wrap" class="w-8 h-8 rounded-full bg-slate-950 border border-sky-500/40 overflow-hidden flex items-center justify-center text-sm shrink-0">🛡️</div>
           <div class="text-left">
             <div class="text-[10px] uppercase tracking-wider text-slate-400">Equipo</div>
             <div id="hud-team" class="font-bold text-sm text-sky-400 leading-tight">---</div>
           </div>
-          <label title="Subir escudo de equipo" class="cursor-pointer ml-1 bg-slate-700 hover:bg-slate-600 text-[11px] text-slate-200 px-2 py-1 rounded-md transition">
+          <label title="Subir escudo de equipo" class="cursor-pointer ml-1 bg-slate-700/80 hover:bg-slate-600 text-[11px] text-slate-200 px-2 py-1 rounded-lg transition">
             📷 Escudo
             <input type="file" accept="image/*" onchange="uploadTeamAvatar(event)" class="hidden" />
           </label>
         </div>
 
-        <div class="bg-slate-800/90 border border-emerald-500/30 px-4 py-1.5 rounded-lg text-right">
-          <div class="text-[10px] uppercase tracking-wider text-slate-400">Presupuesto</div>
+        <div class="bg-slate-800/90 border border-emerald-500/30 px-3.5 py-1.5 rounded-xl text-right">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Saldo</div>
           <div id="hud-budget" class="font-extrabold text-base text-emerald-400 mono">1000 BC</div>
         </div>
-        <div class="bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-lg text-right">
-          <div class="text-[10px] uppercase tracking-wider text-slate-400">Expedientes</div>
-          <div id="hud-progress" class="font-bold text-sm text-amber-400 mono">0 / 8</div>
+        <div class="bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-xl text-right">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Aciertos</div>
+          <div id="hud-progress" class="font-bold text-sm text-amber-400 mono">0 exp.</div>
         </div>
-        <button onclick="switchPlayerTab('map')" class="bg-rose-950/80 hover:bg-rose-900 text-rose-300 border border-rose-500/40 px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition">
-          🎮 Plano del Lab
-        </button>
-        <button onclick="logout()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-3 py-2 rounded-lg transition">Salir</button>
+        <button onclick="logout()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-3 py-2 rounded-xl transition">Salir</button>
       </div>
 
-      <button id="btn-teacher-logout" onclick="logout()" class="hidden text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-3 py-2 rounded-lg transition">Cerrar Sesión Docente</button>
+      <button id="btn-teacher-logout" onclick="logout()" class="hidden text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-3 py-2 rounded-xl transition">Cerrar Sesión Docente</button>
     </div>
   </header>
 
@@ -160,7 +162,7 @@
   <main class="flex-1 max-w-6xl w-full mx-auto p-4 md:p-6">
 
     <!-- 1. PANTALLA DE ACCESO -->
-    <section id="view-login" class="max-w-md mx-auto mt-10 bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-2xl">
+    <section id="view-login" class="max-w-md mx-auto mt-10 bg-slate-900/95 border border-slate-800 rounded-2xl p-8 shadow-2xl">
       <div class="text-center mb-6">
         <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-semibold border border-emerald-500/20 mb-3">LABORATORIO DE HISTOLOGÍA</span>
         <h2 class="text-2xl font-bold text-white">Acceso de Equipos</h2>
@@ -180,49 +182,85 @@
       </form>
     </section>
 
-    <!-- 2. VISTA DE EQUIPO -->
-    <section id="view-game" class="hidden space-y-6">
+    <!-- 2. VISTA DE EQUIPO (AMIGABLE Y GUIADA) -->
+    <section id="view-game" class="hidden space-y-5">
 
-      <!-- PESTAÑAS DE NAVEGACIÓN DEL EQUIPO -->
-      <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
-        <button id="tab-btn-cases" onclick="switchPlayerTab('cases')"
-          class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-600 text-white shadow transition">
-          🔬 Mi Laboratorio y Expedientes
-        </button>
-        <button id="tab-btn-map" onclick="switchPlayerTab('map')"
-          class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 transition flex items-center gap-2">
-          🎮 Plano Pixel-Art del Complejo
-          <span id="map-alert-dot" class="hidden w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
-        </button>
-        <button id="tab-btn-live" onclick="switchPlayerTab('live')"
-          class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 transition flex items-center gap-2">
-          🏆 Clasificación e Historial en Vivo
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        </button>
-      </div>
-
-      <!-- SUBVISTA A: EXPEDIENTES Y SALA DE ANÁLISIS -->
-      <div id="player-tab-cases" class="space-y-6">
-        <div id="case-selector-panel" class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-          <div class="flex flex-wrap justify-between items-end gap-4 mb-6">
-            <div>
-              <h2 class="text-xl font-bold text-white">Bandeja de Muestras Asignadas (4 Animales + 4 Vegetales)</h2>
-              <p class="text-sm text-slate-400">Recoger muestra en el <strong>Criobanco Central</strong> lleva <strong>20s</strong> · Infiltrarse en otro laboratorio lleva <strong>10s</strong> (+15s de inmunidad de regreso).</p>
+      <!-- BARRA DE ESTADO / GUÍA RÁPIDA DEL EQUIPO -->
+      <div id="team-friendly-guide" class="bg-gradient-to-r from-slate-900 via-slate-900 to-sky-950/50 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4 shadow-lg">
+        <div class="flex items-center gap-3.5">
+          <div id="guide-step-icon" class="w-11 h-11 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-xl shrink-0">🧬</div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="guide-step-badge" class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">Paso 1 · Criobanco</span>
+              <span id="team-shield-pill" class="hidden text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">🛡️ Sala Blindada</span>
             </div>
-            <div class="text-xs bg-slate-800 px-3 py-2 rounded-lg border border-slate-700 text-slate-300">
-              💰 <strong>Inversión:</strong> Acierto = <strong>x2</strong> · Fallo = desbloqueo tras <strong>2 exp.</strong>
-            </div>
+            <h2 id="guide-step-title" class="text-sm md:text-base font-bold text-white mt-0.5">Elige un expediente libre del Criobanco Central</h2>
+            <p id="guide-step-desc" class="text-xs text-slate-400">Cuando lo selecciones, quedará bloqueado para los demás equipos hasta que termines el reto y el diagnóstico.</p>
           </div>
-          <div id="cases-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
         </div>
 
+        <!-- PESTAÑAS DE NAVEGACIÓN DEL EQUIPO -->
+        <div class="flex flex-wrap gap-2">
+          <button id="tab-btn-cases" onclick="switchPlayerTab('cases')"
+            class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-600 text-white shadow transition flex items-center gap-1.5">
+            🧬 Criobanco y Mesa
+          </button>
+          <button id="tab-btn-map" onclick="switchPlayerTab('map')"
+            class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-950 text-slate-300 border border-slate-800 hover:border-slate-700 transition flex items-center gap-2">
+            🗺️ Plano del Complejo
+            <span id="map-alert-dot" class="hidden w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
+          </button>
+          <button id="tab-btn-live" onclick="switchPlayerTab('live')"
+            class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-950 text-slate-300 border border-slate-800 hover:border-slate-700 transition flex items-center gap-2">
+            🏆 Ranking en Vivo
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SUBVISTA A: BANCO COMPARTIDO DE 20 EXPEDIENTES Y SALA DE ANÁLISIS -->
+      <div id="player-tab-cases" class="space-y-6">
+        <div id="case-selector-panel" class="bg-slate-900/95 border border-slate-800 rounded-2xl p-6 space-y-5">
+          <div class="flex flex-wrap justify-between items-center gap-4 border-b border-slate-800 pb-4">
+            <div>
+              <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                ❄️ Criobanco Central Compartido <span class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">20 Expedientes</span>
+              </h2>
+              <p class="text-xs text-slate-400 mt-1">
+                Solo <strong>un equipo</strong> puede extraer y analizar cada expediente a la vez. Para recogerlo debéis superar un <strong>mini-puzzle de Biología</strong>: ¡cuanto más rápido lo resolváis, menos tiempo quedará vuestro laboratorio sin vigilancia!
+              </p>
+            </div>
+
+            <!-- FILTROS AMIGABLES -->
+            <div class="flex flex-wrap items-center gap-1.5 bg-slate-950 p-1.5 rounded-xl border border-slate-800">
+              <button id="filter-btn-ALL" onclick="setBankFilter('ALL')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition">Todos (20)</button>
+              <button id="filter-btn-AVAILABLE" onclick="setBankFilter('AVAILABLE')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">🟢 Disponibles</button>
+              <button id="filter-btn-ANIMAL" onclick="setBankFilter('ANIMAL')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">🐾 Animales (10)</button>
+              <button id="filter-btn-VEGETAL" onclick="setBankFilter('VEGETAL')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">🌿 Vegetales (10)</button>
+            </div>
+          </div>
+
+          <!-- LEYENDA RÁPIDA DE ESTADOS DEL BANCO -->
+          <div class="flex flex-wrap justify-between items-center gap-2 text-[11px] text-slate-400 bg-slate-950/70 px-3.5 py-2 rounded-xl border border-slate-800/80">
+            <div class="flex flex-wrap items-center gap-4">
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Libre en el banco</span>
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> En uso por otro equipo</span>
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-sky-400"></span> Ya resuelto por vosotros</span>
+            </div>
+            <div>💰 <strong>Acierto:</strong> x2 inversión · <strong>Fallo:</strong> el expediente vuelve libre al banco</div>
+          </div>
+
+          <div id="cases-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        </div>
+
+        <!-- MESA DE ANÁLISIS DEL EXPEDIENTE EXTRAÍDO -->
         <div id="case-workspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 no-copy">
           <!-- COLUMNA IZQUIERDA -->
           <div class="lg:col-span-6 space-y-4">
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
               <div class="flex justify-between items-center mb-3">
                 <span id="ws-badge" class="px-2.5 py-1 rounded-md text-xs font-bold uppercase"></span>
-                <button onclick="backToMenu()" class="text-xs text-slate-400 hover:text-white underline">← Volver a bandeja</button>
+                <span class="text-[11px] mono text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 rounded-lg">🔒 Reservado en vuestra mesa</span>
               </div>
               <h3 id="ws-title" class="text-lg font-bold text-white mb-2"></h3>
 
@@ -328,12 +366,16 @@
               <button id="btn-submit-diagnosis" onclick="submitDiagnosis()" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 rounded-xl shadow-lg transition">
                 Emitir Dictamen Oficial
               </button>
+
+              <button id="btn-back-to-bank" onclick="backToMenu()" class="hidden w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl shadow-lg transition">
+                ← Volver al Criobanco para elegir otro expediente
+              </button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- SUBVISTA B: PLANO PIXEL-ART PARA EQUIPOS -->
+      <!-- SUBVISTA B: PLANO ARQUITECTÓNICO DEL COMPLEJO PARA EQUIPOS -->
       <div id="player-tab-map" class="hidden space-y-6">
         <div id="player-map-mount"></div>
       </div>
@@ -344,7 +386,7 @@
           <div class="p-5 border-b border-slate-800 flex flex-wrap justify-between items-center gap-2">
             <div>
               <h2 class="text-lg font-bold text-white">Clasificación y Actividad de los Equipos</h2>
-              <p class="text-xs text-slate-400">Actualización en tiempo real: ubicación en el edificio, saldo, expedientes superados y muestra en análisis.</p>
+              <p class="text-xs text-slate-400">Actualización en tiempo real: ubicación en el edificio, saldo, expedientes resueltos y muestra en análisis.</p>
             </div>
             <span class="text-[11px] mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 rounded-lg">● EN DIRECTO</span>
           </div>
@@ -356,7 +398,7 @@
                   <th class="p-4">Pos</th>
                   <th class="p-4">Equipo</th>
                   <th class="p-4">Ubicación</th>
-                  <th class="p-4">Progreso</th>
+                  <th class="p-4">Resueltos</th>
                   <th class="p-4">Actividad / Prueba Actual</th>
                   <th class="p-4 text-right">Dinero</th>
                 </tr>
@@ -381,7 +423,7 @@
         <div class="flex flex-wrap gap-2">
           <button onclick="exportCSV()" class="bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/40 px-3 py-2 rounded-xl text-xs font-bold transition">⬇ Exportar CSV</button>
           <button onclick="resetAllTeams()" class="bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/40 px-3 py-2 rounded-xl text-xs font-bold transition">
-            Reiniciar Partida y Barajas
+            Reiniciar Partida y Banco
           </button>
         </div>
       </div>
@@ -394,11 +436,11 @@
         </button>
         <button id="t-tab-btn-economy" onclick="switchTeacherTab('economy')"
           class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 transition">
-          💰 Tesorería y Control de Equipos
+          💰 Tesorería, Banco y Control de Equipos
         </button>
         <button id="t-tab-btn-map" onclick="switchTeacherTab('map')"
           class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 transition">
-          🎮 Plano Pixel-Art en Vivo (Proyector)
+          🗺️ Plano del Complejo en Vivo (Proyector)
         </button>
       </div>
 
@@ -412,7 +454,7 @@
                 <th class="p-4">Equipo</th>
                 <th class="p-4">Clave</th>
                 <th class="p-4">Ubicación</th>
-                <th class="p-4">Progreso</th>
+                <th class="p-4">Resueltos</th>
                 <th class="p-4">Actividad / Estado</th>
                 <th class="p-4 text-right">Presupuesto</th>
                 <th class="p-4 text-center">Gestionar</th>
@@ -425,8 +467,23 @@
         <div id="teacher-logs-mount"></div>
       </div>
 
-      <!-- SUBVISTA PROFESOR B: TESORERÍA SELECTIVA Y CONTROL TOTAL DE EQUIPOS -->
+      <!-- SUBVISTA PROFESOR B: TESORERÍA SELECTIVA, BANCO DE 20 EXPEDIENTES Y CONTROL TOTAL -->
       <div id="teacher-tab-economy" class="space-y-6">
+
+        <!-- CONTROL DEL BANCO COMPARTIDO DE 20 EXPEDIENTES -->
+        <div class="bg-slate-900 border border-sky-500/30 rounded-2xl p-6 space-y-4">
+          <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-800 pb-3">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-sky-400">Criobanco Compartido (20 Expedientes)</span>
+              <h3 class="text-lg font-bold text-white">Estado y Liberación de Expedientes en Tiempo Real</h3>
+              <p class="text-xs text-slate-400">Si un equipo se queda bloqueado con un expediente o quieres liberar uno manualmente, haz clic en <strong>Liberar</strong>.</p>
+            </div>
+            <button onclick="teacherReleaseAllLocks()" class="bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/40 px-3 py-2 rounded-xl text-xs font-bold transition">
+              🔓 Liberar Todos los Bloqueos
+            </button>
+          </div>
+          <div id="teacher-bank-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+        </div>
 
         <!-- PANEL DE DAR O QUITAR DINERO POR SELECCIÓN -->
         <div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-6 space-y-5">
@@ -442,10 +499,8 @@
             </label>
           </div>
 
-          <!-- CHECKBOXES DE EQUIPOS -->
           <div id="economy-team-checkboxes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
 
-          <!-- CONTROLES DE CANTIDAD Y ACCIÓN -->
           <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
             <div class="flex flex-wrap items-center gap-3">
               <div>
@@ -478,7 +533,7 @@
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
           <div>
             <h3 class="text-base font-bold text-white">➕ Añadir Nuevo Equipo / Laboratorio</h3>
-            <p class="text-xs text-slate-400">Cada equipo creado añade automáticamente su propia sala pixel-art al plano del complejo.</p>
+            <p class="text-xs text-slate-400">Cada equipo creado añade automáticamente su propia sala al plano arquitectónico del complejo.</p>
           </div>
           <form onsubmit="createCustomTeam(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3">
             <input id="new-team-name" type="text" placeholder="Nombre del equipo (ej: Grupo Bio-Alpha)" required
@@ -491,17 +546,17 @@
           </form>
         </div>
 
-        <!-- LISTADO DETALLADO DE EQUIPOS CON MÚLTIPLES OPCIONES DE CONTROL -->
+        <!-- LISTADO DETALLADO DE EQUIPOS -->
         <div class="space-y-4">
           <div>
-            <h3 class="text-lg font-bold text-white">🎛️ Panel Individual de Control por Equipo (Expedientes, Acciones y Resultados)</h3>
-            <p class="text-xs text-slate-400">Controla cada muestra de la baraja de cada grupo (marcar resuelta, bloquear, desbloquear o resetear), limpia sabotajes, devuelve equipos a su sala o ajusta su saldo.</p>
+            <h3 class="text-lg font-bold text-white">🎛️ Panel Individual de Control por Equipo</h3>
+            <p class="text-xs text-slate-400">Limpia sabotajes, devuelve equipos a su sala, libera su expediente retenido o elimina grupos.</p>
           </div>
           <div id="teacher-team-control-cards" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
         </div>
       </div>
 
-      <!-- SUBVISTA PROFESOR C: PLANO PIXEL-ART EN VIVO -->
+      <!-- SUBVISTA PROFESOR C: PLANO DEL COMPLEJO EN VIVO -->
       <div id="teacher-tab-map" class="hidden space-y-6">
         <div id="teacher-map-mount"></div>
       </div>
@@ -509,20 +564,57 @@
 
   </main>
 
-  <!-- MODAL DE TRÁNSITO OBLIGATORIO -->
-  <div id="transit-modal" class="hidden fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 flex items-center justify-center p-4">
-    <div class="bg-slate-900 border-2 border-amber-500/60 rounded-2xl max-w-md w-full p-6 shadow-2xl text-center space-y-4">
-      <div id="transit-badge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 text-xs font-bold uppercase">
-        🚶 Equipo fuera de su laboratorio
+  <!-- MODAL 1: PUZZLE DE EXTRACCIÓN EN EL CRIOBANCO (REEMPLAZA LOS 20s ESTÁNDAR) -->
+  <div id="criobank-puzzle-modal" class="hidden fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-slate-900 border-2 border-sky-500/60 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-5 my-auto">
+      <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-800 pb-3">
+        <div>
+          <span id="puzzle-type-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/15 text-sky-300 text-xs font-bold uppercase">
+            🧩 Protocolo de Extracción Biológica
+          </span>
+          <h3 id="puzzle-case-title" class="text-lg font-bold text-white mt-1.5">Desbloqueando Cápsula...</h3>
+        </div>
+        <div class="text-right bg-slate-950 border border-slate-800 px-3 py-1.5 rounded-xl">
+          <div class="text-[10px] uppercase text-slate-400">Tiempo fuera</div>
+          <div id="puzzle-elapsed" class="mono font-extrabold text-amber-400 text-lg">0s</div>
+        </div>
       </div>
-      <h3 id="transit-title" class="text-xl font-bold text-white">Desplazamiento en Curso...</h3>
-      <p id="transit-desc" class="text-xs text-slate-300 leading-relaxed">
+
+      <p class="text-xs text-slate-300 bg-sky-950/40 border border-sky-500/30 p-3 rounded-xl leading-relaxed">
+        ⚡ <strong>¡Date prisa!</strong> Mientras resolvéis este reto de Biología para extraer la muestra, vuestro laboratorio queda sin vigilancia en el plano. Si sois rápidos, volveréis antes de que os saboteen.
+      </p>
+
+      <!-- ÁREA DINÁMICA DEL PUZZLE -->
+      <div id="puzzle-body" class="space-y-4"></div>
+
+      <div id="puzzle-feedback" class="hidden p-3 rounded-xl text-xs font-semibold text-center"></div>
+
+      <div class="flex flex-wrap justify-between items-center gap-3 pt-2 border-t border-slate-800">
+        <button type="button" onclick="abortCriobankPuzzle()" class="text-xs text-slate-400 hover:text-rose-300 underline">
+          ✕ Abandonar extracción y volver vacío
+        </button>
+        <button id="btn-verify-puzzle" type="button" onclick="verifyCriobankPuzzle()"
+          class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-5 py-2.5 rounded-xl text-xs shadow-lg transition">
+          Validar y Llevar Muestra al Lab →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: TRÁNSITO DE SABOTAJE (10s) -->
+  <div id="transit-modal" class="hidden fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-rose-500/60 rounded-2xl max-w-md w-full p-6 shadow-2xl text-center space-y-4">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/15 text-rose-300 text-xs font-bold uppercase">
+        🕵️ Infiltración Rápida (10s)
+      </div>
+      <h3 class="text-xl font-bold text-white">Saboteando Laboratorio Rival...</h3>
+      <p class="text-xs text-slate-300 leading-relaxed">
         Habéis salido de vuestro laboratorio. Durante este trayecto <strong>no tenéis acceso a las cámaras del edificio</strong> y vuestra sala queda sin vigilancia.
       </p>
       <div class="py-3">
-        <div id="transit-countdown" class="text-5xl font-extrabold mono text-amber-400">20s</div>
+        <div id="transit-countdown" class="text-5xl font-extrabold mono text-amber-400">10s</div>
         <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden mt-3">
-          <div id="transit-progress-bar" class="bg-amber-400 h-full transition-all duration-300" style="width: 100%"></div>
+          <div id="transit-progress-bar" class="bg-rose-500 h-full transition-all duration-300" style="width: 100%"></div>
         </div>
       </div>
       <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-[11px] text-slate-400 flex items-center justify-center gap-2">
@@ -533,7 +625,7 @@
     </div>
   </div>
 
-  <!-- MODAL DE INFILTRACIÓN EN LABORATORIO RIVAL -->
+  <!-- MODAL 3: INFILTRACIÓN EN LABORATORIO RIVAL -->
   <div id="sabotage-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-rose-500/40 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5">
       <div class="flex justify-between items-start">
@@ -545,7 +637,7 @@
       </div>
 
       <p class="text-xs text-slate-300 bg-rose-950/30 border border-rose-900/50 p-3 rounded-xl">
-        ⚠️ <strong>Atención:</strong> Ejecutar el sabotaje os obligará a salir <strong>10 segundos</strong> de vuestro laboratorio (y activaréis alerta sonora en los demás equipos). Al volver tendréis <strong>15s de cierre blindado</strong> para evitar bucles de venganza instantánea.
+        ⚠️ <strong>Atención:</strong> Ejecutar el sabotaje os obligará a salir <strong>10 segundos</strong> de vuestro laboratorio. Al volver tendréis <strong>15s de cierre blindado</strong> para evitar bucles de venganza instantánea.
       </p>
 
       <input id="sabotage-target" type="hidden" />
@@ -604,8 +696,6 @@
     const MASTER_KEY = "PROFE-2026";
     const TEACHER = "__TEACHER__";
     const INITIAL_BUDGET = 1000;
-    const CASES_PER_TEAM = 8;
-    const CRIOBANK_SECONDS = 20;
     const SABOTAGE_SECONDS = 10;
     const RETURN_SHIELD_SECONDS = 15;
 
@@ -663,8 +753,8 @@
       const btn = document.getElementById("btn-sound-toggle");
       btn.textContent = soundEnabled ? "🔊 Sonido ON" : "🔇 Silenciado";
       btn.className = soundEnabled
-        ? "bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold transition"
-        : "bg-slate-900 text-slate-500 border border-slate-800 px-3 py-1.5 rounded-lg text-xs font-bold transition";
+        ? "bg-slate-800/90 hover:bg-slate-700 text-sky-300 border border-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold transition"
+        : "bg-slate-900 text-slate-500 border border-slate-800 px-3 py-1.5 rounded-xl text-xs font-bold transition";
       if (soundEnabled) playPingSound("exit");
     };
 
@@ -918,7 +1008,393 @@
     ];
 
     // =========================================================================
-    // 5. ESTADO GLOBAL Y SINCRONIZACIÓN FIREBASE
+    // 5. MOTOR DE MINI-PUZZLES DE BIOLOGÍA PARA EXTRAER MUESTRAS DEL CRIOBANCO
+    // =========================================================================
+    const PUZZLE_BANK = {
+      anagrams: [
+        { word: "CLOROPLASTO", hint: "Orgánulo vegetal donde se realiza la fotosíntesis" },
+        { word: "OSTEOCITO",   hint: "Célula ósea madura alojada en una laguna calcificada" },
+        { word: "CONDROCITO",  hint: "Célula característica del tejido cartilaginoso" },
+        { word: "ERITROCITO",  hint: "Glóbulo rojo encargado del transporte de oxígeno" },
+        { word: "MERISTEMO",   hint: "Tejido embrionario vegetal responsable del crecimiento" },
+        { word: "QUERATINA",   hint: "Proteína fibrosa abundante en la epidermis superficial" },
+        { word: "LIGNINA",     hint: "Polímero que endurece las paredes del xilema y esclerénquima" },
+        { word: "SUBERINA",    hint: "Sustancia lipídica impermeable presente en el corcho" },
+        { word: "ADIPOCITO",   hint: "Célula especializada en almacenar triglicéridos" },
+        { word: "ESTOMA",      hint: "Estructura epidérmica formada por dos células oclusivas" },
+        { word: "SARCOMERO",   hint: "Unidad funcional contráctil del músculo estriado" },
+        { word: "FLOEMA",      hint: "Tejido conductor que transporta la savia elaborada" },
+        { word: "NEURONA",     hint: "Célula excitable que transmite impulsos nerviosos" },
+        { word: "COLENQUIMA",  hint: "Tejido de sostén vivo y flexible en tallos jóvenes" },
+        { word: "XILEMA",      hint: "Tejido leñoso que conduce savia bruta ascendente" },
+        { word: "UROTELIO",    hint: "Epitelio de transición propio de las vías urinarias" }
+      ],
+      matchingSets: [
+        [
+          { term: "Osteona", def: "Unidad cilíndrica del hueso compacto con conducto de Havers" },
+          { term: "Súber", def: "Cubierta protectora muerta impermeabilizada con suberina" },
+          { term: "Aerénquima", def: "Parénquima con grandes cámaras de aire en plantas acuáticas" }
+        ],
+        [
+          { term: "Discos intercalares", def: "Uniones escaleriformes exclusivas del músculo cardíaco" },
+          { term: "Tricomas", def: "Pelos epidérmicos vegetales que reducen la transpiración" },
+          { term: "Esclereidas", def: "Células pétreas muertas con pared secundaria muy gruesa" }
+        ],
+        [
+          { term: "Células caliciformes", def: "Células epiteliales secretoras de moco en vías respiratorias" },
+          { term: "Cámbium", def: "Meristemo lateral que produce crecimiento en grosor" },
+          { term: "Plasma", def: "Matriz extracelular líquida del tejido sanguíneo" }
+        ],
+        [
+          { term: "Condrocitos", def: "Células del cartílago dispuestas en grupos isogénicos" },
+          { term: "Tubos cribosos", def: "Elementos conductores vivos del floema" },
+          { term: "Fibrocitos", def: "Células alargadas que mantienen las fibras de colágeno" }
+        ],
+        [
+          { term: "Cilios", def: "Prolongaciones móviles que barren partículas en la tráquea" },
+          { term: "Cutina", def: "Cera impermeable que recubre la epidermis aérea" },
+          { term: "Dendritas", def: "Prolongaciones neuronales receptoras de señales" }
+        ]
+      ],
+      oddOneOut: [
+        {
+          prompt: "Selecciona el término que NO pertenece a los tejidos vegetales:",
+          items: ["Xilema", "Colénquima", "Urotelio", "Parénquima en empalizada"],
+          oddIndex: 2,
+          reason: "El urotelio es un epitelio de transición animal."
+        },
+        {
+          prompt: "Selecciona la célula que NO forma parte del tejido conjuntivo o esquelético animal:",
+          items: ["Osteocito", "Condrocito", "Célula oclusiva", "Adipocito"],
+          oddIndex: 2,
+          reason: "Las células oclusivas delimitan los estomas en plantas."
+        },
+        {
+          prompt: "Selecciona el componente que NO está formado por células muertas en su madurez:",
+          items: ["Tráqueas del xilema", "Esclereidas", "Súber (corcho)", "Colénquima angular"],
+          oddIndex: 3,
+          reason: "El colénquima está formado por células vivas con pared primaria celulósica."
+        },
+        {
+          prompt: "Selecciona la característica que NO corresponde al músculo estriado cardíaco:",
+          items: ["Discos intercalares", "Contracción voluntaria", "Núcleo central", "Estriación transversal"],
+          oddIndex: 1,
+          reason: "El músculo cardíaco es de contracción involuntaria."
+        },
+        {
+          prompt: "Selecciona el tejido que NO cumple función de sostén mecánico:",
+          items: ["Esclerénquima", "Colénquima", "Tejido óseo compacto", "Parénquima clorofílico"],
+          oddIndex: 3,
+          reason: "El parénquima clorofílico está especializado en la fotosíntesis."
+        },
+        {
+          prompt: "Selecciona la sustancia que NO impregna paredes celulares vegetales:",
+          items: ["Lignina", "Suberina", "Queratina", "Celulosa"],
+          oddIndex: 2,
+          reason: "La queratina es una proteína animal de epitelios estratificados."
+        }
+      ]
+    };
+
+    let activePuzzle = null;
+    let puzzleElapsedTimer = null;
+
+    function createRandomBioPuzzle(caseObj) {
+      const modes = ["ANAGRAM", "MATCH", "ODD"];
+      const mode = modes[Math.floor(Math.random() * modes.length)];
+
+      if (mode === "ANAGRAM") {
+        const pick = PUZZLE_BANK.anagrams[Math.floor(Math.random() * PUZZLE_BANK.anagrams.length)];
+        let letters = pick.word.split("");
+        do { letters = shuffle(letters); } while (letters.join("") === pick.word && pick.word.length > 3);
+        return {
+          mode: "ANAGRAM",
+          caseId: caseObj.id,
+          caseTitle: caseObj.title,
+          targetWord: pick.word,
+          hint: pick.hint,
+          pool: letters.map((ch, idx) => ({ id: idx, ch, used: false })),
+          built: []
+        };
+      }
+
+      if (mode === "MATCH") {
+        const set = PUZZLE_BANK.matchingSets[Math.floor(Math.random() * PUZZLE_BANK.matchingSets.length)];
+        const shuffledDefs = shuffle(set.map((item, idx) => ({ idx, def: item.def })));
+        return {
+          mode: "MATCH",
+          caseId: caseObj.id,
+          caseTitle: caseObj.title,
+          pairs: set,
+          shuffledDefs,
+          selections: [-1, -1, -1]
+        };
+      }
+
+      const odd = PUZZLE_BANK.oddOneOut[Math.floor(Math.random() * PUZZLE_BANK.oddOneOut.length)];
+      const shuffledItems = shuffle(odd.items.map((text, idx) => ({ text, isOdd: idx === odd.oddIndex })));
+      return {
+        mode: "ODD",
+        caseId: caseObj.id,
+        caseTitle: caseObj.title,
+        prompt: odd.prompt,
+        reason: odd.reason,
+        items: shuffledItems,
+        chosenIndex: -1
+      };
+    }
+
+    function openCriobankPuzzleModal(caseObj, startTs) {
+      activePuzzle = createRandomBioPuzzle(caseObj);
+      const modal = document.getElementById("criobank-puzzle-modal");
+      const badge = document.getElementById("puzzle-type-badge");
+      const title = document.getElementById("puzzle-case-title");
+      const fb = document.getElementById("puzzle-feedback");
+
+      fb.classList.add("hidden");
+      title.textContent = `Extrayendo: ${caseObj.title}`;
+
+      if (activePuzzle.mode === "ANAGRAM") {
+        badge.textContent = "🔤 Reto 1 · Ordena el Concepto Biológico";
+      } else if (activePuzzle.mode === "MATCH") {
+        badge.textContent = "🔗 Reto 2 · Empareja Término y Definición";
+      } else {
+        badge.textContent = "🎯 Reto 3 · Detecta el Intruso Biológico";
+      }
+
+      renderPuzzleBody();
+      modal.classList.remove("hidden");
+      document.getElementById("status-banners").innerHTML = "";
+
+      if (puzzleElapsedTimer) clearInterval(puzzleElapsedTimer);
+      const updateElapsed = () => {
+        const secs = Math.max(0, Math.floor((Date.now() - startTs) / 1000));
+        document.getElementById("puzzle-elapsed").textContent = `${secs}s`;
+      };
+      updateElapsed();
+      puzzleElapsedTimer = setInterval(updateElapsed, 500);
+    }
+
+    function renderPuzzleBody() {
+      const body = document.getElementById("puzzle-body");
+      if (!activePuzzle) return;
+
+      if (activePuzzle.mode === "ANAGRAM") {
+        const slotsHTML = Array.from({ length: activePuzzle.targetWord.length }).map((_, i) => {
+          const item = activePuzzle.built[i];
+          if (item) {
+            return `<button type="button" onclick="removeAnagramLetter(${i})"
+              class="w-9 h-10 sm:w-10 sm:h-11 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold mono text-base shadow transition">
+              ${esc(item.ch)}
+            </button>`;
+          }
+          return `<div class="w-9 h-10 sm:w-10 sm:h-11 rounded-xl bg-slate-950 border-2 border-dashed border-slate-700 flex items-center justify-center text-slate-600 mono text-sm">_</div>`;
+        }).join("");
+
+        const poolHTML = activePuzzle.pool.map((item, idx) => `
+          <button type="button" ${item.used ? "disabled" : ""} onclick="pickAnagramLetter(${idx})"
+            class="w-9 h-10 sm:w-10 sm:h-11 rounded-xl font-extrabold mono text-base transition ${
+              item.used
+                ? "bg-slate-900 text-slate-700 border border-slate-800 cursor-not-allowed"
+                : "bg-slate-800 hover:bg-emerald-600 text-white border border-slate-600 shadow"
+            }">
+            ${esc(item.ch)}
+          </button>`).join("");
+
+        body.innerHTML = `
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-4">
+            <div class="text-xs text-slate-300">
+              <span class="text-amber-400 font-bold uppercase block mb-1">💡 Pista de la palabra (${activePuzzle.targetWord.length} letras):</span>
+              ${esc(activePuzzle.hint)}
+            </div>
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 mb-2">Tu palabra (haz clic en una letra puesta para quitarla):</div>
+              <div class="flex flex-wrap justify-center gap-1.5">${slotsHTML}</div>
+            </div>
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 mb-2">Letras desordenadas:</div>
+              <div class="flex flex-wrap justify-center gap-1.5">${poolHTML}</div>
+            </div>
+            <div class="text-center">
+              <button type="button" onclick="clearAnagramLetters()" class="text-[11px] text-slate-400 hover:text-white underline">Reiniciar letras</button>
+            </div>
+          </div>`;
+      } else if (activePuzzle.mode === "MATCH") {
+        const rowsHTML = activePuzzle.pairs.map((pair, rowIdx) => {
+          const opts = activePuzzle.shuffledDefs.map(d =>
+            `<option value="${d.idx}" ${activePuzzle.selections[rowIdx] === d.idx ? "selected" : ""}>${esc(d.def)}</option>`
+          ).join("");
+          return `
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
+              <div class="text-xs font-extrabold text-sky-400">🔹 ${esc(pair.term)}</div>
+              <select onchange="setMatchSelection(${rowIdx}, this.value)"
+                class="w-full bg-slate-900 border border-slate-700 focus:border-sky-500 focus:outline-none rounded-lg px-3 py-2 text-xs text-white">
+                <option value="-1">-- Selecciona su definición correcta --</option>
+                ${opts}
+              </select>
+            </div>`;
+        }).join("");
+
+        body.innerHTML = `
+          <div class="space-y-2.5">
+            <p class="text-xs text-slate-300 font-semibold">Relaciona cada concepto histológico con su definición exacta:</p>
+            ${rowsHTML}
+          </div>`;
+      } else {
+        const btnsHTML = activePuzzle.items.map((item, idx) => {
+          const selected = activePuzzle.chosenIndex === idx;
+          return `
+            <button type="button" onclick="chooseOddItem(${idx})"
+              class="w-full text-left p-3.5 rounded-xl border text-xs font-bold transition flex items-center justify-between ${
+                selected
+                  ? "bg-sky-600/25 border-sky-400 text-white shadow"
+                  : "bg-slate-950 hover:bg-slate-800 border-slate-800 text-slate-300"
+              }">
+              <span>${esc(item.text)}</span>
+              <span class="mono text-xs ${selected ? "text-sky-300" : "text-slate-600"}">${selected ? "● Seleccionado" : "○"}</span>
+            </button>`;
+        }).join("");
+
+        body.innerHTML = `
+          <div class="space-y-2.5">
+            <p class="text-xs font-bold text-amber-300">${esc(activePuzzle.prompt)}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${btnsHTML}</div>
+          </div>`;
+      }
+    }
+
+    window.pickAnagramLetter = (poolIdx) => {
+      if (!activePuzzle || activePuzzle.mode !== "ANAGRAM") return;
+      const item = activePuzzle.pool[poolIdx];
+      if (!item || item.used) return;
+      item.used = true;
+      activePuzzle.built.push(item);
+      renderPuzzleBody();
+    };
+
+    window.removeAnagramLetter = (builtIdx) => {
+      if (!activePuzzle || activePuzzle.mode !== "ANAGRAM") return;
+      const item = activePuzzle.built[builtIdx];
+      if (!item) return;
+      item.used = false;
+      activePuzzle.built.splice(builtIdx, 1);
+      renderPuzzleBody();
+    };
+
+    window.clearAnagramLetters = () => {
+      if (!activePuzzle || activePuzzle.mode !== "ANAGRAM") return;
+      activePuzzle.pool.forEach(p => { p.used = false; });
+      activePuzzle.built = [];
+      renderPuzzleBody();
+    };
+
+    window.setMatchSelection = (rowIdx, val) => {
+      if (!activePuzzle || activePuzzle.mode !== "MATCH") return;
+      activePuzzle.selections[rowIdx] = parseInt(val, 10);
+    };
+
+    window.chooseOddItem = (idx) => {
+      if (!activePuzzle || activePuzzle.mode !== "ODD") return;
+      activePuzzle.chosenIndex = idx;
+      renderPuzzleBody();
+    };
+
+    window.verifyCriobankPuzzle = async () => {
+      if (!activePuzzle || !currentKey || !teams[currentKey]) return;
+      const fb = document.getElementById("puzzle-feedback");
+      let solved = false;
+
+      if (activePuzzle.mode === "ANAGRAM") {
+        const attempt = activePuzzle.built.map(b => b.ch).join("");
+        if (attempt.length < activePuzzle.targetWord.length) {
+          fb.className = "p-3 rounded-xl text-xs font-semibold text-center bg-amber-950/70 border border-amber-500/40 text-amber-200";
+          fb.textContent = "Colocad todas las letras antes de validar.";
+          fb.classList.remove("hidden");
+          return;
+        }
+        solved = attempt === activePuzzle.targetWord;
+      } else if (activePuzzle.mode === "MATCH") {
+        if (activePuzzle.selections.includes(-1)) {
+          fb.className = "p-3 rounded-xl text-xs font-semibold text-center bg-amber-950/70 border border-amber-500/40 text-amber-200";
+          fb.textContent = "Completad los 3 emparejamientos antes de validar.";
+          fb.classList.remove("hidden");
+          return;
+        }
+        solved = activePuzzle.selections.every((sel, idx) => sel === idx);
+      } else {
+        if (activePuzzle.chosenIndex === -1) {
+          fb.className = "p-3 rounded-xl text-xs font-semibold text-center bg-amber-950/70 border border-amber-500/40 text-amber-200";
+          fb.textContent = "Seleccionad una de las 4 opciones.";
+          fb.classList.remove("hidden");
+          return;
+        }
+        solved = !!activePuzzle.items[activePuzzle.chosenIndex]?.isOdd;
+      }
+
+      if (!solved) {
+        fb.className = "p-3 rounded-xl text-xs font-semibold text-center bg-rose-950/80 border border-rose-500/50 text-rose-200";
+        fb.textContent = "❌ Código de extracción incorrecto. Revisad vuestra respuesta e intentadlo de nuevo rápido.";
+        fb.classList.remove("hidden");
+        return;
+      }
+
+      // ¡Puzzle superado! El equipo vuelve a su laboratorio con la muestra bloqueada para los demás
+      const caseId = activePuzzle.caseId;
+      if (puzzleElapsedTimer) { clearInterval(puzzleElapsedTimer); puzzleElapsedTimer = null; }
+      document.getElementById("criobank-puzzle-modal").classList.add("hidden");
+      activePuzzle = null;
+
+      const team = teams[currentKey];
+      team.location = "LAB";
+      team.awayStart = 0;
+      team.awayUntil = 0;
+      team.transitCaseId = "";
+      team.activeCaseId = caseId;
+      saveTeam(currentKey, {
+        location: "LAB",
+        awayStart: 0,
+        awayUntil: 0,
+        transitCaseId: "",
+        activeCaseId: caseId
+      });
+
+      checkActiveEffects();
+      renderBuildingMap("player-map-mount");
+      renderPlayerLiveTab();
+      enterCaseWorkspace(caseId);
+    };
+
+    window.abortCriobankPuzzle = async () => {
+      if (!currentKey || !teams[currentKey]) return;
+      const team = teams[currentKey];
+      const caseId = activePuzzle?.caseId || team.transitCaseId || team.activeCaseId;
+      if (puzzleElapsedTimer) { clearInterval(puzzleElapsedTimer); puzzleElapsedTimer = null; }
+      document.getElementById("criobank-puzzle-modal").classList.add("hidden");
+      activePuzzle = null;
+
+      if (caseId) {
+        await releaseBankCase(caseId, currentKey);
+      }
+      team.location = "LAB";
+      team.awayStart = 0;
+      team.awayUntil = 0;
+      team.transitCaseId = "";
+      team.activeCaseId = "";
+      saveTeam(currentKey, {
+        location: "LAB",
+        awayStart: 0,
+        awayUntil: 0,
+        transitCaseId: "",
+        activeCaseId: ""
+      });
+      checkActiveEffects();
+      renderCaseGrid();
+      renderBuildingMap("player-map-mount");
+      notify("Extracción cancelada. El expediente vuelve a estar libre en el banco.");
+    };
+
+    // =========================================================================
+    // 6. ESTADO GLOBAL Y SINCRONIZACIÓN FIREBASE (BANCO COMPARTIDO DE 20 CASOS)
     // =========================================================================
     const esc = (x) => String(x).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
     const shuffle = (arr) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -931,20 +1407,14 @@
     }
 
     function buildTeamObject(name) {
-      const animalIds = CASES.filter(c => c.type === "ANIMAL").map(c => c.id);
-      const plantIds = CASES.filter(c => c.type === "VEGETAL").map(c => c.id);
-      const deck = shuffle([
-        ...shuffle(animalIds).slice(0, CASES_PER_TEAM / 2),
-        ...shuffle(plantIds).slice(0, CASES_PER_TEAM / 2)
-      ]);
       return {
         name,
         avatar: "",
         budget: INITIAL_BUDGET,
-        deck,
         solved: [],
-        failedCooldowns: {},
+        activeCaseId: "",
         location: "LAB",
+        awayStart: 0,
         awayUntil: 0,
         shieldUntil: 0,
         transitCaseId: "",
@@ -971,18 +1441,26 @@
     }
 
     let teams = generateInitialTeams();
+    let bankLocks = {}; // { [caseId]: { teamKey, teamName, lockedAt } }
     let activityLogs = [];
     let currentKey = null;
     let activeCase = null;
     let currentPlayerTab = "cases";
     let currentTeacherTab = "board";
+    let bankFilter = "ALL";
     let logTabMode = "CHRONO";
     let selectedEconomyTeams = new Set();
     let caseState = { invested: 0, context: false, zoom: false, stain: false, insurance: false };
     let scrambleInterval = null;
     let transitTimer = null;
 
-    const isTeamAway = (t, now = Date.now()) => Number(t.awayUntil || 0) > now && (t.location === "CRIOBANK" || String(t.location || "").startsWith("SABOTAGING:"));
+    // Un equipo está fuera si está en el Criobanco resolviendo puzzle o saboteando (10s)
+    const isTeamAway = (t, now = Date.now()) => {
+      if (!t) return false;
+      if (t.location === "CRIOBANK") return true;
+      if (String(t.location || "").startsWith("SABOTAGING:") && Number(t.awayUntil || 0) > now) return true;
+      return false;
+    };
     const isTeamShielded = (t, now = Date.now()) => !isTeamAway(t, now) && Number(t.shieldUntil || 0) > now;
 
     onValue(ref(db, ".info/connected"), (s) => {
@@ -999,22 +1477,19 @@
         Object.values(data.teams).forEach(t => {
           t.solved = t.solved || [];
           t.avatar = t.avatar || "";
+          t.activeCaseId = t.activeCaseId || "";
           t.location = t.location || "LAB";
+          t.awayStart = Number(t.awayStart || 0);
           t.awayUntil = Number(t.awayUntil || t.inCriobankUntil || 0);
           t.shieldUntil = Number(t.shieldUntil || 0);
           t.transitCaseId = t.transitCaseId || "";
           t.intruderKey = t.intruderKey || "";
           t.intruderUntil = Number(t.intruderUntil || 0);
-          if (!t.failedCooldowns || typeof t.failedCooldowns !== "object") {
-            t.failedCooldowns = {};
-            if (Array.isArray(t.failed)) {
-              t.failed.forEach(fid => { t.failedCooldowns[fid] = 2; });
-            }
-          }
           t.debuffsReceived = Object.assign({ blurUntil: 0, scrambleUntil: 0, freezeUntil: 0 }, t.debuffsReceived);
           t.selfPenalties = Object.assign({ noStainNext: false, rewardCutNext: false, noInsuranceCount: 0 }, t.selfPenalties);
         });
         teams = data.teams;
+        bankLocks = data.bankLocks || {};
 
         const rawLogs = data.activityLogs || data.sabotageLogs || [];
         activityLogs = rawLogs.map(item => {
@@ -1031,19 +1506,33 @@
           renderTeacherPanel();
         } else if (currentKey && teams[currentKey]) {
           updateHUD();
+          updateFriendlyGuide();
           checkActiveEffects();
           renderBuildingMap("player-map-mount");
           renderPlayerLiveTab();
           if (!activeCase) renderCaseGrid();
         }
       } else {
-        set(gameRef, { teams, activityLogs });
+        set(gameRef, { teams, bankLocks: {}, activityLogs });
       }
     });
 
     function saveTeam(key, obj) {
       update(ref(db, "histologia_session/teams/" + key), obj).catch(() => notify("No se pudo guardar. Revisad la conexión."));
-      if (currentKey && teams[currentKey]) updateHUD();
+      if (currentKey && teams[currentKey]) {
+        updateHUD();
+        updateFriendlyGuide();
+      }
+    }
+
+    async function releaseBankCase(caseId, expectedTeamKey = null) {
+      if (!caseId) return;
+      const lockRef = ref(db, "histologia_session/bankLocks/" + caseId);
+      await runTransaction(lockRef, (curr) => {
+        if (!curr) return null;
+        if (expectedTeamKey && curr.teamKey !== expectedTeamKey) return curr;
+        return null;
+      });
     }
 
     function pushActivityLog(entry) {
@@ -1056,11 +1545,48 @@
       if (currentKey === TEACHER) {
         renderTeacherPanel();
       } else {
+        updateFriendlyGuide();
         checkActiveEffects();
         if (currentPlayerTab === "map") renderBuildingMap("player-map-mount");
         if (currentPlayerTab === "live") renderPlayerLiveTab();
       }
     }, 1000);
+
+    function updateFriendlyGuide() {
+      const team = teams[currentKey];
+      if (!team) return;
+      const now = Date.now();
+      const badge = document.getElementById("guide-step-badge");
+      const title = document.getElementById("guide-step-title");
+      const desc = document.getElementById("guide-step-desc");
+      const icon = document.getElementById("guide-step-icon");
+      const shieldPill = document.getElementById("team-shield-pill");
+
+      if (isTeamShielded(team, now)) {
+        const s = Math.ceil((team.shieldUntil - now) / 1000);
+        shieldPill.textContent = `🛡️ Sala Blindada (${s}s)`;
+        shieldPill.classList.remove("hidden");
+      } else {
+        shieldPill.classList.add("hidden");
+      }
+
+      if (team.location === "CRIOBANK") {
+        icon.textContent = "🧩";
+        badge.textContent = "Extrayendo Muestra";
+        title.textContent = "Resolviendo protocolo de extracción en el Criobanco";
+        desc.textContent = "Completad el reto lo antes posible para volver a custodiar vuestro laboratorio.";
+      } else if (activeCase) {
+        icon.textContent = "🔬";
+        badge.textContent = `Analizando ${activeCase.id}`;
+        title.textContent = activeCase.title;
+        desc.textContent = "Este expediente está bloqueado solo para vosotros hasta que emitáis vuestro dictamen oficial.";
+      } else {
+        icon.textContent = "❄️";
+        badge.textContent = "Paso 1 · Criobanco Central";
+        title.textContent = "Seleccionad un expediente disponible del banco";
+        desc.textContent = "Al cogerlo quedará bloqueado para los demás equipos hasta que terminéis de analizarlo.";
+      }
+    }
 
     function checkActiveEffects() {
       const team = teams[currentKey];
@@ -1087,19 +1613,23 @@
       if (vulnerableRivals.length > 0) {
         if (mapDot) mapDot.classList.remove("hidden");
         vulnerableRivals.forEach(([k, t]) => {
-          const eventSig = `${k}:${t.awayUntil}`;
+          const eventSig = `${k}:${t.awayStart || t.awayUntil}`;
           if (!announcedExits.has(eventSig)) {
             announcedExits.add(eventSig);
             playPingSound("exit");
           }
-          const secs = Math.ceil((t.awayUntil - now) / 1000);
-          const reason = t.location === "CRIOBANK" ? "ha salido al Criobanco" : "está infiltrándose en los pasillos";
+          const timeInfo = t.location === "CRIOBANK"
+            ? `${Math.max(0, Math.floor((now - (t.awayStart || now)) / 1000))}s fuera`
+            : `${Math.ceil((t.awayUntil - now) / 1000)}s`;
+          const reason = t.location === "CRIOBANK"
+            ? "está resolviendo un puzzle en el Criobanco"
+            : "está infiltrándose en los pasillos";
           banners.innerHTML += `
-            <div class="bg-sky-950/95 border border-sky-400 text-sky-100 px-4 py-2.5 rounded-xl text-xs font-bold flex flex-wrap justify-between items-center gap-2 shadow-lg">
-              <span>📡 ¡PING DE PASILLO! <strong>${esc(t.name)}</strong> ${reason} y su laboratorio está desprotegido.</span>
+            <div class="bg-sky-950/95 border border-sky-400/80 text-sky-100 px-4 py-2.5 rounded-xl text-xs font-bold flex flex-wrap justify-between items-center gap-2 shadow-lg">
+              <span>📡 ¡PING DE PASILLO! <strong>${esc(t.name)}</strong> ${reason} y su laboratorio está sin vigilancia.</span>
               <div class="flex items-center gap-2">
-                <span class="mono text-amber-300">${secs}s</span>
-                <button onclick="openSabotageFor('${esc(k)}')" class="bg-rose-600 hover:bg-rose-500 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold transition">
+                <span class="mono text-amber-300">${timeInfo}</span>
+                <button onclick="openSabotageFor('${esc(k)}')" class="bg-rose-600 hover:bg-rose-500 text-white px-3 py-1 rounded-lg text-[11px] font-bold transition">
                   🕵️ Infiltrarse ahora
                 </button>
               </div>
@@ -1170,25 +1700,13 @@
     }
 
     // =========================================================================
-    // TRÁNSITO OBLIGATORIO (20S CRIOBANCO / 10S SABOTAJE SIN CÁMARAS)
+    // TRÁNSITO DE SABOTAJE (10s)
     // =========================================================================
-    function startMandatoryTransit({ mode, durationSec, until, label, onComplete }) {
+    function startSabotageTransit({ durationSec, until, label }) {
       const modal = document.getElementById("transit-modal");
-      const badgeEl = document.getElementById("transit-badge");
-      const titleEl = document.getElementById("transit-title");
       const countEl = document.getElementById("transit-countdown");
       const barEl = document.getElementById("transit-progress-bar");
       const labelEl = document.getElementById("transit-case-label");
-
-      if (mode === "CRIOBANK") {
-        badgeEl.className = "inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 text-sky-300 text-xs font-bold uppercase";
-        badgeEl.textContent = "❄️ Tránsito al Criobanco Central (20s)";
-        titleEl.textContent = "Recogiendo Muestra del Archivo...";
-      } else {
-        badgeEl.className = "inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/15 text-rose-300 text-xs font-bold uppercase";
-        badgeEl.textContent = "🕵️ Infiltración Rápida (10s)";
-        titleEl.textContent = "Saboteando Laboratorio Rival...";
-      }
 
       labelEl.textContent = label || "";
       modal.classList.remove("hidden");
@@ -1202,17 +1720,15 @@
           transitTimer = null;
           modal.classList.add("hidden");
           if (currentKey && teams[currentKey]) {
-            const shieldTs = mode === "SABOTAGE" ? Date.now() + RETURN_SHIELD_SECONDS * 1000 : teams[currentKey].shieldUntil;
+            const shieldTs = Date.now() + RETURN_SHIELD_SECONDS * 1000;
             teams[currentKey].location = "LAB";
             teams[currentKey].awayUntil = 0;
-            teams[currentKey].transitCaseId = "";
             teams[currentKey].shieldUntil = shieldTs;
-            saveTeam(currentKey, { location: "LAB", awayUntil: 0, transitCaseId: "", shieldUntil: shieldTs });
+            saveTeam(currentKey, { location: "LAB", awayUntil: 0, shieldUntil: shieldTs });
           }
           checkActiveEffects();
           renderBuildingMap("player-map-mount");
           renderPlayerLiveTab();
-          if (onComplete) onComplete();
         } else {
           const secs = Math.ceil(remMs / 1000);
           countEl.textContent = `${secs}s`;
@@ -1246,34 +1762,27 @@
         showView("game");
         switchPlayerTab("cases");
         updateHUD();
+        updateFriendlyGuide();
         renderCaseGrid();
         renderBuildingMap("player-map-mount");
         renderPlayerLiveTab();
 
-        if (isTeamAway(team)) {
-          if (team.location === "CRIOBANK" && team.transitCaseId) {
-            const c = CASES.find(item => item.id === team.transitCaseId);
-            startMandatoryTransit({
-              mode: "CRIOBANK",
-              durationSec: CRIOBANK_SECONDS,
-              until: team.awayUntil,
-              label: c ? `Recogiendo: ${c.title}` : "",
-              onComplete: () => { if (team.transitCaseId) enterCaseWorkspace(team.transitCaseId); }
-            });
-          } else {
-            startMandatoryTransit({
-              mode: "SABOTAGE",
-              durationSec: SABOTAGE_SECONDS,
-              until: team.awayUntil,
-              label: "Regresando a vuestro laboratorio tras la infiltración..."
-            });
-          }
+        if (team.location === "CRIOBANK" && team.transitCaseId) {
+          const c = CASES.find(item => item.id === team.transitCaseId);
+          if (c) openCriobankPuzzleModal(c, team.awayStart || Date.now());
+        } else if (String(team.location || "").startsWith("SABOTAGING:") && team.awayUntil > Date.now()) {
+          startSabotageTransit({
+            durationSec: SABOTAGE_SECONDS,
+            until: team.awayUntil,
+            label: "Regresando a vuestro laboratorio tras la infiltración..."
+          });
         } else {
           if (team.location !== "LAB" || team.awayUntil > 0) {
-            saveTeam(rawKey, { location: "LAB", awayUntil: 0, transitCaseId: "" });
+            saveTeam(rawKey, { location: "LAB", awayStart: 0, awayUntil: 0, transitCaseId: "" });
           }
           checkActiveEffects();
-          if (team.pending) enterCaseWorkspace(team.pending.id);
+          const resumeId = team.pending?.id || team.activeCaseId;
+          if (resumeId) enterCaseWorkspace(resumeId);
         }
       } else {
         errorEl.classList.remove("hidden");
@@ -1282,11 +1791,14 @@
 
     window.logout = () => {
       if (transitTimer) { clearInterval(transitTimer); transitTimer = null; }
+      if (puzzleElapsedTimer) { clearInterval(puzzleElapsedTimer); puzzleElapsedTimer = null; }
       currentKey = null;
       activeCase = null;
+      activePuzzle = null;
       if (scrambleInterval) { clearInterval(scrambleInterval); scrambleInterval = null; }
       document.getElementById("status-banners").innerHTML = "";
       document.getElementById("transit-modal").classList.add("hidden");
+      document.getElementById("criobank-puzzle-modal").classList.add("hidden");
       document.getElementById("login-key").value = "";
       showView("login");
     };
@@ -1306,7 +1818,7 @@
         if (t === tab) {
           btn.className = "px-4 py-2 rounded-xl text-xs font-bold bg-sky-600 text-white shadow transition flex items-center gap-2";
         } else {
-          btn.className = "px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 transition flex items-center gap-2";
+          btn.className = "px-4 py-2 rounded-xl text-xs font-bold bg-slate-950 text-slate-300 border border-slate-800 hover:border-slate-700 transition flex items-center gap-2";
         }
       });
       if (tab === "map") renderBuildingMap("player-map-mount");
@@ -1338,7 +1850,7 @@
       const team = teams[currentKey];
       document.getElementById("hud-team").textContent = team.name;
       document.getElementById("hud-budget").textContent = `${team.budget} BC`;
-      document.getElementById("hud-progress").textContent = `${team.solved.length} / ${team.deck.length}`;
+      document.getElementById("hud-progress").textContent = `${team.solved.length} / ${CASES.length}`;
       const wrap = document.getElementById("hud-avatar-wrap");
       if (team.avatar && team.avatar.startsWith("data:image/")) {
         wrap.innerHTML = `<img src="${team.avatar}" alt="Escudo" class="w-full h-full object-cover" />`;
@@ -1374,53 +1886,90 @@
       reader.readAsDataURL(file);
     };
 
+    window.setBankFilter = (filter) => {
+      bankFilter = filter;
+      ["ALL", "AVAILABLE", "ANIMAL", "VEGETAL"].forEach(f => {
+        const btn = document.getElementById(`filter-btn-${f}`);
+        if (btn) {
+          btn.className = f === filter
+            ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition"
+            : "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition";
+        }
+      });
+      renderCaseGrid();
+    };
+
+    // =========================================================================
+    // BANCO COMPARTIDO DE 20 EXPEDIENTES (BLOQUEO EXCLUSIVO MIENTRAS SE USA)
+    // =========================================================================
     function renderCaseGrid() {
       const grid = document.getElementById("cases-grid");
       const team = teams[currentKey];
+      if (!grid || !team) return;
       grid.innerHTML = "";
 
-      team.deck.forEach(caseId => {
-        const c = CASES.find(item => item.id === caseId);
-        const isSolved = team.solved.includes(c.id);
-        const cooldown = Number(team.failedCooldowns?.[c.id] || 0);
-        const isLockedByFail = !isSolved && cooldown > 0;
-        const isBlocked = isSolved || isLockedByFail;
+      const filteredCases = CASES.filter(c => {
+        const lock = bankLocks[c.id];
+        const isSolvedByMe = team.solved.includes(c.id);
+        if (bankFilter === "ANIMAL") return c.type === "ANIMAL";
+        if (bankFilter === "VEGETAL") return c.type === "VEGETAL";
+        if (bankFilter === "AVAILABLE") return !lock && !isSolvedByMe;
+        return true;
+      });
+
+      filteredCases.forEach(c => {
+        const isSolvedByMe = team.solved.includes(c.id);
+        const lock = bankLocks[c.id];
+        const lockedByOther = lock && lock.teamKey !== currentKey;
+        const lockedByMe = lock && lock.teamKey === currentKey;
+        const isBlocked = isSolvedByMe || lockedByOther;
 
         const badgeColor = c.type === "ANIMAL"
           ? "bg-rose-500/15 text-rose-400 border-rose-500/30"
           : "bg-emerald-500/15 text-emerald-400 border-emerald-500/30";
 
-        let statusTag = `<span class="text-[11px] text-slate-500 mono">${c.id}</span>`;
-        let btnText = "🚶 Ir al Criobanco (20s) →";
-        if (isSolved) {
-          statusTag = `<span class="text-xs font-bold text-emerald-400">✓ RESUELTO</span>`;
-          btnText = "Archivado";
-        } else if (isLockedByFail) {
-          statusTag = `<span class="text-[11px] font-bold text-rose-400">🔒 Faltan ${cooldown} exp.</span>`;
-          btnText = `Desbloqueo en ${cooldown} exp.`;
+        let statusTag = `<span class="text-[11px] font-bold text-emerald-400">● Libre</span>`;
+        let descText = "Disponible en el Criobanco. Supera el mini-reto para extraerla.";
+        let btnText = "🧩 Extraer Muestra →";
+        let btnClass = "bg-sky-600 hover:bg-sky-500 text-white shadow";
+
+        if (isSolvedByMe) {
+          statusTag = `<span class="text-xs font-bold text-sky-400">✓ RESUELTO</span>`;
+          descText = "Ya habéis diagnosticado este expediente correctamente.";
+          btnText = "Completado por vosotros";
+          btnClass = "bg-slate-800 text-slate-500 cursor-not-allowed";
+        } else if (lockedByOther) {
+          statusTag = `<span class="text-[11px] font-bold text-amber-400">🔒 EN USO</span>`;
+          descText = `Bloqueado por ${lock.teamName} hasta que finalice su análisis.`;
+          btnText = `En manos de ${lock.teamName}`;
+          btnClass = "bg-amber-950/50 text-amber-400/80 border border-amber-500/30 cursor-not-allowed";
+        } else if (lockedByMe) {
+          statusTag = `<span class="text-[11px] font-bold text-sky-300">🔬 TU MUESTRA</span>`;
+          descText = "Tenéis este expediente reservado. Continuad su análisis.";
+          btnText = "Continuar Expediente →";
+          btnClass = "bg-emerald-600 hover:bg-emerald-500 text-white shadow";
         }
 
         const card = document.createElement("div");
-        card.className = `p-4 rounded-xl border transition flex flex-col justify-between ${
-          isSolved ? "bg-slate-900/40 border-emerald-500/30 opacity-70"
-          : isLockedByFail ? "bg-rose-950/15 border-rose-500/30 opacity-80"
+        card.className = `p-4 rounded-2xl border transition flex flex-col justify-between ${
+          isSolvedByMe ? "bg-slate-900/40 border-sky-500/25 opacity-75"
+          : lockedByOther ? "bg-amber-950/15 border-amber-500/35 opacity-85"
+          : lockedByMe ? "bg-sky-950/30 border-sky-400 shadow-lg"
           : "bg-slate-950 border-slate-800 hover:border-sky-500/50"
         }`;
 
         card.innerHTML = `
           <div>
             <div class="flex justify-between items-center mb-2.5">
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${badgeColor}">${c.type}</span>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${badgeColor}">${c.type} · ${c.id}</span>
               ${statusTag}
             </div>
-            <h3 class="font-bold text-white text-sm mb-2">${c.title}</h3>
-            <p class="text-xs text-slate-400 mb-4">Muestra almacenada en el Criobanco Central. Desplazamiento obligatorio de 20s.</p>
+            <h3 class="font-bold text-white text-sm mb-1.5">${esc(c.title)}</h3>
+            <p class="text-xs text-slate-400 mb-4 leading-relaxed">${esc(descText)}</p>
           </div>
           <button ${isBlocked ? "disabled" : ""} onclick="startSampleRetrieval('${c.id}')"
-            class="w-full py-2 rounded-lg text-xs font-bold transition ${
-              isBlocked ? "bg-slate-800 text-slate-500 cursor-not-allowed" : "bg-sky-600 hover:bg-sky-500 text-white"
-            }">
-            ${btnText}
+            class="w-full py-2.5 px-3 rounded-xl text-xs font-bold transition truncate ${btnClass}">
+            ${esc(btnText)}
           </button>
         `;
         grid.appendChild(card);
@@ -1428,48 +1977,69 @@
     }
 
     // =========================================================================
-    // SALIDA AL CRIOBANCO (20 SEGUNDOS)
+    // EXTRACCIÓN DEL CRIOBANCO (BLOQUEO ATÓMICO + MINI-PUZZLE DE BIOLOGÍA)
     // =========================================================================
-    window.startSampleRetrieval = (caseId) => {
+    window.startSampleRetrieval = async (caseId) => {
       const team = teams[currentKey];
-      if (isTeamAway(team)) return;
-      if (team.pending) {
-        if (team.pending.id === caseId) { enterCaseWorkspace(caseId); return; }
-        notify("Tenéis un expediente abierto en vuestra mesa. Terminadlo antes de ir a por otro.");
+      if (!team || isTeamAway(team)) return;
+
+      const existingId = team.pending?.id || team.activeCaseId;
+      if (existingId) {
+        if (existingId === caseId) { enterCaseWorkspace(caseId); return; }
+        notify("Ya tenéis un expediente reservado en vuestra mesa. Terminadlo antes de coger otro.");
         return;
       }
-      if ((team.failedCooldowns?.[caseId] || 0) > 0) {
-        notify("Este expediente sigue bloqueado. Completad otros casos primero.");
+
+      if (team.solved.includes(caseId)) {
+        notify("Ya habéis resuelto este expediente anteriormente.");
+        return;
+      }
+
+      // Transacción atómica para bloquear el expediente en el banco compartido
+      const lockRef = ref(db, "histologia_session/bankLocks/" + caseId);
+      const tx = await runTransaction(lockRef, (currentLock) => {
+        if (currentLock && currentLock.teamKey !== currentKey) {
+          return; // Otro equipo lo cogió milisegundos antes
+        }
+        return {
+          teamKey: currentKey,
+          teamName: team.name,
+          lockedAt: Date.now()
+        };
+      });
+
+      if (!tx.committed) {
+        notify("⚠️ ¡Demasiado tarde! Otro equipo acaba de coger ese expediente del Criobanco.");
+        renderCaseGrid();
         return;
       }
 
       const targetCase = CASES.find(c => c.id === caseId);
-      const until = Date.now() + CRIOBANK_SECONDS * 1000;
+      const startTs = Date.now();
       team.location = "CRIOBANK";
-      team.awayUntil = until;
+      team.awayStart = startTs;
+      team.awayUntil = 0;
       team.transitCaseId = caseId;
-      saveTeam(currentKey, { location: "CRIOBANK", awayUntil: until, transitCaseId: caseId });
-
-      startMandatoryTransit({
-        mode: "CRIOBANK",
-        durationSec: CRIOBANK_SECONDS,
-        until,
-        label: `Recogiendo: ${targetCase.title}`,
-        onComplete: () => enterCaseWorkspace(caseId)
+      saveTeam(currentKey, {
+        location: "CRIOBANK",
+        awayStart: startTs,
+        awayUntil: 0,
+        transitCaseId: caseId
       });
+
+      openCriobankPuzzleModal(targetCase, startTs);
     };
 
     function formatTeamPosition(data, now) {
-      if (isTeamAway(data, now)) {
+      if (data.location === "CRIOBANK") {
+        const secs = Math.max(0, Math.floor((now - (data.awayStart || now)) / 1000));
+        return `<span class="text-sky-300 font-bold">🧩 Criobanco (${secs}s)</span>`;
+      }
+      if (isTeamAway(data, now) && String(data.location).startsWith("SABOTAGING:")) {
         const secs = Math.ceil((data.awayUntil - now) / 1000);
-        if (data.location === "CRIOBANK") {
-          return `<span class="text-sky-300 font-bold">❄️ Criobanco (${secs}s)</span>`;
-        }
-        if (String(data.location).startsWith("SABOTAGING:")) {
-          const targetK = data.location.split(":")[1];
-          const targetName = teams[targetK]?.name || targetK;
-          return `<span class="text-rose-400 font-bold">🕵️ Saboteando ${esc(targetName)} (${secs}s)</span>`;
-        }
+        const targetK = data.location.split(":")[1];
+        const targetName = teams[targetK]?.name || targetK;
+        return `<span class="text-rose-400 font-bold">🕵️ Saboteando ${esc(targetName)} (${secs}s)</span>`;
       }
       if (isTeamShielded(data, now)) {
         const sSecs = Math.ceil((data.shieldUntil - now) / 1000);
@@ -1479,7 +2049,7 @@
     }
 
     // =========================================================================
-    // PLANO PIXEL-ART TOP-DOWN RPG (INSPIRADO EN LABORATORIO CIENTÍFICO RPG)
+    // PLANO ARQUITECTÓNICO PROFESIONAL DEL COMPLEJO
     // =========================================================================
     function renderBuildingMap(mountId) {
       const mount = document.getElementById(mountId);
@@ -1488,30 +2058,32 @@
       const entries = Object.entries(teams);
       const isTeacherView = currentKey === TEACHER;
 
-      const inCriobank = entries.filter(([, t]) => isTeamAway(t, now) && t.location === "CRIOBANK");
+      const inCriobank = entries.filter(([, t]) => t.location === "CRIOBANK");
       const inCorridors = entries.filter(([, t]) => isTeamAway(t, now) && String(t.location).startsWith("SABOTAGING:"));
 
       const criobankTokens = inCriobank.length
         ? inCriobank.map(([, t]) => {
-            const secs = Math.ceil((t.awayUntil - now) / 1000);
+            const secs = Math.max(0, Math.floor((now - (t.awayStart || now)) / 1000));
             return `
-              <div class="sprite-bob flex flex-col items-center bg-slate-900/90 border-2 border-cyan-400 px-3 py-1.5 rounded-xl shadow-lg">
-                ${renderAvatarHTML(t.avatar, "w-10 h-10", "border-cyan-300")}
-                <span class="text-[11px] font-extrabold text-white mt-1 max-w-[110px] truncate">${esc(t.name)}</span>
-                <span class="text-[10px] mono text-cyan-300 font-bold">❄️ ${secs}s</span>
+              <div class="float-token flex items-center gap-2.5 bg-slate-900/95 border border-sky-400/70 px-3.5 py-2 rounded-xl shadow-lg">
+                ${renderAvatarHTML(t.avatar, "w-9 h-9", "border-sky-400")}
+                <div class="text-left">
+                  <div class="text-xs font-bold text-white leading-tight">${esc(t.name)}</div>
+                  <div class="text-[11px] mono text-sky-300">🧩 Resolviendo puzzle · ${secs}s</div>
+                </div>
               </div>`;
           }).join("")
-        : `<div class="text-xs font-bold text-slate-600 bg-white/70 px-3 py-1.5 rounded-lg border border-slate-400">Cápsulas criogénicas en reposo</div>`;
+        : `<div class="text-xs text-slate-400 bg-slate-950/70 px-4 py-2 rounded-xl border border-slate-800">Sin equipos extrayendo muestras en este momento</div>`;
 
       const corridorTokens = inCorridors.length
-        ? `<div class="flex flex-wrap justify-center gap-2 py-1.5">
+        ? `<div class="flex flex-wrap justify-center gap-2.5 py-2">
             ${inCorridors.map(([, t]) => {
               const secs = Math.ceil((t.awayUntil - now) / 1000);
               const targetK = t.location.split(":")[1];
               const targetName = teams[targetK]?.name || targetK;
               return `
-                <div class="sprite-bob flex items-center gap-2 bg-rose-950 border-2 border-rose-500 px-3 py-1 rounded-lg text-xs text-white shadow">
-                  ${renderAvatarHTML(t.avatar, "w-6 h-6", "border-rose-300")}
+                <div class="float-token flex items-center gap-2 bg-rose-950/90 border border-rose-500/70 px-3.5 py-1.5 rounded-full text-xs text-white shadow">
+                  ${renderAvatarHTML(t.avatar, "w-6 h-6", "border-rose-400")}
                   <span class="font-bold">${esc(t.name)}</span>
                   <span class="text-rose-300">→ ${esc(targetName)}</span>
                   <span class="mono text-amber-300 font-bold">${secs}s</span>
@@ -1523,171 +2095,150 @@
       const labsHTML = entries.map(([key, data], idx) => {
         const isMe = !isTeacherView && key === currentKey;
         const isAway = isTeamAway(data, now);
-        const awaySecs = isAway ? Math.ceil((data.awayUntil - now) / 1000) : 0;
+        const awaySecs = data.location === "CRIOBANK"
+          ? Math.max(0, Math.floor((now - (data.awayStart || now)) / 1000))
+          : (isAway ? Math.ceil((data.awayUntil - now) / 1000) : 0);
         const activeIntruder = data.intruderKey && data.intruderUntil > now ? teams[data.intruderKey] : null;
         const shielded = isTeamShielded(data, now);
 
-        let roomOccupantHTML = "";
-        if (!isAway) {
-          roomOccupantHTML = `
-            <div class="flex flex-col items-center">
-              <div class="relative">
-                ${renderAvatarHTML(data.avatar, "w-12 h-12", isMe ? "border-sky-600" : "border-emerald-600")}
-                <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded bg-emerald-600 border border-slate-900 text-white text-[10px] font-black flex items-center justify-center shadow">🔒</span>
+        let statusBadge = `<span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Custodiado</span>`;
+        let centerVisual = `
+          <div class="flex items-center gap-3">
+            <div class="relative">
+              ${renderAvatarHTML(data.avatar, "w-12 h-12", isMe ? "border-sky-400" : "border-emerald-500/70")}
+              <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-600 border-2 border-slate-900 text-white text-[10px] flex items-center justify-center">🔒</span>
+            </div>
+            <div class="text-left">
+              <div class="text-xs font-bold text-slate-200">${data.activeCaseId ? `Analizando ${esc(data.activeCaseId)}` : "Equipo en puesto"}</div>
+              <div class="text-[11px] text-slate-400">${shielded ? `Blindado (${Math.ceil((data.shieldUntil - now)/1000)}s)` : "Acceso protegido"}</div>
+            </div>
+          </div>`;
+
+        if (isAway && activeIntruder) {
+          statusBadge = `<span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 animate-pulse">☣️ Intrusión Activa</span>`;
+          centerVisual = `
+            <div class="float-token flex items-center gap-3">
+              ${renderAvatarHTML(activeIntruder.avatar, "w-12 h-12", "border-rose-500")}
+              <div class="text-left">
+                <div class="text-xs font-bold text-rose-300">Saboteado por ${esc(activeIntruder.name)}</div>
+                <div class="text-[11px] text-slate-400">Sala vulnerada</div>
               </div>
-              <span class="text-[10px] font-extrabold text-emerald-900 bg-emerald-200/90 border border-emerald-500 px-2 py-0.5 rounded mt-1">CUSTODIANDO</span>
             </div>`;
-        } else if (activeIntruder) {
-          roomOccupantHTML = `
-            <div class="sprite-bob flex flex-col items-center">
-              <div class="relative">
-                ${renderAvatarHTML(activeIntruder.avatar, "w-12 h-12", "border-rose-600")}
-                <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded bg-rose-600 border border-slate-900 text-white text-[10px] font-black flex items-center justify-center shadow">☣️</span>
+        } else if (isAway) {
+          statusBadge = `<span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40"><span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-ping"></span> Sin Vigilancia (${awaySecs}s)</span>`;
+          centerVisual = `
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl border-2 border-dashed border-rose-500/70 bg-rose-950/30 flex items-center justify-center text-xl">🚪</div>
+              <div class="text-left">
+                <div class="text-xs font-bold text-rose-300">Laboratorio Despejado</div>
+                <div class="text-[11px] text-slate-400">${data.location === "CRIOBANK" ? "Equipo en Criobanco" : "Equipo en pasillos"}</div>
               </div>
-              <span class="text-[10px] font-extrabold text-white bg-rose-600 border border-rose-900 px-2 py-0.5 rounded mt-1">¡INTRUSO: ${esc(activeIntruder.name)}!</span>
             </div>`;
-        } else {
-          roomOccupantHTML = `
-            <div class="flex flex-col items-center">
-              <div class="w-12 h-12 rounded-lg border-2 border-dashed border-rose-600 bg-rose-100/80 flex items-center justify-center text-xl shadow-inner">
-                🚪
-              </div>
-              <span class="text-[10px] font-extrabold text-rose-800 bg-rose-200/90 border border-rose-500 px-2 py-0.5 rounded mt-1">PUERTA ABIERTA (${awaySecs}s)</span>
-            </div>`;
+        } else if (shielded) {
+          statusBadge = `<span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">🛡️ Cierre Blindado</span>`;
         }
 
         let footerAction = "";
         if (isTeacherView) {
-          footerAction = `<div class="text-[11px] text-center mono font-bold text-slate-700">${isAway ? `Fuera (${awaySecs}s)` : shielded ? "Blindado post-misión" : "En puesto"}</div>`;
+          footerAction = `<div class="text-[11px] text-center mono text-slate-400">${isAway ? `Fuera de sala (${awaySecs}s)` : shielded ? "Protección post-misión" : "Operativo en sala"}</div>`;
         } else if (isMe) {
-          footerAction = `<div class="text-[11px] text-center text-sky-900 font-extrabold">${isAway ? "Vuestra sala (autosabotaje bloqueado)" : shielded ? "Puerta blindada tras misión" : "Vuestro laboratorio"}</div>`;
+          footerAction = `<div class="text-[11px] text-center text-sky-300 font-semibold">${isAway ? "Vuestra sala (autosabotaje deshabilitado)" : "Vuestro módulo de investigación"}</div>`;
         } else if (isAway) {
           if (activeIntruder) {
-            footerAction = `<div class="text-[11px] text-center text-amber-900 font-extrabold bg-amber-200 border border-amber-500 py-1.5 rounded-lg">🚫 Ocupada por ${esc(activeIntruder.name)}</div>`;
+            footerAction = `<div class="text-[11px] text-center text-amber-300 font-semibold bg-amber-500/10 border border-amber-500/30 py-1.5 rounded-xl">🚫 Ocupado por ${esc(activeIntruder.name)}</div>`;
           } else {
             footerAction = `
-              <button onclick="openSabotageFor('${esc(key)}')" class="w-full py-2 rounded-lg bg-rose-600 hover:bg-rose-500 border-b-4 border-rose-900 active:border-b-0 text-white text-xs font-extrabold transition">
-                🕵️ Infiltrarse (10s) →
+              <button onclick="openSabotageFor('${esc(key)}')" class="w-full py-2 rounded-xl bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white text-xs font-bold shadow-lg shadow-rose-950/50 transition">
+                🕵️ Infiltrarse en Sala (10s) →
               </button>`;
           }
         } else {
-          footerAction = `<div class="text-[11px] text-center text-slate-600 font-semibold">Acceso cerrado · Equipo dentro</div>`;
+          footerAction = `<div class="text-[11px] text-center text-slate-500">Acceso cerrado · Equipo en el interior</div>`;
         }
 
         return `
-          <div class="rpg-room-shell rounded-xl overflow-hidden flex flex-col justify-between ${
-            isAway ? "rpg-room-attacked" : isMe ? "rpg-room-mine" : ""
+          <div class="lab-bay rounded-2xl p-4 flex flex-col justify-between space-y-3.5 ${
+            isAway ? "lab-bay-vulnerable" : isMe ? "lab-bay-mine" : shielded ? "lab-bay-shielded" : ""
           }">
-            <!-- PARED SUPERIOR DE LA SALA CON MONITORES PIXEL-ART -->
-            <div class="rpg-wall-banner px-3 py-2 flex justify-between items-center text-white">
-              <div class="flex items-center gap-1.5">
-                <span class="inline-block w-6 h-4 bg-emerald-900 border-2 border-slate-900 rounded-xs text-[8px] font-mono text-emerald-300 flex items-center justify-center">L0${idx + 1}</span>
-                <span class="inline-block w-5 h-4 bg-sky-900 border-2 border-slate-900 rounded-xs text-[8px] font-mono text-sky-200 flex items-center justify-center">📈</span>
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">MÓDULO 0${idx + 1}</span>
+                  ${isMe ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40">TÚ</span>' : ""}
+                </div>
+                <h3 class="font-bold text-white text-sm mt-1.5 truncate max-w-[190px]">${esc(data.name)}</h3>
               </div>
-              <span class="mono text-[11px] font-extrabold bg-slate-900/90 text-emerald-300 px-2 py-0.5 rounded border border-slate-700">${esc(data.budget)} BC · ${data.solved.length}/${data.deck.length}</span>
+              <div class="text-right">
+                <div class="mono text-xs font-extrabold text-emerald-400">${esc(data.budget)} BC</div>
+                <div class="mono text-[10px] text-slate-400">${data.solved.length} aciertos</div>
+              </div>
             </div>
 
-            <!-- INTERIOR CON MESA CENTRAL Y PUESTO DE MICROSCOPIO -->
-            <div class="p-3.5 flex-1 flex flex-col justify-between space-y-2.5">
-              <div class="text-center">
-                <div class="font-extrabold text-slate-900 text-sm truncate">${esc(data.name)}</div>
-                ${isMe ? '<span class="inline-block text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-sky-600 text-white">TU LABORATORIO</span>' : ""}
-              </div>
+            <div class="bg-slate-950/80 border border-slate-800/90 rounded-xl p-3 flex items-center justify-between gap-2">
+              ${centerVisual}
+            </div>
 
-              <!-- MESA HEXAGONAL / BANCO DE TRABAJO RPG -->
-              <div class="relative bg-slate-100/90 border-2 border-slate-400 rounded-xl p-3 flex items-center justify-around shadow-inner">
-                <div class="flex flex-col items-center text-[10px] font-bold text-slate-600">
-                  <span class="text-lg">🔬</span>
-                  <span class="mono">Óptica</span>
-                </div>
-                ${roomOccupantHTML}
-                <div class="flex flex-col items-center text-[10px] font-bold text-slate-600">
-                  <span class="text-lg">🧪</span>
-                  <span class="mono">Probetas</span>
-                </div>
-              </div>
+            <div class="flex items-center justify-between pt-1">
+              ${statusBadge}
+              <span class="mono text-[10px] text-slate-500">${esc(key)}</span>
+            </div>
 
-              <div class="pt-1 border-t-2 border-slate-300">
-                ${footerAction}
-              </div>
+            <div class="pt-2 border-t border-slate-800/80">
+              ${footerAction}
             </div>
           </div>`;
       }).join("");
 
+      const freeCount = CASES.filter(c => !bankLocks[c.id]).length;
+
       mount.innerHTML = `
-        <div class="pixel-arena rounded-2xl overflow-hidden">
-          <!-- MURO NORTE DEL COMPLEJO: PIZARRAS DE DATOS, SERVIDORES Y PLANTA -->
-          <div class="bg-slate-800 border-b-4 border-slate-950 px-5 py-3 flex flex-wrap justify-between items-center gap-3">
-            <div class="flex items-center gap-3">
-              <!-- Pizarras gráficas estilo laboratorio RPG -->
-              <div class="hidden sm:flex items-center gap-1.5">
-                <div class="w-12 h-8 bg-emerald-900 border-2 border-slate-950 rounded p-1 flex flex-col justify-between">
-                  <div class="h-1 w-6 bg-emerald-400"></div>
-                  <div class="h-2 w-8 border border-emerald-400/70"></div>
-                </div>
-                <div class="w-12 h-8 bg-sky-900 border-2 border-slate-950 rounded p-1 flex flex-col justify-between">
-                  <div class="h-1 w-7 bg-sky-300"></div>
-                  <div class="h-2 w-6 border border-sky-300/70"></div>
-                </div>
-                <span class="text-xl" title="Planta de laboratorio">🪴</span>
+        <div class="blueprint-shell rounded-2xl overflow-hidden">
+          <!-- CABECERA TÉCNICA DEL PLANO -->
+          <div class="bg-slate-900/95 border-b border-slate-800 px-6 py-4 flex flex-wrap justify-between items-center gap-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+                <span class="text-[11px] font-bold uppercase tracking-widest text-sky-400">TELEMETRÍA ARQUITECTÓNICA · PLANTA DE HISTOLOGÍA</span>
               </div>
-              <div>
-                <span class="text-[10px] font-extrabold uppercase tracking-widest text-amber-400 block">PLANO TÁCTICO · PLANTA DE INVESTIGACIÓN</span>
-                <h2 class="text-lg md:text-xl font-extrabold text-white">Complejo Histológico y Criobanco Central</h2>
-              </div>
+              <h2 class="text-lg md:text-xl font-bold text-white mt-0.5">Mapa Táctico del Complejo y Criobanco Central</h2>
             </div>
 
-            <div class="flex flex-wrap gap-2.5 text-[11px] bg-slate-950/90 px-3 py-2 rounded-xl border-2 border-slate-700 text-slate-200">
-              <span class="flex items-center gap-1.5 font-bold"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> En Sala</span>
-              <span class="flex items-center gap-1.5 font-bold"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> Criobanco (20s)</span>
-              <span class="flex items-center gap-1.5 font-bold"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span> Puerta Abierta (10s)</span>
+            <div class="flex flex-wrap gap-3 text-[11px] bg-slate-950/90 px-3.5 py-2 rounded-xl border border-slate-800 text-slate-300">
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> En Sala</span>
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-sky-400"></span> En Criobanco (Puzzle)</span>
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span> Sala Sin Vigilancia</span>
             </div>
           </div>
 
-          <!-- SUELO DE BALDOSAS DEL COMPLEJO -->
-          <div class="rpg-floor-tiles p-4 md:p-6 space-y-5">
+          <!-- RETÍCULA DE PLANO PROFESIONAL -->
+          <div class="blueprint-grid p-5 md:p-7 space-y-6">
 
-            <!-- ZONA CENTRAL: CÁPSULAS CRIOGÉNICAS + MESA OCTOGONAL DE ANÁLISIS -->
-            <div class="max-w-3xl mx-auto bg-slate-200/95 border-4 border-slate-800 rounded-2xl p-4 shadow-lg">
-              <div class="flex flex-wrap items-center justify-between gap-4">
-                <!-- Cápsulas Criogénicas estilo tanque azul -->
-                <div class="flex items-center gap-2 shrink-0">
-                  <div class="w-11 h-16 rounded-t-full rounded-b-lg bg-gradient-to-b from-slate-400 via-cyan-300 to-slate-500 border-2 border-slate-900 flex flex-col items-center justify-between py-1 shadow">
-                    <span class="w-6 h-1 bg-slate-700 rounded"></span>
-                    <span class="text-xs font-black text-slate-900">❄️</span>
-                    <span class="w-6 h-1.5 bg-amber-400 border border-slate-900 rounded"></span>
-                  </div>
-                  <div class="w-11 h-16 rounded-t-full rounded-b-lg bg-gradient-to-b from-slate-400 via-cyan-300 to-slate-500 border-2 border-slate-900 flex flex-col items-center justify-between py-1 shadow">
-                    <span class="w-6 h-1 bg-slate-700 rounded"></span>
-                    <span class="text-xs font-black text-slate-900">🧬</span>
-                    <span class="w-6 h-1.5 bg-emerald-400 border border-slate-900 rounded"></span>
+            <!-- NODO CENTRAL: CRIOBANCO DE 20 EXPEDIENTES -->
+            <div class="criobank-hub max-w-3xl mx-auto rounded-2xl p-5 text-center space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sky-500/20 pb-3">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-base">❄️</span>
+                  <div class="text-left">
+                    <h3 class="text-sm font-bold text-white">Criobanco Central de Muestras</h3>
+                    <p class="text-[11px] text-sky-300/80">Extracción mediante reto de Biología · Bloqueo exclusivo por expediente</p>
                   </div>
                 </div>
+                <span class="mono text-xs font-bold px-3 py-1 rounded-lg bg-slate-950/90 text-emerald-400 border border-emerald-500/30">
+                  ${freeCount} / ${CASES.length} libres
+                </span>
+              </div>
 
-                <!-- Mesa Octogonal Central del Criobanco -->
-                <div class="flex-1 text-center space-y-2">
-                  <div class="inline-block px-3 py-1 rounded-md bg-slate-900 text-cyan-300 text-xs font-extrabold uppercase tracking-wider border border-cyan-500/40">
-                    ❄️ Criobanco Central & Consola Octogonal
-                  </div>
-                  <div class="flex flex-wrap justify-center gap-2.5 items-center">
-                    ${criobankTokens}
-                  </div>
-                </div>
-
-                <!-- Terminales de datos derecha -->
-                <div class="hidden sm:flex flex-col gap-1.5 shrink-0">
-                  <div class="w-12 h-7 bg-slate-700 border-2 border-slate-900 rounded flex items-center justify-center text-[10px] text-cyan-300 mono">PC-01</div>
-                  <div class="w-12 h-7 bg-slate-700 border-2 border-slate-900 rounded flex items-center justify-center text-[10px] text-emerald-300 mono">PC-02</div>
-                </div>
+              <div class="flex flex-wrap justify-center gap-3 pt-1">
+                ${criobankTokens}
               </div>
             </div>
 
-            <!-- PASILLO PRINCIPAL DE CONEXIÓN ENTRE SALAS -->
-            <div class="rpg-corridor-tiles max-w-4xl mx-auto min-h-[26px] rounded-lg px-3 flex flex-col items-center justify-center">
-              ${corridorTokens || '<span class="text-[10px] font-mono font-bold uppercase tracking-widest text-slate-600 py-0.5">══ PASILLO CENTRAL DE ACCESO A LABORATORIOS ══</span>'}
+            <!-- CORREDOR DE CONEXIÓN -->
+            <div class="corridor-bus max-w-4xl mx-auto min-h-[30px] rounded-xl px-4 flex flex-col items-center justify-center">
+              ${corridorTokens || '<span class="text-[10px] mono uppercase tracking-widest text-slate-400 py-1">CORREDOR PRINCIPAL DE DISTRIBUCIÓN · SENSORES DE PASO ACTIVOS</span>'}
             </div>
 
-            <!-- SALAS DE LABORATORIO DE LOS EQUIPOS -->
+            <!-- MÓDULOS DE LABORATORIO DE LOS EQUIPOS -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               ${labsHTML}
             </div>
@@ -1698,22 +2249,13 @@
     // =========================================================================
     // FLUJO DE CASO Y REGISTRO EN HISTORIAL
     // =========================================================================
-    function advanceFailedCooldowns(team, completedCaseId) {
-      const next = {};
-      Object.entries(team.failedCooldowns || {}).forEach(([fid, rem]) => {
-        if (fid !== completedCaseId && rem > 1) {
-          next[fid] = rem - 1;
-        }
-      });
-      team.failedCooldowns = next;
-      return next;
-    }
-
     function enterCaseWorkspace(caseId) {
       activeCase = CASES.find(c => c.id === caseId);
+      if (!activeCase) return;
       caseState = { invested: 0, context: false, zoom: false, stain: false, insurance: false };
 
       switchPlayerTab("cases");
+      updateFriendlyGuide();
       document.getElementById("case-selector-panel").classList.add("hidden");
       document.getElementById("case-workspace").classList.remove("hidden");
 
@@ -1744,6 +2286,8 @@
       document.getElementById("step-diagnosis").classList.add("hidden");
       document.getElementById("diagnosis-feedback").classList.add("hidden");
       document.getElementById("btn-submit-diagnosis").disabled = false;
+      document.getElementById("btn-submit-diagnosis").classList.remove("hidden");
+      document.getElementById("btn-back-to-bank").classList.add("hidden");
 
       populateSelect("ans-tissue", activeCase.options.tissue);
       populateSelect("ans-structure", activeCase.options.structure);
@@ -1847,7 +2391,7 @@
       applyView();
     };
 
-    window.submitDiagnosis = () => {
+    window.submitDiagnosis = async () => {
       const val = (id) => parseInt(document.getElementById(id).value, 10);
       const t = val("ans-tissue"), s = val("ans-structure"), f = val("ans-function");
       if (t === -1 || s === -1 || f === -1) { notify("Completad las 3 respuestas antes de enviar."); return; }
@@ -1866,13 +2410,16 @@
         const netGain = reward - caseState.invested;
         team.budget += reward;
         if (!team.solved.includes(activeCase.id)) team.solved.push(activeCase.id);
-        const updatedCooldowns = advanceFailedCooldowns(team, activeCase.id);
         delete team.pending;
-        Object.assign(upd, { budget: increment(reward), solved: team.solved, failedCooldowns: updatedCooldowns, pending: null });
+        team.activeCaseId = "";
+        Object.assign(upd, { budget: increment(reward), solved: team.solved, pending: null, activeCaseId: "" });
         fb.className = "p-4 rounded-xl text-xs leading-relaxed bg-emerald-950/70 border border-emerald-500/40 text-emerald-200";
-        fb.innerHTML = `<strong>✅ ¡DIAGNÓSTICO CORRECTO!</strong> Habéis ingresado <strong>+${reward} BC</strong> (beneficio neto +${netGain} BC).${answer}`;
+        fb.innerHTML = `<strong>✅ ¡DIAGNÓSTICO CORRECTO!</strong> Habéis ingresado <strong>+${reward} BC</strong> (beneficio neto +${netGain} BC). El expediente queda liberado en el Criobanco para otros equipos.${answer}`;
         document.getElementById("btn-submit-diagnosis").disabled = true;
+        document.getElementById("btn-submit-diagnosis").classList.add("hidden");
+        document.getElementById("btn-back-to-bank").classList.remove("hidden");
         revealAll();
+        await releaseBankCase(activeCase.id, currentKey);
 
         pushActivityLog({
           category: "CASE",
@@ -1891,18 +2438,19 @@
         caseState.insurance = false;
         if (team.pending) { team.pending.insurance = false; upd["pending/insurance"] = false; }
         fb.className = "p-4 rounded-xl text-xs leading-relaxed bg-amber-950/70 border border-amber-500/40 text-amber-200";
-        fb.innerHTML = `<strong>🛡️ SEGURO USADO:</strong> Habéis acertado <strong>${hits}/3</strong> apartados. Mantenéis vuestra inversión para corregirlo.`;
+        fb.innerHTML = `<strong>🛡️ SEGURO USADO:</strong> Habéis acertado <strong>${hits}/3</strong> apartados. Mantenéis vuestra inversión y el expediente sigue reservado para corregirlo.`;
       } else {
         pen.noStainNext = false;
-        const updatedCooldowns = advanceFailedCooldowns(team, activeCase.id);
-        updatedCooldowns[activeCase.id] = 2;
-        team.failedCooldowns = updatedCooldowns;
         delete team.pending;
-        Object.assign(upd, { failedCooldowns: updatedCooldowns, pending: null });
+        team.activeCaseId = "";
+        Object.assign(upd, { pending: null, activeCaseId: "" });
         fb.className = "p-4 rounded-xl text-xs leading-relaxed bg-rose-950/70 border border-rose-500/40 text-rose-200";
-        fb.innerHTML = `<strong>❌ DICTAMEN INCORRECTO:</strong> perdéis los ${caseState.invested} BC apostados. Este expediente queda bloqueado hasta que completéis <strong>2 expedientes diferentes</strong>.${answer}`;
+        fb.innerHTML = `<strong>❌ DICTAMEN INCORRECTO:</strong> perdéis los ${caseState.invested} BC apostados. El expediente vuelve a estar libre en el Criobanco.${answer}`;
         document.getElementById("btn-submit-diagnosis").disabled = true;
+        document.getElementById("btn-submit-diagnosis").classList.add("hidden");
+        document.getElementById("btn-back-to-bank").classList.remove("hidden");
         revealAll();
+        await releaseBankCase(activeCase.id, currentKey);
 
         pushActivityLog({
           category: "CASE",
@@ -1928,6 +2476,7 @@
       activeCase = null;
       document.getElementById("case-workspace").classList.add("hidden");
       document.getElementById("case-selector-panel").classList.remove("hidden");
+      updateFriendlyGuide();
       renderCaseGrid();
     };
 
@@ -2067,15 +2616,13 @@
     // =========================================================================
     function describeTeamActivity(data, now) {
       const tags = [];
-      if (isTeamAway(data, now)) {
-        if (data.location === "CRIOBANK") {
-          tags.push(`<span class="text-sky-300 font-semibold">❄️ Recogiendo muestra en Criobanco</span>`);
-        } else {
-          tags.push(`<span class="text-rose-300 font-semibold">🕵️ Operación en laboratorio rival</span>`);
-        }
-      } else if (data.pending && data.pending.id) {
-        const c = CASES.find(item => item.id === data.pending.id);
-        tags.push(`<span class="text-sky-300 font-semibold">🔬 Analizando ${esc(data.pending.id)}${c ? ": " + esc(c.title.replace(/^Expediente #\d+:\s*/, "")) : ""}</span>`);
+      if (data.location === "CRIOBANK") {
+        tags.push(`<span class="text-sky-300 font-semibold">🧩 Resolviendo puzzle en Criobanco</span>`);
+      } else if (isTeamAway(data, now)) {
+        tags.push(`<span class="text-rose-300 font-semibold">🕵️ Operación en laboratorio rival</span>`);
+      } else if (data.activeCaseId) {
+        const c = CASES.find(item => item.id === data.activeCaseId);
+        tags.push(`<span class="text-sky-300 font-semibold">🔬 Analizando ${esc(data.activeCaseId)}${c ? ": " + esc(c.title.replace(/^Expediente #\d+:\s*/, "")) : ""}</span>`);
       } else {
         tags.push(`<span class="text-slate-400">En su laboratorio</span>`);
       }
@@ -2096,7 +2643,6 @@
 
       tbody.innerHTML = sorted.map(([key, data], index) => {
         const isMe = key === currentKey;
-        const lockedCount = Object.keys(data.failedCooldowns || {}).length;
         return `
           <tr class="${isMe ? "bg-sky-950/30" : "hover:bg-slate-800/40"}">
             <td class="p-4 font-extrabold mono ${index === 0 ? "text-amber-400" : "text-slate-400"}">#${index + 1}</td>
@@ -2111,8 +2657,7 @@
             </td>
             <td class="p-4 text-xs">${formatTeamPosition(data, now)}</td>
             <td class="p-4 mono text-slate-300">
-              <span class="text-emerald-400 font-bold">${data.solved.length}</span> / ${data.deck.length}
-              ${lockedCount ? `<span class="text-rose-400 text-xs ml-1">(🔒${lockedCount})</span>` : ""}
+              <span class="text-emerald-400 font-bold">${data.solved.length}</span> / ${CASES.length}
             </td>
             <td class="p-4 text-xs">${describeTeamActivity(data, now)}</td>
             <td class="p-4 text-right mono font-extrabold text-emerald-400">${esc(data.budget)} BC</td>
@@ -2135,7 +2680,7 @@
       const now = Date.now();
       if (!target || isTeamAway(attacker, now)) return;
       if (!isTeamAway(target, now)) {
-        notify("¡Demasiado tarde! Ese equipo ya ha regresado a su laboratorio.");
+        notify("¡Demasiado tarde! Ese equipo resolvió su puzzle y ya ha regresado a su laboratorio.");
         renderBuildingMap("player-map-mount");
         return;
       }
@@ -2180,8 +2725,8 @@
       const txResult = await runTransaction(targetRef, (currentTarget) => {
         if (!currentTarget) return currentTarget;
         const ts = Date.now();
-        const targetAway = Number(currentTarget.awayUntil || 0) > ts &&
-          (currentTarget.location === "CRIOBANK" || String(currentTarget.location || "").startsWith("SABOTAGING:"));
+        const targetAway = currentTarget.location === "CRIOBANK" ||
+          (Number(currentTarget.awayUntil || 0) > ts && String(currentTarget.location || "").startsWith("SABOTAGING:"));
         if (!targetAway) return;
         if (currentTarget.intruderKey && Number(currentTarget.intruderUntil || 0) > ts && currentTarget.intruderKey !== currentKey) {
           return;
@@ -2196,7 +2741,7 @@
 
       if (!txResult.committed) {
         closeSabotageModal();
-        notify("⚠️ No pudisteis entrar: o el equipo rival ya volvió o otro comando entró antes en su laboratorio.");
+        notify("⚠️ No pudisteis entrar: el equipo rival ya volvió de su puzzle o otro comando entró antes.");
         renderBuildingMap("player-map-mount");
         return;
       }
@@ -2227,8 +2772,7 @@
       });
       closeSabotageModal();
 
-      startMandatoryTransit({
-        mode: "SABOTAGE",
+      startSabotageTransit({
         durationSec: SABOTAGE_SECONDS,
         until: returnUntil,
         label: `Infiltración en ${target.name} · Regresando a vuestro laboratorio...`
@@ -2236,7 +2780,7 @@
     };
 
     // =========================================================================
-    // PANEL DEL PROFESOR: TESORERÍA SELECTIVA + CONTROL TOTAL DE EQUIPOS
+    // PANEL DEL PROFESOR: BANCO DE 20 EXPEDIENTES, TESORERÍA Y CONTROL
     // =========================================================================
     window.setTeacherAmount = (val) => {
       document.getElementById("teacher-bc-amount").value = val;
@@ -2294,7 +2838,36 @@
       notify(`${actionVerb} aplicada a ${affectedNames.length} equipo(s).`);
     };
 
-    // Acciones individuales del profesor sobre cada equipo y sus expedientes
+    window.teacherReleaseCase = async (caseId) => {
+      if (currentKey !== TEACHER) return;
+      const lock = bankLocks[caseId];
+      await releaseBankCase(caseId);
+      if (lock && lock.teamKey && teams[lock.teamKey]) {
+        const tk = lock.teamKey;
+        teams[tk].location = "LAB";
+        teams[tk].awayStart = 0;
+        teams[tk].awayUntil = 0;
+        teams[tk].transitCaseId = "";
+        teams[tk].activeCaseId = "";
+        delete teams[tk].pending;
+        saveTeam(tk, { location: "LAB", awayStart: 0, awayUntil: 0, transitCaseId: "", activeCaseId: "", pending: null });
+      }
+      renderTeacherPanel();
+      notify(`Expediente ${caseId} liberado en el Criobanco.`);
+    };
+
+    window.teacherReleaseAllLocks = async () => {
+      if (currentKey !== TEACHER) return;
+      await set(ref(db, "histologia_session/bankLocks"), {});
+      Object.entries(teams).forEach(([tk, t]) => {
+        if (t.location === "CRIOBANK" || t.activeCaseId || t.pending) {
+          saveTeam(tk, { location: "LAB", awayStart: 0, awayUntil: 0, transitCaseId: "", activeCaseId: "", pending: null });
+        }
+      });
+      renderTeacherPanel();
+      notify("Todos los expedientes del Criobanco han sido liberados.");
+    };
+
     window.teacherClearDebuffs = (key) => {
       if (currentKey !== TEACHER || !teams[key]) return;
       teams[key].debuffsReceived = { blurUntil: 0, scrambleUntil: 0, freezeUntil: 0 };
@@ -2307,71 +2880,35 @@
       notify(`Sabotajes y penalizaciones limpiados para ${teams[key].name}.`);
     };
 
-    window.teacherForceReturnLab = (key) => {
+    window.teacherForceReturnLab = async (key) => {
       if (currentKey !== TEACHER || !teams[key]) return;
+      const heldId = teams[key].transitCaseId || teams[key].activeCaseId;
+      if (heldId) await releaseBankCase(heldId, key);
       teams[key].location = "LAB";
+      teams[key].awayStart = 0;
       teams[key].awayUntil = 0;
       teams[key].transitCaseId = "";
+      teams[key].activeCaseId = "";
       teams[key].intruderKey = "";
       teams[key].intruderUntil = 0;
-      saveTeam(key, { location: "LAB", awayUntil: 0, transitCaseId: "", intruderKey: "", intruderUntil: 0 });
+      saveTeam(key, { location: "LAB", awayStart: 0, awayUntil: 0, transitCaseId: "", activeCaseId: "", intruderKey: "", intruderUntil: 0 });
       renderTeacherPanel();
       notify(`${teams[key].name} devuelto a su laboratorio.`);
     };
 
-    window.teacherUnlockAllFailed = (key) => {
+    window.teacherCancelPendingCase = async (key) => {
       if (currentKey !== TEACHER || !teams[key]) return;
-      teams[key].failedCooldowns = {};
-      saveTeam(key, { failedCooldowns: {} });
-      renderTeacherPanel();
-      notify(`Todos los expedientes bloqueados de ${teams[key].name} han sido desbloqueados.`);
-    };
-
-    window.teacherCancelPendingCase = (key) => {
-      if (currentKey !== TEACHER || !teams[key] || !teams[key].pending) return;
-      const refund = Number(teams[key].pending.invested || 0);
+      const heldId = teams[key].pending?.id || teams[key].activeCaseId || teams[key].transitCaseId;
+      const refund = Number(teams[key].pending?.invested || 0);
+      if (heldId) await releaseBankCase(heldId, key);
       delete teams[key].pending;
+      teams[key].activeCaseId = "";
+      teams[key].transitCaseId = "";
+      teams[key].location = "LAB";
       teams[key].budget += refund;
-      saveTeam(key, { pending: null, budget: increment(refund) });
+      saveTeam(key, { pending: null, activeCaseId: "", transitCaseId: "", location: "LAB", budget: increment(refund) });
       renderTeacherPanel();
-      notify(`Expediente en curso cancelado para ${teams[key].name} (reembolsados ${refund} BC).`);
-    };
-
-    window.teacherSetCaseStatus = (teamKey, caseId, status) => {
-      if (currentKey !== TEACHER || !teams[teamKey]) return;
-      const t = teams[teamKey];
-      t.solved = (t.solved || []).filter(id => id !== caseId);
-      t.failedCooldowns = Object.assign({}, t.failedCooldowns || {});
-      delete t.failedCooldowns[caseId];
-
-      const upd = {};
-      if (t.pending && t.pending.id === caseId) {
-        delete t.pending;
-        upd.pending = null;
-      }
-
-      if (status === "SOLVED") {
-        t.solved.push(caseId);
-      } else if (status === "LOCKED") {
-        t.failedCooldowns[caseId] = 2;
-      }
-      upd.solved = t.solved;
-      upd.failedCooldowns = t.failedCooldowns;
-      saveTeam(teamKey, upd);
-      renderTeacherPanel();
-    };
-
-    window.teacherRerollDeck = (teamKey) => {
-      if (currentKey !== TEACHER || !teams[teamKey]) return;
-      if (!confirm(`¿Sortear una nueva baraja de 8 expedientes para "${teams[teamKey].name}"? Se reiniciará su progreso de casos.`)) return;
-      const fresh = buildTeamObject(teams[teamKey].name);
-      teams[teamKey].deck = fresh.deck;
-      teams[teamKey].solved = [];
-      teams[teamKey].failedCooldowns = {};
-      delete teams[teamKey].pending;
-      saveTeam(teamKey, { deck: fresh.deck, solved: [], failedCooldowns: {}, pending: null });
-      renderTeacherPanel();
-      notify(`Nueva baraja asignada a ${teams[teamKey].name}.`);
+      notify(`Expediente liberado para ${teams[key].name}${refund ? ` (reembolsados ${refund} BC)` : ""}.`);
     };
 
     window.createCustomTeam = (e) => {
@@ -2394,10 +2931,12 @@
         .catch(() => notify("Error al guardar el equipo en Firebase."));
     };
 
-    window.deleteTeam = (key) => {
+    window.deleteTeam = async (key) => {
       if (currentKey !== TEACHER || !teams[key]) return;
       if (Object.keys(teams).length <= 1) { notify("Debe quedar al menos un equipo activo."); return; }
       if (confirm(`¿Eliminar el equipo "${teams[key].name}" (${key})?`)) {
+        const heldId = teams[key].pending?.id || teams[key].activeCaseId || teams[key].transitCaseId;
+        if (heldId) await releaseBankCase(heldId, key);
         selectedEconomyTeams.delete(key);
         delete teams[key];
         remove(ref(db, "histologia_session/teams/" + key));
@@ -2406,6 +2945,7 @@
     };
 
     function renderEconomySection() {
+      const bankGrid = document.getElementById("teacher-bank-grid");
       const cbContainer = document.getElementById("economy-team-checkboxes");
       const cardsContainer = document.getElementById("teacher-team-control-cards");
       if (!cbContainer || !cardsContainer) return;
@@ -2413,7 +2953,24 @@
       const entries = Object.entries(teams);
       const now = Date.now();
 
-      // Limpiar claves inexistentes
+      if (bankGrid) {
+        bankGrid.innerHTML = CASES.map(c => {
+          const lock = bankLocks[c.id];
+          return `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs ${
+              lock ? "bg-amber-950/25 border-amber-500/40" : "bg-slate-950 border-slate-800"
+            }">
+              <div class="min-w-0">
+                <span class="mono font-bold ${c.type === "ANIMAL" ? "text-rose-400" : "text-emerald-400"}">${c.id}</span>
+                <span class="text-slate-300 truncate block text-[11px]">${lock ? `🔒 ${esc(lock.teamName)}` : "🟢 Libre"}</span>
+              </div>
+              ${lock
+                ? `<button onclick="teacherReleaseCase('${c.id}')" class="shrink-0 px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-500/40 text-[10px] font-bold">Liberar</button>`
+                : ""}
+            </div>`;
+        }).join("");
+      }
+
       for (const k of Array.from(selectedEconomyTeams)) {
         if (!teams[k]) selectedEconomyTeams.delete(k);
       }
@@ -2423,7 +2980,6 @@
         selectAllCb.checked = entries.length > 0 && entries.every(([k]) => selectedEconomyTeams.has(k));
       }
 
-      // 1. Checkboxes de selección de equipos para dar/quitar BC
       cbContainer.innerHTML = entries.map(([key, data]) => {
         const checked = selectedEconomyTeams.has(key);
         return `
@@ -2445,44 +3001,13 @@
           </label>`;
       }).join("");
 
-      // 2. Tarjetas individuales de control por equipo
       cardsContainer.innerHTML = entries.map(([key, data]) => {
         const hasDebuffs = data.debuffsReceived.blurUntil > now || data.debuffsReceived.scrambleUntil > now || data.debuffsReceived.freezeUntil > now ||
           data.selfPenalties.noStainNext || data.selfPenalties.rewardCutNext || data.selfPenalties.noInsuranceCount > 0;
-        const lockedCount = Object.keys(data.failedCooldowns || {}).length;
-
-        const deckRows = data.deck.map(caseId => {
-          const c = CASES.find(item => item.id === caseId);
-          const isSolved = data.solved.includes(caseId);
-          const cooldown = Number(data.failedCooldowns?.[caseId] || 0);
-          const isPending = data.pending && data.pending.id === caseId;
-
-          let statusBadge = `<span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">Disponible</span>`;
-          if (isSolved) statusBadge = `<span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold">✓ Resuelto</span>`;
-          else if (cooldown > 0) statusBadge = `<span class="text-[10px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 font-bold">🔒 Bloq. (${cooldown})</span>`;
-          else if (isPending) statusBadge = `<span class="text-[10px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold">🔬 En curso</span>`;
-
-          return `
-            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/90 border border-slate-800/90 px-2.5 py-1.5 rounded-lg text-xs">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="mono font-bold text-sky-400">${esc(caseId)}</span>
-                <span class="text-slate-300 truncate max-w-[165px]">${esc(c ? c.title.replace(/^Expediente #\d+:\s*/, "") : caseId)}</span>
-                ${statusBadge}
-              </div>
-              <div class="flex items-center gap-1 shrink-0">
-                <button onclick="teacherSetCaseStatus('${esc(key)}','${esc(caseId)}','SOLVED')" title="Marcar como resuelto"
-                  class="px-2 py-0.5 rounded bg-emerald-950 hover:bg-emerald-800 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">✓</button>
-                <button onclick="teacherSetCaseStatus('${esc(key)}','${esc(caseId)}','AVAILABLE')" title="Dejar disponible / desbloquear"
-                  class="px-2 py-0.5 rounded bg-sky-950 hover:bg-sky-800 text-sky-300 border border-sky-500/30 text-[10px] font-bold">↺</button>
-                <button onclick="teacherSetCaseStatus('${esc(key)}','${esc(caseId)}','LOCKED')" title="Bloquear (2 expedientes)"
-                  class="px-2 py-0.5 rounded bg-rose-950 hover:bg-rose-800 text-rose-300 border border-rose-500/30 text-[10px] font-bold">🔒</button>
-              </div>
-            </div>`;
-        }).join("");
+        const hasHeldCase = !!(data.pending || data.activeCaseId || data.transitCaseId);
 
         return `
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-            <!-- CABECERA DEL EQUIPO -->
             <div class="flex flex-wrap justify-between items-start gap-3 border-b border-slate-800 pb-3">
               <div class="flex items-center gap-3">
                 ${renderAvatarHTML(data.avatar, "w-10 h-10")}
@@ -2497,11 +3022,10 @@
               </div>
               <div class="text-right">
                 <div class="mono font-extrabold text-emerald-400 text-lg">${esc(data.budget)} BC</div>
-                <div class="text-[11px] mono text-slate-400">Resueltos: ${data.solved.length}/${data.deck.length}</div>
+                <div class="text-[11px] mono text-slate-400">Resueltos: ${data.solved.length}/${CASES.length}</div>
               </div>
             </div>
 
-            <!-- BOTONERA DE INTERVENCIÓN DIRECTA SOBRE EL EQUIPO -->
             <div class="flex flex-wrap gap-2">
               <button onclick="teacherClearDebuffs('${esc(key)}')" ${hasDebuffs ? "" : "disabled"}
                 class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition disabled:opacity-40 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border-amber-500/40">
@@ -2511,17 +3035,9 @@
                 class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition disabled:opacity-40 bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border-sky-500/40">
                 🏠 Devolver a su Lab
               </button>
-              <button onclick="teacherUnlockAllFailed('${esc(key)}')" ${lockedCount > 0 ? "" : "disabled"}
-                class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition disabled:opacity-40 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border-emerald-500/40">
-                🔓 Desbloquear Fallados (${lockedCount})
-              </button>
-              <button onclick="teacherCancelPendingCase('${esc(key)}')" ${data.pending ? "" : "disabled"}
+              <button onclick="teacherCancelPendingCase('${esc(key)}')" ${hasHeldCase ? "" : "disabled"}
                 class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition disabled:opacity-40 bg-fuchsia-500/15 hover:bg-fuchsia-500/25 text-fuchsia-300 border-fuchsia-500/40">
-                ↩ Cancelar Caso Abierto
-              </button>
-              <button onclick="teacherRerollDeck('${esc(key)}')"
-                class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700">
-                🎲 Nueva Baraja
+                ↩ Liberar Expediente Actual
               </button>
               <button onclick="deleteTeam('${esc(key)}')"
                 class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition bg-rose-950/60 hover:bg-rose-900 text-rose-300 border-rose-500/40 ml-auto">
@@ -2529,12 +3045,9 @@
               </button>
             </div>
 
-            <!-- LISTADO DE LOS 8 EXPEDIENTES DEL EQUIPO -->
-            <div class="space-y-1.5">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Expedientes Asignados (✓ Resolver · ↺ Disponible · 🔒 Bloquear)</div>
-              <div class="grid grid-cols-1 gap-1.5">
-                ${deckRows}
-              </div>
+            <div class="text-xs text-slate-400 bg-slate-950/80 border border-slate-800 rounded-xl p-3">
+              <strong class="text-slate-300">Expedientes resueltos:</strong>
+              ${data.solved.length ? data.solved.map(id => `<span class="inline-block mono text-[11px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 mr-1 mb-1">${esc(id)}</span>`).join("") : "Ninguno todavía"}
             </div>
           </div>`;
       }).join("");
@@ -2546,7 +3059,6 @@
       const now = Date.now();
 
       tbody.innerHTML = sorted.map(([key, data], index) => {
-        const lockedCount = Object.keys(data.failedCooldowns || {}).length;
         return `
           <tr class="hover:bg-slate-800/40">
             <td class="p-4 font-extrabold mono ${index === 0 ? "text-amber-400" : "text-slate-400"}">#${index + 1}</td>
@@ -2558,7 +3070,7 @@
             </td>
             <td class="p-4 mono text-xs text-sky-400">${esc(key)}</td>
             <td class="p-4 text-xs">${formatTeamPosition(data, now)}</td>
-            <td class="p-4 mono text-slate-300">${data.solved.length} / ${data.deck.length} ${lockedCount ? `<span class="text-rose-400">· 🔒${lockedCount}</span>` : ""}</td>
+            <td class="p-4 mono text-slate-300">${data.solved.length} / ${CASES.length}</td>
             <td class="p-4 text-xs">${describeTeamActivity(data, now)}</td>
             <td class="p-4 text-right mono font-extrabold text-emerald-400">${esc(data.budget)} BC</td>
             <td class="p-4 text-center">
@@ -2580,17 +3092,18 @@
 
     window.resetAllTeams = () => {
       if (currentKey !== TEACHER) return;
-      if (confirm("¿Reiniciar presupuestos a 1000 BC y repartir nuevas barajas aleatorias a todos los equipos actuales?")) {
+      if (confirm("¿Reiniciar presupuestos a 1000 BC y liberar los 20 expedientes del Criobanco Central?")) {
         teams = generateInitialTeams(teams);
+        bankLocks = {};
         activityLogs = [];
-        set(gameRef, { teams, activityLogs });
+        set(gameRef, { teams, bankLocks, activityLogs });
         renderTeacherPanel();
       }
     };
 
     window.exportCSV = () => {
-      const rows = [["Equipo", "Clave", "Resueltos", "Bloqueados", "Total", "Presupuesto"],
-        ...Object.entries(teams).map(([k, t]) => [t.name, k, t.solved.length, Object.keys(t.failedCooldowns || {}).length, t.deck.length, t.budget])];
+      const rows = [["Equipo", "Clave", "Resueltos", "Total Banco", "Presupuesto"],
+        ...Object.entries(teams).map(([k, t]) => [t.name, k, t.solved.length, CASES.length, t.budget])];
       const csv = rows.map(r => r.join(";")).join("\n");
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
