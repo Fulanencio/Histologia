@@ -44,7 +44,7 @@
       <div class="w-9 h-9 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-bold text-lg">🔬</div>
       <div>
         <h1 class="font-extrabold tracking-tight text-lg text-white">BIO-HISTOLOGÍA <span class="text-emerald-400">PRO</span></h1>
-        <p class="text-xs text-slate-400">Microscopía Real · 1.º Bachillerato · <span id="conn-badge" class="text-amber-400">Modo Local</span></p>
+        <p class="text-xs text-slate-400">Microscopía Real · 1.º Bachillerato · <span id="conn-badge" class="text-amber-400">Conectando...</span></p>
       </div>
     </div>
 
@@ -325,27 +325,20 @@
     import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     // =========================================================================
-    // 1. PEGA AQUÍ TU CONFIGURACIÓN DE FIREBASE REALTIME DATABASE
+    // 1. CONFIGURACIÓN DE FIREBASE REALTIME DATABASE (histo1bach)
     // =========================================================================
     const firebaseConfig = {
-      apiKey: "",
-      authDomain: "",
-      databaseURL: "",
-      projectId: "",
-      storageBucket: "",
-      messagingSenderId: "",
-      appId: ""
+      apiKey: "AIzaSyBs6ET81H2-guvsUkaLaFpefBnXO2wznKM",
+      authDomain: "histo1bach.firebaseapp.com",
+      databaseURL: "https://histo1bach-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "histo1bach",
+      storageBucket: "histo1bach.firebasestorage.app",
+      messagingSenderId: "467499020872",
+      appId: "1:467499020872:web:95fafe4fef11bec69dde7d"
     };
 
-    const USE_FIREBASE = Boolean(firebaseConfig.apiKey && firebaseConfig.databaseURL);
-    let db = null;
-    if (USE_FIREBASE) {
-      const app = initializeApp(firebaseConfig);
-      db = getDatabase(app);
-      const badge = document.getElementById("conn-badge");
-      badge.textContent = "Conectado Online (En Vivo)";
-      badge.className = "text-emerald-400 font-semibold";
-    }
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
 
     // =========================================================================
     // 2. EQUIPOS Y CLAVES DE ACCESO
@@ -489,7 +482,7 @@
         correct: { tissue: 0, structure: 0, function: 0 }
       },
 
-      // --- 10 TEJIDOS VEGETALES (V09 ACTUALIZADO A TRICOMAS) ---
+      // --- 10 TEJIDOS VEGETALES (V09 = TRICOMAS) ---
       {
         id: "V01", type: "VEGETAL", img: "img/V01.jpg",
         title: "Expediente #11: Ápice Radicular en Elongación",
@@ -613,7 +606,7 @@
     ];
 
     // =========================================================================
-    // 4. ESTADO GLOBAL Y SINCRONIZACIÓN FIREBASE / LOCAL
+    // 4. ESTADO GLOBAL Y SINCRONIZACIÓN FIREBASE EN VIVO
     // =========================================================================
     function generateInitialTeams() {
       const generated = {};
@@ -637,47 +630,43 @@
       return generated;
     }
 
-    let teams = JSON.parse(localStorage.getItem("biolab_v4_teams")) || generateInitialTeams();
-    let sabotageLogs = JSON.parse(localStorage.getItem("biolab_v4_logs")) || [];
+    let teams = generateInitialTeams();
+    let sabotageLogs = [];
     let currentKey = null;
     let activeCase = null;
     let caseState = { invested: 0, zoom: false, stain: false, insurance: false };
     let scrambleInterval = null;
 
-    // Escucha en tiempo real de Firebase si está configurado
-    if (USE_FIREBASE) {
-      const gameRef = ref(db, "histologia_session");
-      onValue(gameRef, (snapshot) => {
-        const data = snapshot.val();
-        if (data && data.teams) {
-          // Normalizar arrays vacíos que Firebase omite al serializar
-          Object.keys(data.teams).forEach(k => {
-            if (!data.teams[k].solved) data.teams[k].solved = [];
-            if (!data.teams[k].debuffsReceived) data.teams[k].debuffsReceived = { blurUntil: 0, scrambleUntil: 0, freezeUntil: 0 };
-            if (!data.teams[k].selfPenalties) data.teams[k].selfPenalties = { noStainNext: false, rewardCutNext: false, noInsuranceCount: 0 };
-          });
-          teams = data.teams;
-          sabotageLogs = data.sabotageLogs || [];
+    // Suscripción en tiempo real a Firebase
+    const gameRef = ref(db, "histologia_session");
+    onValue(gameRef, (snapshot) => {
+      const badge = document.getElementById("conn-badge");
+      badge.textContent = "Conectado Online (En Vivo)";
+      badge.className = "text-emerald-400 font-semibold";
 
-          if (currentKey === MASTER_KEY) renderTeacherPanel();
-          else if (currentKey && teams[currentKey]) {
-            updateHUD();
-            checkActiveEffects();
-            if (!activeCase) renderCaseGrid();
-          }
-        } else {
-          // Inicializar base de datos en Firebase la primera vez
-          saveState();
+      const data = snapshot.val();
+      if (data && data.teams) {
+        Object.keys(data.teams).forEach(k => {
+          if (!data.teams[k].solved) data.teams[k].solved = [];
+          if (!data.teams[k].debuffsReceived) data.teams[k].debuffsReceived = { blurUntil: 0, scrambleUntil: 0, freezeUntil: 0 };
+          if (!data.teams[k].selfPenalties) data.teams[k].selfPenalties = { noStainNext: false, rewardCutNext: false, noInsuranceCount: 0 };
+        });
+        teams = data.teams;
+        sabotageLogs = data.sabotageLogs || [];
+
+        if (currentKey === MASTER_KEY) renderTeacherPanel();
+        else if (currentKey && teams[currentKey]) {
+          updateHUD();
+          checkActiveEffects();
+          if (!activeCase) renderCaseGrid();
         }
-      });
-    }
+      } else {
+        saveState();
+      }
+    });
 
     function saveState() {
-      localStorage.setItem("biolab_v4_teams", JSON.stringify(teams));
-      localStorage.setItem("biolab_v4_logs", JSON.stringify(sabotageLogs));
-      if (USE_FIREBASE) {
-        set(ref(db, "histologia_session"), { teams, sabotageLogs });
-      }
+      set(ref(db, "histologia_session"), { teams, sabotageLogs });
       if (currentKey && teams[currentKey]) updateHUD();
     }
 
