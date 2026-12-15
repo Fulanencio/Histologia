@@ -767,7 +767,7 @@
             <span>🧬 Cambiar Etiquetas de Muestras (40s al rival)</span>
             <span class="mono text-rose-400">-90 BC</span>
           </div>
-          <p class="text-[11px] text-slate-400 mt-1">Reordena y vacía sus desplegables cada 5s (hay que elegir las 3 respuestas seguidas). <span class="text-amber-400 font-semibold">Contrapartida:</span> Vuestro próximo premio se reduce un 25%.</p>
+          <p class="text-[11px] text-slate-400 mt-1">Reordena y vacía sus desplegables cada 7s (hay que elegir las 3 respuestas seguidas). <span class="text-amber-400 font-semibold">Contrapartida:</span> Vuestro próximo premio se reduce un 25%.</p>
         </button>
 
         <button onclick="launchSabotage('freeze')" class="w-full text-left bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-rose-500/50 p-3.5 rounded-xl transition">
@@ -1921,9 +1921,9 @@
               const opts = shuffle(Array.from(sel.options).slice(1));
               sel.innerHTML = `<option value="-1">-- Seleccionar opción --</option>`;
               opts.forEach(o => sel.appendChild(o));
-              sel.value = "-1"; // la selección se pierde: hay que elegir las tres seguidas en 5 s
+              sel.value = "-1"; // la selección se pierde: hay que elegir las tres seguidas en 7 s
             });
-          }, 5000);
+          }, 7000);
         }
       }
 
@@ -3072,7 +3072,7 @@
 
     const FX = {
       blur:     { label: "🌫️ Embadurnar Ocular (45s)",   cost: 70, field: "blurUntil",     ms: 45000, pen: ["noStainNext", true],   desc: "Embadurnó Ocular (45s) [Contrapartida: Sin tinción propia]" },
-      scramble: { label: "🧬 Cambiar Etiquetas de Muestras (40s)",    cost: 90, field: "scrambleUntil", ms: 40000, pen: ["rewardCutNext", true], desc: "Cambió las Etiquetas de Muestras y vació sus respuestas cada 5 s (40s) [Contrapartida: -25% premio próximo]" },
+      scramble: { label: "🧬 Cambiar Etiquetas de Muestras (40s)",    cost: 90, field: "scrambleUntil", ms: 40000, pen: ["rewardCutNext", true], desc: "Cambió las Etiquetas de Muestras y vació sus respuestas cada 7 s (40s) [Contrapartida: -25% premio próximo]" },
       freeze:   { label: "📉 Bloquear Reactivos (60s)",   cost: 60, field: "freezeUntil",   ms: 60000, pen: ["noInsuranceCount", 2], desc: "Bloqueó Reactivos (60s) [Contrapartida: Sin seguro en 2 casos]" }
     };
 
