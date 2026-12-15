@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BioLab 1º Bachillerato | Reto de Histología Real</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+    body { font-family: 'Inter', sans-serif; background-color: #090d16; color: #f8fafc; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .microscope-lens {
+      border-radius: 50%;
+      box-shadow: inset 0 0 45px rgba(0,0,0,0.95), 0 0 25px rgba(56, 189, 248, 0.25);
+      overflow: hidden;
+      position: relative;
+      transition: all 0.5s ease;
+    }
+    .microscope-crosshair::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle, transparent 58%, rgba(0,0,0,0.8) 100%);
+      pointer-events: none;
+    }
+    .photo-sample {
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), filter 0.5s ease;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .sabotage-blur { filter: blur(10px) grayscale(100%) !important; }
+    @keyframes pulseBorder {
+      0%, 100% { border-color: rgba(244, 63, 94, 0.85); }
+      50% { border-color: rgba(244, 63, 94, 0.2); }
+    }
+    .under-attack { animation: pulseBorder 1.5s infinite; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- BARRA SUPERIOR -->
+  <header class="bg-slate-900 border-b border-slate-800 px-6 py-3 flex flex-wrap justify-between items-center gap-4 sticky top-0 z-40">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-bold text-lg">🔬</div>
+      <div>
+        <h1 class="font-extrabold tracking-tight text-lg text-white">BIO-HISTOLOGÍA <span class="text-emerald-400">PRO</span></h1>
+        <p class="text-xs text-slate-400">Microscopía Real · 1.º Bachillerato · <span id="conn-badge" class="text-amber-400">Modo Local</span></p>
+      </div>
+    </div>
+
+    <div id="hud-panel" class="hidden flex flex-wrap items-center gap-3">
+      <div class="bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-lg text-right">
+        <div class="text-[10px] uppercase tracking-wider text-slate-400">Equipo</div>
+        <div id="hud-team" class="font-bold text-sm text-sky-400">---</div>
+      </div>
+      <div class="bg-slate-800/90 border border-emerald-500/30 px-4 py-1.5 rounded-lg text-right">
+        <div class="text-[10px] uppercase tracking-wider text-slate-400">Presupuesto</div>
+        <div id="hud-budget" class="font-extrabold text-base text-emerald-400 mono">1000 BC</div>
+      </div>
+      <div class="bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-lg text-right">
+        <div class="text-[10px] uppercase tracking-wider text-slate-400">Expedientes</div>
+        <div id="hud-progress" class="font-bold text-sm text-amber-400 mono">0 / 8</div>
+      </div>
+      <button onclick="toggleSabotageModal()" class="bg-rose-950/80 hover:bg-rose-900 text-rose-300 border border-rose-500/40 px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition">
+        ☣️ Sabotaje Táctico
+      </button>
+      <button onclick="logout()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-3 py-2 rounded-lg transition">Salir</button>
+    </div>
+  </header>
+
+  <!-- BANNERS DE SABOTAJE Y PENALIZACIONES -->
+  <div id="status-banners" class="max-w-6xl w-full mx-auto px-4 pt-3 space-y-2"></div>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-1 max-w-6xl w-full mx-auto p-4 md:p-6">
+
+    <!-- 1. PANTALLA DE ACCESO -->
+    <section id="view-login" class="max-w-md mx-auto mt-10 bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-2xl">
+      <div class="text-center mb-6">
+        <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-semibold border border-emerald-500/20 mb-3">LABORATORIO DE HISTOLOGÍA</span>
+        <h2 class="text-2xl font-bold text-white">Acceso de Equipos</h2>
+        <p class="text-sm text-slate-400 mt-1">Introduce la clave asignada por el profesor para cargar vuestro lote aleatorio de muestras reales.</p>
+      </div>
+
+      <form onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Credencial del Grupo</label>
+          <input id="login-key" type="text" placeholder="Ej: CAJAL-01" required
+            class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none rounded-xl px-4 py-3 text-center mono text-lg uppercase tracking-widest text-white" />
+        </div>
+        <p id="login-error" class="hidden text-xs text-rose-400 text-center font-medium">Clave incorrecta. Consulta con el docente.</p>
+        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl shadow-lg shadow-emerald-900/30 transition">
+          Iniciar Sesión de Laboratorio →
+        </button>
+      </form>
+    </section>
+
+    <!-- 2. VISTA DE EQUIPO -->
+    <section id="view-game" class="hidden space-y-6">
+
+      <!-- SELECTOR DE EXPEDIENTES -->
+      <div id="case-selector-panel" class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+        <div class="flex flex-wrap justify-between items-end gap-4 mb-6">
+          <div>
+            <h2 class="text-xl font-bold text-white">Vuestros Expedientes Asignados (4 Animales + 4 Vegetales)</h2>
+            <p class="text-sm text-slate-400">Lote aleatorio extraído del banco de 20 microfotografías reales.</p>
+          </div>
+          <div class="text-xs bg-slate-800 px-3 py-2 rounded-lg border border-slate-700 text-slate-300">
+            💰 <strong>Inversión:</strong> Acierto a la 1.ª = <strong>x2</strong> de lo apostado.
+          </div>
+        </div>
+        <div id="cases-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </div>
+
+      <!-- SALA DE ANÁLISIS DEL CASO ACTIVO -->
+      <div id="case-workspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- COLUMNA IZQUIERDA: INFORME Y MICROSCOPIO -->
+        <div class="lg:col-span-6 space-y-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+            <div class="flex justify-between items-center mb-3">
+              <span id="ws-badge" class="px-2.5 py-1 rounded-md text-xs font-bold uppercase"></span>
+              <button onclick="backToMenu()" class="text-xs text-slate-400 hover:text-white underline">← Volver a expedientes</button>
+            </div>
+            <h3 id="ws-title" class="text-lg font-bold text-white mb-2"></h3>
+            <p id="ws-context" class="text-sm text-slate-300 leading-relaxed bg-slate-950/70 p-3.5 rounded-xl border border-slate-800"></p>
+          </div>
+
+          <!-- VISOR DE MICROSCOPIO -->
+          <div id="microscope-box" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col items-center">
+            <div class="w-full flex justify-between items-center mb-3 text-xs">
+              <span class="font-semibold text-slate-400 uppercase tracking-wider">Visor Óptico</span>
+              <span id="microscope-specs" class="mono text-sky-400">Bloqueado · 0x</span>
+            </div>
+
+            <div class="w-72 h-72 md:w-80 md:h-80 bg-slate-950 border-4 border-slate-800 microscope-lens microscope-crosshair flex items-center justify-center my-2">
+              <div id="microscope-locked-overlay" class="text-center p-6 z-10">
+                <div class="text-3xl mb-2">🔒</div>
+                <p class="text-xs text-slate-400">Confirmad la inversión inicial para enfocar la microfotografía.</p>
+              </div>
+              <div id="microscope-canvas" class="hidden w-full h-full flex items-center justify-center"></div>
+            </div>
+
+            <!-- CONTROLES DE PRUEBAS DE LABORATORIO -->
+            <div id="lab-tools" class="hidden w-full grid grid-cols-3 gap-2 mt-4">
+              <button id="btn-zoom" onclick="buyTool('zoom')" class="bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-700 p-2.5 rounded-xl text-center transition">
+                <div class="text-xs font-bold text-sky-400">🔍 Panorámica</div>
+                <div class="text-[11px] mono text-slate-300 mt-0.5">-80 BC</div>
+              </button>
+              <button id="btn-stain" onclick="buyTool('stain')" class="bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-700 p-2.5 rounded-xl text-center transition">
+                <div class="text-xs font-bold text-fuchsia-400">🧪 Tinción Esp.</div>
+                <div class="text-[11px] mono text-slate-300 mt-0.5">-120 BC</div>
+              </button>
+              <button id="btn-insurance" onclick="buyTool('insurance')" class="bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-700 p-2.5 rounded-xl text-center transition">
+                <div class="text-xs font-bold text-amber-400">🛡️ Seguro Fallo</div>
+                <div class="text-[11px] mono text-slate-300 mt-0.5">-100 BC</div>
+              </button>
+            </div>
+            <p id="stain-note" class="hidden mt-3 text-xs text-fuchsia-300 bg-fuchsia-950/40 border border-fuchsia-800/50 px-3 py-2 rounded-lg w-full"></p>
+          </div>
+        </div>
+
+        <!-- COLUMNA DERECHA: INVERSIÓN Y DIAGNÓSTICO TRIPLE -->
+        <div class="lg:col-span-6 space-y-4">
+
+          <!-- PASO 1: PANEL DE APUESTA -->
+          <div id="step-invest" class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-6">
+            <h4 class="font-bold text-white text-base mb-1">Paso 1: Inversión de Capital</h4>
+            <p class="text-xs text-slate-400 mb-4">Decidid cuánto arriesgáis antes de observar la preparación al microscopio.</p>
+
+            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 mb-4">
+              <div class="flex justify-between text-sm mb-2">
+                <span class="text-slate-400">Capital apostado:</span>
+                <span id="invest-amount-label" class="mono font-extrabold text-emerald-400 text-lg">200 BC</span>
+              </div>
+              <input id="invest-slider" type="range" min="100" max="500" step="50" value="200"
+                oninput="updateSliderLabels()"
+                class="w-full accent-emerald-500 cursor-pointer" />
+              <div class="flex justify-between text-[11px] text-slate-500 mt-1 mono">
+                <span>Mín: 100 BC</span>
+                <span>Retorno potencial: <strong id="invest-win-label" class="text-emerald-400">400 BC</strong></span>
+                <span>Máx: 500 BC</span>
+              </div>
+            </div>
+
+            <button onclick="confirmInvestment()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl transition">
+              Confirmar Inversión y Observar Muestra →
+            </button>
+          </div>
+
+          <!-- PASO 2: TRIPLE VALIDACIÓN -->
+          <div id="step-diagnosis" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+              <div>
+                <h4 class="font-bold text-white text-base">Paso 2: Triple Validación Histológica</h4>
+                <p class="text-xs text-slate-400">Deben coincidir las 3 dimensiones para validar el diagnóstico.</p>
+              </div>
+              <div class="text-right">
+                <span class="text-[10px] uppercase text-slate-400 block">Premio Neto</span>
+                <span id="active-bet-badge" class="mono font-bold text-emerald-400 text-sm">400 BC</span>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-sky-400 uppercase mb-1.5">1. Tejido Identificado</label>
+              <select id="ans-tissue" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:border-sky-500 focus:outline-none"></select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-amber-400 uppercase mb-1.5">2. Característica Estructural Clave</label>
+              <select id="ans-structure" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none"></select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-emerald-400 uppercase mb-1.5">3. Función Fisiológica Principal</label>
+              <select id="ans-function" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"></select>
+            </div>
+
+            <div id="diagnosis-feedback" class="hidden p-3.5 rounded-xl text-xs leading-relaxed"></div>
+
+            <button id="btn-submit-diagnosis" onclick="submitDiagnosis()" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 rounded-xl shadow-lg transition">
+              Emitir Dictamen Oficial
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PANEL DE CONTROL DEL PROFESOR (CLAVE: PROFE-2026) -->
+    <section id="view-teacher" class="hidden space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-wrap justify-between items-center gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Panel Docente · Proyector de Aula</span>
+          <h2 class="text-2xl font-bold text-white">Clasificación en Vivo y Registro de Sabotajes</h2>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="teacherGlobalBonus(150)" class="bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 px-3 py-2 rounded-xl text-xs font-bold transition">
+            +150 BC Subvención Global
+          </button>
+          <button onclick="resetAllTeams()" class="bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/40 px-3 py-2 rounded-xl text-xs font-bold transition">
+            Reiniciar Partida y Barajas
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-950 text-slate-400 text-xs uppercase border-b border-slate-800">
+              <th class="p-4">Pos</th>
+              <th class="p-4">Equipo</th>
+              <th class="p-4">Clave</th>
+              <th class="p-4">Progreso</th>
+              <th class="p-4">Estado / Penalización</th>
+              <th class="p-4 text-right">Presupuesto</th>
+            </tr>
+          </thead>
+          <tbody id="teacher-leaderboard" class="divide-y divide-slate-800 text-sm"></tbody>
+        </table>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <h3 class="text-sm font-bold text-slate-300 uppercase tracking-wider mb-3">Historial de Sabotajes en el Aula</h3>
+        <ul id="sabotage-log" class="space-y-1.5 text-xs text-slate-400 mono max-h-40 overflow-y-auto">
+          <li>Sin sabotajes registrados aún.</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL DE SABOTAJE DE DOBLE FILO -->
+  <div id="sabotage-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-rose-500/40 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5">
+      <div class="flex justify-between items-start">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-rose-400">Guerra Biológica · Doble Filo</span>
+          <h3 class="text-xl font-bold text-white">Sabotaje Táctico a Equipo Rival</h3>
+        </div>
+        <button onclick="toggleSabotageModal()" class="text-slate-400 hover:text-white text-lg font-bold">✕</button>
+      </div>
+
+      <p class="text-xs text-slate-300 bg-rose-950/30 border border-rose-900/50 p-3 rounded-xl">
+        ⚠️ <strong>Equilibrio de Laboratorio:</strong> Todo ataque consume BioCréditos y conlleva un <strong>perjuicio directo</strong> para vuestro propio equipo.
+      </p>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">1. Seleccionar Equipo Objetivo</label>
+        <select id="sabotage-target" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white"></select>
+      </div>
+
+      <div class="space-y-2.5">
+        <label class="block text-xs font-semibold text-slate-400 uppercase">2. Elegir Contramedida</label>
+
+        <button onclick="launchSabotage('blur')" class="w-full text-left bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-rose-500/50 p-3.5 rounded-xl transition">
+          <div class="flex justify-between font-bold text-sm text-white">
+            <span>🌫️ Neblina en Ocular (45s al rival)</span>
+            <span class="mono text-rose-400">-120 BC</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1">Desenfoca el microscopio rival. <span class="text-amber-400 font-semibold">Perjuicio propio:</span> No podréis comprar Tinción en vuestro próximo caso.</p>
+        </button>
+
+        <button onclick="launchSabotage('scramble')" class="w-full text-left bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-rose-500/50 p-3.5 rounded-xl transition">
+          <div class="flex justify-between font-bold text-sm text-white">
+            <span>🧬 Mutación de Opciones (40s al rival)</span>
+            <span class="mono text-rose-400">-150 BC</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1">Reordena los desplegables del rival cada 8s. <span class="text-amber-400 font-semibold">Perjuicio propio:</span> Vuestro próximo premio se reduce un 25%.</p>
+        </button>
+
+        <button onclick="launchSabotage('freeze')" class="w-full text-left bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-rose-500/50 p-3.5 rounded-xl transition">
+          <div class="flex justify-between font-bold text-sm text-white">
+            <span>📉 Auditoría Fiscal (60s al rival)</span>
+            <span class="mono text-rose-400">-100 BC</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1">Impide al rival comprar pistas o seguros. <span class="text-amber-400 font-semibold">Perjuicio propio:</span> Quedáis inhabilitados para usar Seguro de Fallo en vuestros 2 siguientes casos.</p>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    // =========================================================================
+    // 1. PEGA AQUÍ TU CONFIGURACIÓN DE FIREBASE REALTIME DATABASE
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "",
+      authDomain: "",
+      databaseURL: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
+
+    const USE_FIREBASE = Boolean(firebaseConfig.apiKey && firebaseConfig.databaseURL);
+    let db = null;
+    if (USE_FIREBASE) {
+      const app = initializeApp(firebaseConfig);
+      db = getDatabase(app);
+      const badge = document.getElementById("conn-badge");
+      badge.textContent = "Conectado Online (En Vivo)";
+      badge.className = "text-emerald-400 font-semibold";
+    }
+
+    // =========================================================================
+    // 2. EQUIPOS Y CLAVES DE ACCESO
+    // =========================================================================
+    const MASTER_KEY = "PROFE-2026";
+    const INITIAL_BUDGET = 1000;
+    const CASES_PER_TEAM = 8;
+
+    const TEAM_TEMPLATES = {
+      "CAJAL-01":    "Equipo Ramón y Cajal",
+      "MARGULIS-02": "Equipo Lynn Margulis",
+      "DARWIN-03":   "Equipo Charles Darwin",
+      "MENDEL-04":   "Equipo Gregor Mendel",
+      "FRANKLIN-05": "Equipo Rosalind Franklin",
+      "OCHOA-06":    "Equipo Severo Ochoa"
+    };
+
+    // =========================================================================
+    // 3. BANCO DE 20 CASOS CON FOTOGRAFÍAS REALES (img/A01.jpg ... img/V10.jpg)
+    // =========================================================================
+    const CASES = [
+      // --- 10 TEJIDOS ANIMALES ---
+      {
+        id: "A01", type: "ANIMAL", img: "img/A01.jpg",
+        title: "Expediente #01: Biopsia de Vejiga Urinaria",
+        context: "Mucosa de un órgano hueco sometido a cambios extremos de volumen y presión interna. Debe distenderse sin romperse y actuar como barrera impermeable.",
+        stainNote: "Tinción tricrómica: células superficiales globosas en cúpula (paraguas) que se aplanan al estirarse el órgano, sin queratina.",
+        options: {
+          tissue: ["Epitelio de transición (Urotelio)", "Epitelio plano estratificado queratinizado", "Epitelio cilíndrico simple", "Tejido conjuntivo elástico"],
+          structure: ["Capas variables con células superficiales en cúpula frecuentemente binucleadas", "Estrato córneo superficial muerto cargado de queratina", "Monocapa de células prismáticas con microvellosidades", "Fibras onduladas de elastina sin polaridad apical"],
+          function: ["Permitir la distensión del órgano evitando la filtración de orina", "Proteger frente a la abrasión mecánica y desecación", "Absorción selectiva de nutrientes en el tubo digestivo", "Elasticidad pasiva en grandes arterias"]
+        },
+        correct: { tissue: 0, structure: 0, function: 0 }
+      },
+      {
+        id: "A02", type: "ANIMAL", img: "img/A02.jpg",
+        title: "Expediente #02: Mucosa Traqueal de Fumador",
+        context: "Paciente con infecciones respiratorias recurrentes por fallo en el barrido de partículas inhaladas y moco en las vías aéreas superiores.",
+        stainNote: "Hematoxilina-Eosina: todas las células contactan con la lámina basal pero solo algunas llegan a la luz; presencia de células caliciformes y cilios apicales.",
+        options: {
+          tissue: ["Epitelio cilíndrico pseudoestratificado ciliado", "Epitelio plano simple (Endotelio)", "Epitelio cúbico estratificado", "Tejido muscular liso"],
+          structure: ["Núcleos a diferentes alturas, células caliciformes y cilios móviles apicales", "Una sola capa de células aplanadas con núcleo central prominente", "Dos o más capas de células isodiamétricas sin especializaciones apicales", "Células fusiformes sin estriación transversal"],
+          function: ["Secretar moco y desplazar partículas atrapadas hacia la faringe", "Facilitar el intercambio rápido de gases y nutrientes por difusión", "Revestir conductos excretores de glándulas sudoríparas", "Generar ondas peristálticas involuntarias"]
+        },
+        correct: { tissue: 0, structure: 0, function: 0 }
+      },
+      {
+        id: "A03", type: "ANIMAL", img: "img/A03.jpg",
+        title: "Expediente #03: Lesión Cutánea por Fricción",
+        context: "Biopsia de epidermis palmar tras exposición crónica a rozamiento mecánico. Presenta un engrosamiento protector notable en sus capas más externas.",
+        stainNote: "Tinción de Mallory: múltiples estratos celulares; las células basales son cúbicas y las superficiales son escamas anucleadas rellenas de proteína fibrilar.",
+        options: {
+          tissue: ["Epitelio plano estratificado queratinizado", "Epitelio cilíndrico simple con chapa estriada", "Tejido conjuntivo laxo", "Tejido cartilaginoso fibroso"],
+          structure: ["Numerosas capas celulares con estrato superficial plano muerto cargado de queratina", "Una sola capa de enterocitos con microvellosidades apicales", "Abundante sustancia fundamental amorfa con fibras dispersas", "Condrocitos alineados entre gruesos haces de colágeno tipo I"],
+          function: ["Proteger frente a la abrasión, patógenos y pérdida de agua", "Absorber moléculas digeridas en el intestino delgado", "Nutrir epitelios avasculares y alojar células inmunitarias", "Soportar fuerzas de compresión y tracción en discos intervertebrales"]
+        },
+        correct: { tissue: 0, structure: 0, function: 0 }
+      },
+      {
+        id: "A04", type: "ANIMAL", img: "img/A04.jpg",
+        title: "Expediente #04: Rotura del Tendón de Aquiles",
+        context: "Atleta con desgarro en el cordón fibroso que une el músculo gastrocnemio al calcáneo. La cicatrización es lenta debido a su escasa vascularización.",
+        stainNote: "Tinción Tricrómica de Masson: haces gruesos de colágeno tipo I fuertemente empaquetados y paralelos entre sí, con núcleos alargados comprimidos.",
+        options: {
+          tissue: ["Tejido conjuntivo denso modelado (regular)", "Tejido muscular estriado esquelético", "Tejido nervioso periférico", "Tejido conjuntivo mucoso"],
+          structure: ["Haces paralelos de fibras colágenas densas con fibrocitos alargados entre ellas", "Fibras cilíndricas estriadas con sarcómeros y múltiples núcleos periféricos", "Axones mielinizados rodeados por células de Schwann", "Matriz gelatinosa rica en ácido hialurónico con células estrelladas"],
+          function: ["Transmitir fuerzas de tracción unidireccional de alta intensidad sin estirarse", "Generar fuerza contráctil voluntaria mediante acortamiento de sarcómeros", "Conducir impulsos nerviosos motores hacia la placa motora", "Dar turgencia y resistencia mecánica en el cordón umbilical"]
+        },
+        correct: { tissue: 0, structure: 0, function: 0 }
+      },
+      {
+        id: "A05", type: "ANIMAL", img: "img/A05.jpg",
+        title: "Expediente #05: Biopsia de Hipodermis",
+        context: "Muestra de tejido subcutáneo analizada en un estudio sobre metabolismo energético y termorregulación en mamíferos.",
+        stainNote: "Preparación estándar con xilol: el contenido lipídico se disuelve dejando células poligonales aparentemente vacías con aspecto de anillo de sello.",
+        options: {
+          tissue: ["Tejido adiposo blanco (unilocular)", "Tejido cartilaginoso hialino", "Parénquima aerífero", "Tejido óseo esponjoso"],
+          structure: ["Adipocitos grandes con una única gota lipídica central y núcleo desplazado a la periferia", "Condrocitos alojados en lagunas dentro de una matriz homogénea basófila", "Células vegetales con amplios espacios intercelulares llenos de gas", "Trabéculas óseas mineralizadas que delimitan cavidades con médula ósea"],
+          function: ["Almacenar triglicéridos como reserva energética, aislante térmico y amortiguador", "Proporcionar soporte flexible y superficies articulares lisas", "Facilitar la aireación interna en órganos sumergidos", "Aligerar el peso del esqueleto y alojar la hematopoyesis"]
+        },
+        correct: { tissue: 0, structure: 0, function: 0 }
+      },
+      {
+        id: "A06", type: "ANIMAL", img: "img/A06.jpg",
+        title: "Expediente #06: Desgaste Articular de Rodilla",
+        context: "Se analiza el revestimiento de las superficies óseas en una articulación sinovial. El tejido carece de vasos sanguíneos y nervios propios.",
+        stainNote: "Tinción Azul Alcián: matriz extracelular homogénea rica en proteoglicanos y colágeno tipo II con células agrupadas en parejas o cuartetos (grupos isogénicos).",
+        options: {
+          tissue: ["Tejido cartilaginoso hialino", "Tejido óseo compacto", "Tejido conjuntivo laxo", "Epitelio cúbico simple"],
+          structure: ["Condrocitos en lagunas formando grupos isogénicos dentro de matriz amorfa avascular", "Laminillas concéntricas calcificadas alrededor de conductos de Havers", "Fibras colágenas y elásticas desordenadas con abundantes capilares", "Una sola capa de células cúbicas apoyadas sobre membrana basal"],
+          function: ["Reducir la fricción articular y resistir fuerzas de compresión", "Sostén rígido del esqueleto y homeostasis mineral del calcio", "Difusión de oxígeno y nutrientes desde los vasos hacia los tejidos", "Secreción y absorción en túbulos renales"]
+        },
+        correct: { tissue: 0, structure: 0, function: 0 }
+      },
+      {
+        id: "A07", type: "ANIMAL", img: "img/A07.jpg",
+        title: "Expediente #07: Fractura de Diáfisis Femoral",
+        context: "Estudio de tejido de sostén mineralizado tras un traumatismo. Presenta una arquitectura cilíndrica concéntrica altamente vascularizada.",
+        stainNote: "Corte transversal por desgaste: sistemas de laminillas concéntricas alrededor de un canal central con osteocitos comunicados por canalículos.",
+        options: {
+          tissue: ["Tejido óseo compacto (Osteonas)", "Tejido cartilaginoso elástico", "Tejido adiposo pardo", "Colénquima anular"],
+          structure: ["Laminillas calcificadas concéntricas alrededor de un conducto de Havers con osteocitos", "Condrocitos rodeados por una densa red de fibras elásticas", "Adipocitos multiloculares ricos en mitocondrias con núcleo central", "Células vegetales vivas con engrosamiento uniforme de pared primaria"],
+          function: ["Soporte estructural rígido, protección y reservorio de calcio y fósforo", "Mantener la forma flexible de estructuras como el pabellón auricular", "Generar calor corporal mediante termogénesis sin escalofríos", "Sostén flexible en tallos jóvenes"]
+        },
+        correct: { tissue: 0, structure: 0, function: 0 }
+      },
+      {
+        id: "A08", type: "ANIMAL", img: "img/A08.jpg",
+        title: "Expediente #08: Frotis en Hipoxia de Altitud",
+        context: "Muestra líquida centrifugada de un alpinista aclimatado a 5.000 metros. Se observa un incremento notable de elementos formes anucleados.",
+        stainNote: "Tinción de Giemsa: abundantes discos bicóncavos acidófilos sin núcleo, junto a escasas células nucleadas multilobuladas y fragmentos celulares.",
+        options: {
+          tissue: ["Tejido sanguíneo (Sangre)", "Tejido conjuntivo reticular", "Tejido muscular liso", "Epitelio plano simple"],
+          structure: ["Matriz líquida (plasma) con eritrocitos bicóncavos anucleados, leucocitos y plaquetas", "Red de fibras de reticulina con linfocitos en órganos linfoides", "Células alargadas uninucleadas sin estriación", "Células poligonales planas unidas por zónulas ocludentes"],
+          function: ["Transportar O2 y CO2, defensa inmunitaria y coagulación", "Sostener células madre hematopoyéticas en la médula ósea", "Regular el diámetro de arteriolas y bronquiolos", "Tapizar el interior de los vasos sanguíneos"]
+        },
+        correct: { tissue: 0, structure: 0, function: 0 }
+      },
+      {
+        id: "A09", type: "ANIMAL", img: "img/A09.jpg",
+        title: "Expediente #09: Miocardiopatía Arritmogénica",
+        context: "Fallo en la propagación sincronizada del impulso contráctil en la pared del corazón. Se investigan las uniones comunicantes intercelulares.",
+        stainNote: "Hematoxilina-Eosina: células estriadas bifurcadas con 1 o 2 núcleos centrales y bandas transversales oscuras escaleriformes.",
+        options: {
+          tissue: ["Tejido muscular estriado cardíaco", "Tejido muscular estriado esquelético", "Tejido muscular liso", "Tejido nervioso central"],
+          structure: ["Células ramificadas con estriación transversal, núcleo central y discos intercalares", "Fibras cilíndricas gigantes multinucleadas con núcleos periféricos", "Células fusiformes sin sarcómeros con núcleo central único", "Somas neuronales con abundantes cuerpos de Nissl"],
+          function: ["Contracción rítmica, involuntaria y sincronizada mediante uniones gap", "Contracción voluntaria rápida sobre palancas óseas", "Contracción lenta involuntaria en el tubo digestivo", "Procesamiento e integración sináptica"]
+        },
+        correct: { tissue: 0, structure: 0, function: 0 }
+      },
+      {
+        id: "A10", type: "ANIMAL", img: "img/A10.jpg",
+        title: "Expediente #10: Neuropatía Motora Medular",
+        context: "Estudio del asta anterior de la médula espinal en un paciente con pérdida progresiva de fuerza muscular. Se observan grandes células estrelladas.",
+        stainNote: "Impregnación argéntica: somas poligonales con núcleo eucromático, nucléolo prominente, múltiples prolongaciones cortas ramificadas y un único cilindro largo.",
+        options: {
+          tissue: ["Tejido nervioso (Neurona multipolar)", "Tejido conjuntivo laxo (Fibroblastos)", "Tejido óseo esponjoso", "Tejido epitelial glandular"],
+          structure: ["Soma estrellado con dendritas ramificadas, un axón largo y células gliales de soporte", "Células fusiformes inmersas en una red laxa de fibras colágenas y elásticas", "Osteoblastos cúbicos alineados sobre matriz osteoide", "Acinos serosos con gránulos de cimógeno apicales"],
+          function: ["Recibir, integrar y transmitir impulsos electroquímicos hacia órganos efectores", "Sintetizar componentes de la matriz extracelular conjuntiva", "Depositar matriz ósea orgánica durante la osificación", "Sintetizar y exocitar enzimas digestivas"]
+        },
+        correct: { tissue: 0, structure: 0, function: 0 }
+      },
+
+      // --- 10 TEJIDOS VEGETALES (V09 ACTUALIZADO A TRICOMAS) ---
+      {
+        id: "V01", type: "VEGETAL", img: "img/V01.jpg",
+        title: "Expediente #11: Ápice Radicular en Elongación",
+        context: "Muestra tomada justo detrás de la cofia o caliptra de una raíz joven en fase de crecimiento primario acelerado.",
+        stainNote: "Tinción de Orceína acética: células pequeñas isodiamétricas, sin vacuolas grandes, paredes primarias muy finas y núcleos voluminosos en división.",
+        options: {
+          tissue: ["Meristemo apical primario", "Parénquima reservante", "Esclerénquima", "Súber (Corcho)"],
+          structure: ["Células pequeñas indiferenciadas con pared fina, citoplasma denso y gran núcleo en mitosis", "Células grandes con enormes vacuolas cargadas de sustancias de reserva", "Células muertas con paredes secundarias gruesas lignificadas", "Células muertas prismáticas impermeabilizadas con suberina"],
+          function: ["División celular continua para originar tejidos adultos y alargar la planta", "Almacenar almidón, agua o proteínas en órganos subterráneos", "Proporcionar dureza y resistencia mecánica definitiva", "Aislar y proteger tallos y raíces leñosas"]
+        },
+        correct: { tissue: 0, structure: 0, function: 0 }
+      },
+      {
+        id: "V02", type: "VEGETAL", img: "img/V02.jpg",
+        title: "Expediente #12: Mesófilo Foliar Heliófilo",
+        context: "Sección transversal del haz de una hoja expuesta a alta radiación solar. Optimizada para captar el máximo flujo de fotones.",
+        stainNote: "Preparación en fresco: células cilíndricas alargadas dispuestas en empalizada bajo la epidermis superior, repletas de cloroplastos.",
+        options: {
+          tissue: ["Parénquima clorofílico en empalizada", "Colénquima laminar", "Xilema secundario", "Epidermis pluriestratificada"],
+          structure: ["Células prismáticas alargadas muy apretadas con numerosos cloroplastos periféricos", "Células vivas con paredes tangenciales engrosadas de celulosa", "Vasos conductores muertos con engrosamientos helicoidales de lignina", "Varias capas de células epidérmicas sin cloroplastos con cutícula gruesa"],
+          function: ["Realizar la fotosíntesis con máxima eficiencia lumínica", "Sostener pecíolos y láminas foliares jóvenes", "Conducir savia bruta desde la raíz hasta las hojas", "Evitar la pérdida excesiva de agua en plantas xerófitas"]
+        },
+        correct: { tissue: 0, structure: 0, function: 0 }
+      },
+      {
+        id: "V03", type: "VEGETAL", img: "img/V03.jpg",
+        title: "Expediente #13: Peciolo de Planta Acuática (Nenúfar)",
+        context: "Muestra de un órgano sumergido en aguas estancadas pobres en oxígeno disuelto. Presenta una estructura reticulada muy ligera.",
+        stainNote: "Tinción Verde de Metilo: cordones celulares estrechos que delimitan enormes cámaras poligonales vacías.",
+        options: {
+          tissue: ["Parénquima aerífero (Aerénquima)", "Esclerénquima (Fibras)", "Tejido glandular nectarífero", "Floema primario"],
+          structure: ["Células vivas dispuestas en trabéculas dejando grandes meatos y cámaras de aire", "Células alargadas muertas con luz celular casi obliterada por lignina", "Células pequeñas con citoplasma denso y muchas mitocondrias secretoras", "Tubos cribosos acompañados de células anexas nucleadas"],
+          function: ["Permitir la flotabilidad y conducir oxígeno hacia las raíces sumergidas", "Dar resistencia a la tracción en tallos y hojas", "Secretar soluciones azucaradas para atraer polinizadores", "Transportar savia elaborada hacia órganos sumidero"]
+        },
+        correct: { tissue: 0, structure: 0, function: 0 }
+      },
+      {
+        id: "V04", type: "VEGETAL", img: "img/V04.jpg",
+        title: "Expediente #14: Tallo Herbáceo Flexible",
+        context: "Tejido periférico situado inmediatamente debajo de la epidermis de un tallo joven sometido a flexión por el viento.",
+        stainNote: "Azul de Toluidina: células vivas poliédricas con paredes primarias celulósicas engrosadas en los ángulos donde confluyen tres o más células.",
+        options: {
+          tissue: ["Colénquima angular", "Esclerénquima (Esclereidas)", "Súber", "Parénquima acuífero"],
+          structure: ["Células vivas con paredes primarias engrosadas en los vértices sin lignina", "Células muertas isodiamétricas con pared secundaria muy gruesa y punteaduras ramificadas", "Células muertas ordenadas radialmente con paredes suberificadas", "Células gigantes con grandes vacuolas ricas en mucílagos"],
+          function: ["Proporcionar sostén plástico y flexible sin impedir el crecimiento", "Aportar rigidez pétrea en cubiertas de semillas y pulpa de pera", "Impermeabilizar y aislar térmicamente tallos leñosos", "Almacenar agua en plantas crasas o xerófitas"]
+        },
+        correct: { tissue: 0, structure: 0, function: 0 }
+      },
+      {
+        id: "V05", type: "VEGETAL", img: "img/V05.jpg",
+        title: "Expediente #15: Endocarpio Pétreo de Drupa",
+        context: "Muestra tomada de la cubierta extremadamente dura que protege la semilla del melocotón (y presente en grupos en la pulpa de la pera).",
+        stainNote: "Tinción de Floroglucina ácida: paredes secundarias extraordinariamente gruesas teñidas de rojo magenta con finos canales ramificados hacia una luz reducida.",
+        options: {
+          tissue: ["Esclerénquima (Esclereidas o células pétreas)", "Colénquima anular", "Meristemo lateral (Cámbium)", "Parénquima clorofílico lagunar"],
+          structure: ["Células muertas con pared secundaria gruesa lignificada y punteaduras simples ramificadas", "Células vivas con pared primaria celulósica flexible", "Células aplanadas en activa división periclinal", "Células redondeadas con cloroplastos y amplios espacios intercelulares"],
+          function: ["Dar rigidez extrema y protección mecánica en órganos que ya no crecen", "Sostén flexible en brotes tiernos", "Producir xilema y floema secundarios en grosor", "Facilitar la circulación de gases en el envés de las hojas"]
+        },
+        correct: { tissue: 0, structure: 0, function: 0 }
+      },
+      {
+        id: "V06", type: "VEGETAL", img: "img/V06.jpg",
+        title: "Expediente #16: Epidermis Foliar en Estrés Hídrico",
+        context: "Superficie foliar de una planta mediterránea analizada para medir su capacidad de cerrar poros y evitar la deshidratación.",
+        stainNote: "Vista paradérmica: células epidérmicas sin cloroplastos rodeando pares de células arriñonadas con cloroplastos y pared interna engrosada.",
+        options: {
+          tissue: ["Tejido epidérmico con estomas", "Tejido suberoso con lenticelas", "Xilema primario", "Parénquima reservante"],
+          structure: ["Dos células oclusivas arriñonadas con cloroplastos que delimitan un ostíolo regulable", "Aberturas permanentes llenas de células suberosas sueltas sin control de cierre", "Tráqueas huecas con engrosamientos anillados", "Células isodiamétricas llenas de granos de almidón"],
+          function: ["Regular la transpiración de vapor de agua y el intercambio de CO2/O2", "Permitir la aireación pasiva a través de cortezas leñosas impermeables", "Conducir agua desde la raíz", "Acumular reservas energéticas"]
+        },
+        correct: { tissue: 0, structure: 0, function: 0 }
+      },
+      {
+        id: "V07", type: "VEGETAL", img: "img/V07.jpg",
+        title: "Expediente #17: Corteza Externa de Alcornoque",
+        context: "Tejido protector secundario producido hacia el exterior por el felógeno en tallos y raíces con crecimiento en grosor.",
+        stainNote: "Tinción Sudán III: filas radiales muy ordenadas de células muertas prismáticas con paredes impregnadas de un biopolímero lipídico impermeable.",
+        options: {
+          tissue: ["Tejido suberoso (Súber o corcho)", "Epidermis simple cutinizada", "Colénquima tangencial", "Floema secundario"],
+          structure: ["Varias capas de células muertas llenas de aire con paredes suberificadas sin espacios", "Una sola capa de células vivas recubiertas externamente por cutina", "Células vivas con pared primaria celulósica", "Células cribosas vivas acompañadas de parénquima"],
+          function: ["Aislar térmicamente, impermeabilizar y proteger frente a incendios y patógenos", "Revestir hojas y tallos herbáceos jóvenes", "Sostener órganos en crecimiento", "Distribuir fotoasimilados por el tronco"]
+        },
+        correct: { tissue: 0, structure: 0, function: 0 }
+      },
+      {
+        id: "V08", type: "VEGETAL", img: "img/V08.jpg",
+        title: "Expediente #18: Embolia Vascular en Madera",
+        context: "Colapso hídrico en un árbol tras congelación de la columna de agua. Se examinan los conductos de mayor calibre del leño.",
+        stainNote: "Safranina-Verde Rápido: células muertas huecas de gran diámetro con paredes secundarias lignificadas teñidas de rojo intenso y punteaduras.",
+        options: {
+          tissue: ["Xilema (Tráqueas y traqueidas)", "Floema (Tubos cribosos)", "Parénquima aerífero", "Meristemo intercalar"],
+          structure: ["Células muertas huecas con paredes secundarias lignificadas y placas perforadas", "Células vivas anucleadas con placas cribosas y células acompañantes nucleadas", "Células vivas con grandes espacios intercelulares", "Células indiferenciadas en la base de entrenudos"],
+          function: ["Transporte unidireccional ascendente de savia bruta por cohesión-tensión", "Transporte bidireccional de savia elaborada mediante flujo por presión", "Intercambio gaseoso en órganos sumergidos", "Crecimiento en longitud de gramíneas"]
+        },
+        correct: { tissue: 0, structure: 0, function: 0 }
+      },
+      {
+        id: "V09", type: "VEGETAL", img: "img/V09.jpg",
+        title: "Expediente #19: Defensa Epidérmica en Planta Xerófita",
+        context: "Se analiza el envés foliar de una especie adaptada a ambientes áridos e intensa radiación solar, que además presenta defensa urticante o glandular contra herbívoros.",
+        stainNote: "Microscopía óptica superficial/transversal: apéndices epidérmicos unicelulares o pluricelulares (protectores o glandulares) que sobresalen de la superficie cutinizada.",
+        options: {
+          tissue: ["Tejido epidérmico con tricomas (pelos vegetales)", "Xilema secundario leñoso", "Parénquima reservante amilífero", "Meristemo apical caulinar"],
+          structure: ["Excrecencias o apéndices epidérmicos uni o pluricelulares (estrellados, peltados o glandulares)", "Vasos conductores muertos con paredes engrosadas por lignina", "Células isodiamétricas repletas de amiloplastos sin contacto con el exterior", "Células pequeñas indiferenciadas en activa mitosis"],
+          function: ["Reflejar radiación solar, reducir la transpiración creando microclima húmedo y defender contra herbívoros", "Conducir savia bruta ascendente desde la raíz hasta las hojas", "Acumular almidón de reserva en órganos subterráneos", "Producir el crecimiento primario en longitud del tallo"]
+        },
+        correct: { tissue: 0, structure: 0, function: 0 }
+      },
+      {
+        id: "V10", type: "VEGETAL", img: "img/V10.jpg",
+        title: "Expediente #20: Canal Resinífero en Acícula de Pino",
+        context: "Tras una herida producida por un insecto perforador, la conífera exuda una sustancia viscosa terpénica que sella la lesión.",
+        stainNote: "Tinción de Sudán IV: cavidad intercelular esquizógena tapizada por un epitelio de células secretoras vivas de pared delgada.",
+        options: {
+          tissue: ["Tejido secretor interno (Conducto resinífero)", "Xilema primario", "Estoma hundido", "Tejido suberoso"],
+          structure: ["Cavidad intercelular rodeada por un anillo de células epiteliales secretoras vivas", "Vaso conductor muerto rodeado de fibras lignificadas", "Dos células oclusivas situadas por debajo del nivel epidérmico", "Capas de células muertas impregnadas en suberina"],
+          function: ["Sintetizar y acumular resina como defensa química y cicatrizante", "Transportar savia bruta ascendente", "Reducir la transpiración en ambientes áridos", "Aislar la superficie de tallos viejos"]
+        },
+        correct: { tissue: 0, structure: 0, function: 0 }
+      }
+    ];
+
+    // =========================================================================
+    // 4. ESTADO GLOBAL Y SINCRONIZACIÓN FIREBASE / LOCAL
+    // =========================================================================
+    function generateInitialTeams() {
+      const generated = {};
+      const animalIds = CASES.filter(c => c.type === "ANIMAL").map(c => c.id);
+      const plantIds = CASES.filter(c => c.type === "VEGETAL").map(c => c.id);
+
+      Object.entries(TEAM_TEMPLATES).forEach(([key, name]) => {
+        const shuffledA = [...animalIds].sort(() => Math.random() - 0.5).slice(0, CASES_PER_TEAM / 2);
+        const shuffledV = [...plantIds].sort(() => Math.random() - 0.5).slice(0, CASES_PER_TEAM / 2);
+        const deck = [...shuffledA, ...shuffledV].sort(() => Math.random() - 0.5);
+
+        generated[key] = {
+          name,
+          budget: INITIAL_BUDGET,
+          deck,
+          solved: [],
+          debuffsReceived: { blurUntil: 0, scrambleUntil: 0, freezeUntil: 0 },
+          selfPenalties: { noStainNext: false, rewardCutNext: false, noInsuranceCount: 0 }
+        };
+      });
+      return generated;
+    }
+
+    let teams = JSON.parse(localStorage.getItem("biolab_v4_teams")) || generateInitialTeams();
+    let sabotageLogs = JSON.parse(localStorage.getItem("biolab_v4_logs")) || [];
+    let currentKey = null;
+    let activeCase = null;
+    let caseState = { invested: 0, zoom: false, stain: false, insurance: false };
+    let scrambleInterval = null;
+
+    // Escucha en tiempo real de Firebase si está configurado
+    if (USE_FIREBASE) {
+      const gameRef = ref(db, "histologia_session");
+      onValue(gameRef, (snapshot) => {
+        const data = snapshot.val();
+        if (data && data.teams) {
+          // Normalizar arrays vacíos que Firebase omite al serializar
+          Object.keys(data.teams).forEach(k => {
+            if (!data.teams[k].solved) data.teams[k].solved = [];
+            if (!data.teams[k].debuffsReceived) data.teams[k].debuffsReceived = { blurUntil: 0, scrambleUntil: 0, freezeUntil: 0 };
+            if (!data.teams[k].selfPenalties) data.teams[k].selfPenalties = { noStainNext: false, rewardCutNext: false, noInsuranceCount: 0 };
+          });
+          teams = data.teams;
+          sabotageLogs = data.sabotageLogs || [];
+
+          if (currentKey === MASTER_KEY) renderTeacherPanel();
+          else if (currentKey && teams[currentKey]) {
+            updateHUD();
+            checkActiveEffects();
+            if (!activeCase) renderCaseGrid();
+          }
+        } else {
+          // Inicializar base de datos en Firebase la primera vez
+          saveState();
+        }
+      });
+    }
+
+    function saveState() {
+      localStorage.setItem("biolab_v4_teams", JSON.stringify(teams));
+      localStorage.setItem("biolab_v4_logs", JSON.stringify(sabotageLogs));
+      if (USE_FIREBASE) {
+        set(ref(db, "histologia_session"), { teams, sabotageLogs });
+      }
+      if (currentKey && teams[currentKey]) updateHUD();
+    }
+
+    // Comprobación continua de temporizadores de sabotaje
+    setInterval(() => {
+      if (!currentKey) return;
+      if (currentKey === MASTER_KEY) renderTeacherPanel();
+      else checkActiveEffects();
+    }, 1000);
+
+    function checkActiveEffects() {
+      const team = teams[currentKey];
+      if (!team) return;
+      const now = Date.now();
+      const banners = document.getElementById("status-banners");
+      banners.innerHTML = "";
+
+      // 1. Neblina en Ocular
+      const imgEl = document.querySelector("#microscope-canvas img");
+      const mBox = document.getElementById("microscope-box");
+      if (team.debuffsReceived.blurUntil > now) {
+        const secs = Math.ceil((team.debuffsReceived.blurUntil - now) / 1000);
+        banners.innerHTML += `<div class="bg-rose-950/90 border border-rose-500 text-rose-200 px-4 py-2 rounded-xl text-xs font-bold flex justify-between"><span>☣️ ¡SABOTAJE RECIBIDO! Neblina óptica activa en vuestro microscopio.</span><span class="mono">${secs}s</span></div>`;
+        if (imgEl) imgEl.classList.add("sabotage-blur");
+        if (mBox) mBox.classList.add("under-attack");
+      } else {
+        if (imgEl) imgEl.classList.remove("sabotage-blur");
+        if (mBox) mBox.classList.remove("under-attack");
+      }
+
+      // 2. Mutación de opciones
+      if (team.debuffsReceived.scrambleUntil > now) {
+        const secs = Math.ceil((team.debuffsReceived.scrambleUntil - now) / 1000);
+        banners.innerHTML += `<div class="bg-rose-950/90 border border-rose-500 text-rose-200 px-4 py-2 rounded-xl text-xs font-bold flex justify-between"><span>🧬 ¡SABOTAJE RECIBIDO! Mutación alterando el orden de vuestros desplegables.</span><span class="mono">${secs}s</span></div>`;
+        if (!scrambleInterval && activeCase) {
+          scrambleInterval = setInterval(() => {
+            if (!currentKey || teams[currentKey].debuffsReceived.scrambleUntil <= Date.now()) {
+              clearInterval(scrambleInterval);
+              scrambleInterval = null;
+              return;
+            }
+            ["ans-tissue", "ans-structure", "ans-function"].forEach(id => {
+              const sel = document.getElementById(id);
+              const val = sel.value;
+              const opts = Array.from(sel.options).slice(1).sort(() => Math.random() - 0.5);
+              sel.innerHTML = `<option value="-1">-- Seleccionar opción --</option>`;
+              opts.forEach(o => sel.appendChild(o));
+              sel.value = val;
+            });
+          }, 8000);
+        }
+      }
+
+      // 3. Auditoría Fiscal
+      const isFrozen = team.debuffsReceived.freezeUntil > now;
+      if (isFrozen) {
+        const secs = Math.ceil((team.debuffsReceived.freezeUntil - now) / 1000);
+        banners.innerHTML += `<div class="bg-rose-950/90 border border-rose-500 text-rose-200 px-4 py-2 rounded-xl text-xs font-bold flex justify-between"><span>📉 ¡AUDITORÍA RIVAL! Compra de pruebas e inversiones congeladas temporalmente.</span><span class="mono">${secs}s</span></div>`;
+      }
+
+      // Penalizaciones propias activas
+      const pen = team.selfPenalties;
+      if (pen.noStainNext || pen.rewardCutNext || pen.noInsuranceCount > 0) {
+        let pList = [];
+        if (pen.noStainNext) pList.push("Tinción bloqueada en este caso");
+        if (pen.rewardCutNext) pList.push("Premio reducido -25% en el próximo acierto");
+        if (pen.noInsuranceCount > 0) pList.push(`Seguro bloqueado (${pen.noInsuranceCount} casos)`);
+        banners.innerHTML += `<div class="bg-amber-950/80 border border-amber-500/50 text-amber-200 px-4 py-2 rounded-xl text-xs">⚖️ <strong>Contrapartida por Sabotaje Propio:</strong> ${pList.join(" · ")}</div>`;
+      }
+
+      if (activeCase && !document.getElementById("lab-tools").classList.contains("hidden")) {
+        document.getElementById("btn-zoom").disabled = caseState.zoom || isFrozen;
+        document.getElementById("btn-stain").disabled = caseState.stain || isFrozen || pen.noStainNext;
+        document.getElementById("btn-insurance").disabled = caseState.insurance || isFrozen || pen.noInsuranceCount > 0;
+      }
+    }
+
+    // =========================================================================
+    // LOGIN Y VISTAS
+    // =========================================================================
+    window.handleLogin = (e) => {
+      e.preventDefault();
+      const rawKey = document.getElementById("login-key").value.trim().toUpperCase();
+      const errorEl = document.getElementById("login-error");
+
+      if (rawKey === MASTER_KEY) {
+        errorEl.classList.add("hidden");
+        currentKey = MASTER_KEY;
+        showView("teacher");
+        renderTeacherPanel();
+        return;
+      }
+
+      if (teams[rawKey]) {
+        errorEl.classList.add("hidden");
+        currentKey = rawKey;
+        showView("game");
+        updateHUD();
+        renderCaseGrid();
+        checkActiveEffects();
+      } else {
+        errorEl.classList.remove("hidden");
+      }
+    };
+
+    window.logout = () => {
+      currentKey = null;
+      activeCase = null;
+      if (scrambleInterval) { clearInterval(scrambleInterval); scrambleInterval = null; }
+      document.getElementById("status-banners").innerHTML = "";
+      document.getElementById("login-key").value = "";
+      showView("login");
+    };
+
+    function showView(viewName) {
+      ["login", "game", "teacher"].forEach(v => document.getElementById(`view-${v}`).classList.add("hidden"));
+      document.getElementById(`view-${viewName}`).classList.remove("hidden");
+      document.getElementById("hud-panel").classList.toggle("hidden", viewName !== "game");
+    }
+
+    function updateHUD() {
+      const team = teams[currentKey];
+      document.getElementById("hud-team").textContent = team.name;
+      document.getElementById("hud-budget").textContent = `${team.budget} BC`;
+      document.getElementById("hud-progress").textContent = `${team.solved.length} / ${team.deck.length}`;
+    }
+
+    function renderCaseGrid() {
+      const grid = document.getElementById("cases-grid");
+      const team = teams[currentKey];
+      grid.innerHTML = "";
+
+      team.deck.forEach(caseId => {
+        const c = CASES.find(item => item.id === caseId);
+        const isSolved = team.solved.includes(c.id);
+        const badgeColor = c.type === "ANIMAL"
+          ? "bg-rose-500/15 text-rose-400 border-rose-500/30"
+          : "bg-emerald-500/15 text-emerald-400 border-emerald-500/30";
+
+        const card = document.createElement("div");
+        card.className = `p-4 rounded-xl border transition flex flex-col justify-between ${
+          isSolved ? "bg-slate-900/40 border-emerald-500/30 opacity-70" : "bg-slate-950 border-slate-800 hover:border-sky-500/50"
+        }`;
+
+        card.innerHTML = `
+          <div>
+            <div class="flex justify-between items-center mb-2.5">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${badgeColor}">${c.type}</span>
+              ${isSolved ? '<span class="text-xs font-bold text-emerald-400">✓ RESUELTO</span>' : '<span class="text-[11px] text-slate-500 mono">' + c.id + '</span>'}
+            </div>
+            <h3 class="font-bold text-white text-sm mb-2">${c.title}</h3>
+            <p class="text-xs text-slate-400 line-clamp-3 mb-4">${c.context}</p>
+          </div>
+          <button ${isSolved ? "disabled" : ""} onclick="openCase('${c.id}')"
+            class="w-full py-2 rounded-lg text-xs font-bold transition ${
+              isSolved ? "bg-slate-800 text-slate-500 cursor-not-allowed" : "bg-sky-600 hover:bg-sky-500 text-white"
+            }">
+            ${isSolved ? "Archivado" : "Abrir Expediente →"}
+          </button>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // FLUJO DE CASO Y MICROFOTOGRAFÍA REAL
+    // =========================================================================
+    window.openCase = (caseId) => {
+      activeCase = CASES.find(c => c.id === caseId);
+      caseState = { invested: 0, zoom: false, stain: false, insurance: false };
+
+      document.getElementById("case-selector-panel").classList.add("hidden");
+      document.getElementById("case-workspace").classList.remove("hidden");
+
+      const badge = document.getElementById("ws-badge");
+      badge.textContent = `HISTOLOGÍA ${activeCase.type}`;
+      badge.className = activeCase.type === "ANIMAL"
+        ? "px-2.5 py-1 rounded-md text-xs font-bold uppercase bg-rose-500/20 text-rose-400"
+        : "px-2.5 py-1 rounded-md text-xs font-bold uppercase bg-emerald-500/20 text-emerald-400";
+
+      document.getElementById("ws-title").textContent = activeCase.title;
+      document.getElementById("ws-context").textContent = activeCase.context;
+
+      document.getElementById("microscope-locked-overlay").classList.remove("hidden");
+      document.getElementById("microscope-canvas").classList.add("hidden");
+      document.getElementById("lab-tools").classList.add("hidden");
+      document.getElementById("stain-note").classList.add("hidden");
+      document.getElementById("microscope-specs").textContent = "Bloqueado · 0x";
+
+      const maxInvest = Math.min(500, Math.max(100, teams[currentKey].budget));
+      const slider = document.getElementById("invest-slider");
+      slider.max = maxInvest;
+      slider.value = Math.min(200, maxInvest);
+      updateSliderLabels();
+
+      document.getElementById("step-invest").classList.remove("hidden");
+      document.getElementById("step-diagnosis").classList.add("hidden");
+      document.getElementById("diagnosis-feedback").classList.add("hidden");
+      document.getElementById("btn-submit-diagnosis").disabled = false;
+
+      populateSelect("ans-tissue", activeCase.options.tissue);
+      populateSelect("ans-structure", activeCase.options.structure);
+      populateSelect("ans-function", activeCase.options.function);
+    };
+
+    window.updateSliderLabels = () => {
+      const val = parseInt(document.getElementById("invest-slider").value, 10);
+      const mult = teams[currentKey].selfPenalties.rewardCutNext ? 1.5 : 2;
+      document.getElementById("invest-amount-label").textContent = `${val} BC`;
+      document.getElementById("invest-win-label").textContent = `${Math.round(val * mult)} BC`;
+    };
+
+    function populateSelect(selectId, items) {
+      const select = document.getElementById(selectId);
+      const indexed = items.map((text, idx) => ({ text, idx })).sort(() => Math.random() - 0.5);
+      select.innerHTML = `<option value="-1">-- Seleccionar opción --</option>` +
+        indexed.map(o => `<option value="${o.idx}">${o.text}</option>`).join("");
+    }
+
+    window.confirmInvestment = () => {
+      const team = teams[currentKey];
+      if (team.debuffsReceived.freezeUntil > Date.now()) {
+        alert("Vuestras finanzas están congeladas temporalmente por una auditoría rival.");
+        return;
+      }
+      const amount = parseInt(document.getElementById("invest-slider").value, 10);
+      if (team.budget < amount) {
+        alert("Presupuesto insuficiente.");
+        return;
+      }
+
+      team.budget -= amount;
+      caseState.invested = amount;
+      saveState();
+
+      document.getElementById("microscope-locked-overlay").classList.add("hidden");
+      const canvas = document.getElementById("microscope-canvas");
+      canvas.classList.remove("hidden");
+      canvas.innerHTML = `<img src="${activeCase.img}" alt="Muestra histológica" class="w-full h-full object-cover photo-sample" />`;
+      const imgEl = canvas.querySelector("img");
+      imgEl.style.transform = "scale(2.4)";
+      imgEl.style.filter = "grayscale(90%) contrast(115%)";
+
+      document.getElementById("microscope-specs").textContent = "Sin Tinción · Detalle Ampliado";
+      document.getElementById("lab-tools").classList.remove("hidden");
+
+      const mult = team.selfPenalties.rewardCutNext ? 1.5 : 2;
+      document.getElementById("step-invest").classList.add("hidden");
+      document.getElementById("step-diagnosis").classList.remove("hidden");
+      document.getElementById("active-bet-badge").textContent = `${Math.round(amount * mult)} BC`;
+      checkActiveEffects();
+    };
+
+    window.buyTool = (tool) => {
+      const team = teams[currentKey];
+      if (team.debuffsReceived.freezeUntil > Date.now()) return;
+      const costs = { zoom: 80, stain: 120, insurance: 100 };
+      const cost = costs[tool];
+
+      if (team.budget < cost) {
+        alert("Saldo insuficiente.");
+        return;
+      }
+
+      team.budget -= cost;
+      caseState[tool] = true;
+      if (tool === "stain") team.selfPenalties.noStainNext = false;
+      saveState();
+
+      const imgEl = document.querySelector("#microscope-canvas img");
+      if (tool === "zoom") {
+        imgEl.style.transform = "scale(1)";
+        document.getElementById("microscope-specs").textContent = caseState.stain ? "Tinción Activa · Campo Completo" : "Sin Tinción · Campo Completo";
+      }
+      if (tool === "stain") {
+        imgEl.style.filter = "none";
+        const note = document.getElementById("stain-note");
+        note.textContent = `🔬 ${activeCase.stainNote}`;
+        note.classList.remove("hidden");
+        document.getElementById("microscope-specs").textContent = caseState.zoom ? "Tinción Activa · Campo Completo" : "Tinción Activa · Detalle Ampliado";
+      }
+      checkActiveEffects();
+    };
+
+    window.submitDiagnosis = () => {
+      const t = parseInt(document.getElementById("ans-tissue").value, 10);
+      const s = parseInt(document.getElementById("ans-structure").value, 10);
+      const f = parseInt(document.getElementById("ans-function").value, 10);
+
+      if (t === -1 || s === -1 || f === -1) {
+        alert("Completad las 3 respuestas antes de enviar.");
+        return;
+      }
+
+      const feedback = document.getElementById("diagnosis-feedback");
+      feedback.classList.remove("hidden");
+      const isCorrect = (t === activeCase.correct.tissue && s === activeCase.correct.structure && f === activeCase.correct.function);
+      const team = teams[currentKey];
+
+      if (team.selfPenalties.noInsuranceCount > 0) team.selfPenalties.noInsuranceCount--;
+
+      if (isCorrect) {
+        const mult = team.selfPenalties.rewardCutNext ? 1.5 : 2;
+        team.selfPenalties.rewardCutNext = false;
+        team.selfPenalties.noStainNext = false;
+
+        const reward = Math.round(caseState.invested * mult);
+        team.budget += reward;
+        if (!team.solved.includes(activeCase.id)) team.solved.push(activeCase.id);
+        saveState();
+
+        const imgEl = document.querySelector("#microscope-canvas img");
+        if (imgEl) {
+          imgEl.style.transform = "scale(1)";
+          imgEl.style.filter = "none";
+        }
+
+        feedback.className = "p-4 rounded-xl text-xs leading-relaxed bg-emerald-950/70 border border-emerald-500/40 text-emerald-200";
+        feedback.innerHTML = `<strong>✅ ¡DIAGNÓSTICO CORRECTO!</strong> Habéis ingresado <strong>+${reward} BC</strong>.`;
+        document.getElementById("btn-submit-diagnosis").disabled = true;
+      } else {
+        let hits = (t === activeCase.correct.tissue ? 1 : 0) + (s === activeCase.correct.structure ? 1 : 0) + (f === activeCase.correct.function ? 1 : 0);
+        if (caseState.insurance) {
+          caseState.insurance = false;
+          saveState();
+          feedback.className = "p-4 rounded-xl text-xs leading-relaxed bg-amber-950/70 border border-amber-500/40 text-amber-200";
+          feedback.innerHTML = `<strong>🛡️ SEGURO USADO:</strong> Habéis acertado <strong>${hits}/3</strong> apartados. Mantenéis vuestra inversión para corregirlo.`;
+        } else {
+          saveState();
+          feedback.className = "p-4 rounded-xl text-xs leading-relaxed bg-rose-950/70 border border-rose-500/40 text-rose-200";
+          feedback.innerHTML = `<strong>❌ DICTAMEN INCORRECTO:</strong> Habéis acertado <strong>${hits}/3</strong> y perdéis los ${caseState.invested} BC apostados.`;
+          document.getElementById("btn-submit-diagnosis").disabled = true;
+        }
+      }
+      checkActiveEffects();
+    };
+
+    window.backToMenu = () => {
+      activeCase = null;
+      document.getElementById("case-workspace").classList.add("hidden");
+      document.getElementById("case-selector-panel").classList.remove("hidden");
+      renderCaseGrid();
+    };
+
+    // =========================================================================
+    // SABOTAJE DE DOBLE FILO
+    // =========================================================================
+    window.toggleSabotageModal = () => {
+      const modal = document.getElementById("sabotage-modal");
+      modal.classList.toggle("hidden");
+      if (!modal.classList.contains("hidden")) {
+        const select = document.getElementById("sabotage-target");
+        select.innerHTML = Object.entries(teams)
+          .filter(([k]) => k !== currentKey)
+          .map(([k, t]) => `<option value="${k}">${t.name} (${t.budget} BC)</option>`)
+          .join("");
+      }
+    };
+
+    window.launchSabotage = (type) => {
+      const attacker = teams[currentKey];
+      const targetKey = document.getElementById("sabotage-target").value;
+      const target = teams[targetKey];
+      const costs = { blur: 120, scramble: 150, freeze: 100 };
+      const cost = costs[type];
+
+      if (attacker.budget < cost) {
+        alert("No tenéis suficientes BioCréditos para financiar este sabotaje.");
+        return;
+      }
+
+      attacker.budget -= cost;
+      const now = Date.now();
+      let desc = "";
+
+      if (type === "blur") {
+        target.debuffsReceived.blurUntil = now + 45000;
+        attacker.selfPenalties.noStainNext = true;
+        desc = "Neblina en Ocular (45s) [Contrapartida: Sin tinción propia]";
+      } else if (type === "scramble") {
+        target.debuffsReceived.scrambleUntil = now + 40000;
+        attacker.selfPenalties.rewardCutNext = true;
+        desc = "Mutación de Opciones (40s) [Contrapartida: -25% premio próximo]";
+      } else if (type === "freeze") {
+        target.debuffsReceived.freezeUntil = now + 60000;
+        attacker.selfPenalties.noInsuranceCount = 2;
+        desc = "Auditoría Fiscal (60s) [Contrapartida: Sin seguro en 2 casos]";
+      }
+
+      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      sabotageLogs.unshift(`[${timeStr}] ${attacker.name} atacó a ${target.name} → ${desc}`);
+      saveState();
+      toggleSabotageModal();
+      checkActiveEffects();
+      alert(`¡Sabotaje lanzado contra ${target.name}! Recordad vuestra propia contrapartida.`);
+    };
+
+    // =========================================================================
+    // PANEL DEL PROFESOR
+    // =========================================================================
+    function renderTeacherPanel() {
+      const tbody = document.getElementById("teacher-leaderboard");
+      const sorted = Object.entries(teams).sort((a, b) => b[1].budget - a[1].budget);
+      const now = Date.now();
+
+      tbody.innerHTML = sorted.map(([key, data], index) => {
+        let status = [];
+        if (data.debuffsReceived.blurUntil > now) status.push("🌫️ Bajo Neblina");
+        if (data.debuffsReceived.scrambleUntil > now) status.push("🧬 Mutado");
+        if (data.debuffsReceived.freezeUntil > now) status.push("📉 Auditado");
+        if (data.selfPenalties.noStainNext || data.selfPenalties.rewardCutNext || data.selfPenalties.noInsuranceCount > 0) {
+          status.push("⚖️ Penalizado por atacar");
+        }
+
+        return `
+          <tr class="hover:bg-slate-800/40">
+            <td class="p-4 font-extrabold mono ${index === 0 ? 'text-amber-400' : 'text-slate-400'}">#${index + 1}</td>
+            <td class="p-4 font-bold text-white">${data.name}</td>
+            <td class="p-4 mono text-xs text-sky-400">${key}</td>
+            <td class="p-4 mono text-slate-300">${data.solved.length} / ${data.deck.length}</td>
+            <td class="p-4 text-xs text-rose-300">${status.length ? status.join(" · ") : "<span class='text-slate-500'>Normal</span>"}</td>
+            <td class="p-4 text-right mono font-extrabold text-emerald-400">${data.budget} BC</td>
+          </tr>
+        `;
+      }).join("");
+
+      const logEl = document.getElementById("sabotage-log");
+      if (sabotageLogs.length) {
+        logEl.innerHTML = sabotageLogs.map(l => `<li>${l}</li>`).join("");
+      }
+    }
+
+    window.teacherGlobalBonus = (amount) => {
+      Object.values(teams).forEach(t => t.budget += amount);
+      saveState();
+      renderTeacherPanel();
+    };
+
+    window.resetAllTeams = () => {
+      if (confirm("¿Reiniciar presupuestos a 1000 BC y repartir nuevas barajas aleatorias de casos?")) {
+        teams = generateInitialTeams();
+        sabotageLogs = [];
+        saveState();
+        renderTeacherPanel();
+      }
+    };
+  </script>
+</body>
+</html>
